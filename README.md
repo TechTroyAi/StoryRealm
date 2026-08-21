@@ -1,6 +1,6 @@
 # StoryRealm
 
-A tiny, playable **interactive-story** prototype. The player reads a short fantasy/mystery tale — *The Lantern of Eldermist* — and chooses what happens next at every scene, with multiple endings.
+A tiny, playable **interactive-story** prototype. The player reads a short fantasy/mystery tale - *The Lantern of Eldermist* - and chooses what happens next at every scene, with multiple endings.
 
 This first version is intentionally small:
 
@@ -17,9 +17,9 @@ The story currently runs on **local mock logic**. No external AI API is wired up
 
 ## Stack
 
-- **HTML5** — page structure and screens
-- **CSS3** — responsive, themed UI (dark "lantern fog" aesthetic)
-- **Vanilla JavaScript (ES modules-free, IIFE)** — scene rendering, branching, and state
+- **HTML5** - page structure and screens
+- **CSS3** - responsive, themed UI (dark "lantern fog" aesthetic)
+- **Vanilla JavaScript (ES modules-free, IIFE)** - scene rendering, branching, and state
 
 No `npm install`, no bundler. Just open the files.
 
@@ -40,10 +40,10 @@ StoryRealm/
 
 ## Run it locally
 
-### Option A — open directly
+### Option A - open directly
 Simply double-click `index.html` to open it in your browser.
 
-### Option B — any static server (recommended)
+### Option B - any static server (recommended)
 From the project folder:
 
 ```bash
@@ -109,4 +109,4 @@ This makes it easy to extend the story or add new branches without touching `app
 
 ## License
 
-Provided as a test/prototype. All rights reserved by the author unless otherwise specified.
+This project is licensed under the terms of the [MIT License](LICENSE). See the `LICENSE` file for details.

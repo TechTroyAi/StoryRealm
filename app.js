@@ -1,5 +1,5 @@
 /**
- * StoryRealm — app logic
+ * StoryRealm - app logic
  * ---------------------
  * Renders the local/mock story graph, tracks simple inventory state
  * (for optional branching), and handles screen transitions + restart.
@@ -131,9 +131,9 @@
   // ---------- Helpers ----------
   function chapterFor(id) {
     // Lightweight chapter label based on how deep the player is.
-    if (state.visited <= 1) return "One — The Fog";
-    if (state.visited <= 3) return "Two — The Climb";
-    return "Three — The Light";
+    if (state.visited <= 1) return "One - The Fog";
+    if (state.visited <= 3) return "Two - The Climb";
+    return "Three - The Light";
   }
 
   function escapeHTML(str) {
