@@ -1,14 +1,20 @@
 # StoryRealm
 
-A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later.
+A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later. A quiet, synthesized soundscape is available from the speaker button (muted by default).
 
-Three stories ship today:
+Nine stories ship today:
 
 | Story | Setting | Endings |
 | --- | --- | --- |
 | **The Lantern of Eldermist** | A fog-bound northern fishing village and a keeper who never came home | 5 (3 serious, 2 FAIL) |
 | **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 7 (5 serious, 2 FAIL) |
 | **The Datu's Refusal** | Mactan, April 1521. Three ships on the horizon and a datu who will not kneel | 8 (5 serious, 3 FAIL) |
+| **The Babaylan's Omen** | Mactan, April 1521. A babaylan reads an impossible omen three days before the ships arrive | 8 (5 serious, 3 FAIL) |
+| **Ang Kasabotan ni Humabon** | Mactan, April 1521. A rajah bets on strangers with crosses and cannons | 11 (7 serious, 4 FAIL) |
+| **Ang Tigsulat: The Chronicler's Voyage** | Mactan, April 1521. The scholar who wrote it all down, and the saga's finale | 11 (7 serious, 4 FAIL) |
+| **Ang Nanay Kong Manananggal** | A small Quezon town, September 1994. Four points of view, one family, one hunger | 12 (7 serious, 5 FAIL) |
+| **Ang Babaeng Nakaputi** | A provincial Quezon road, October 1995. A jeepney driver, a ghost, and a buried truth | 10 (6 serious, 4 FAIL) |
+| **Ang Isla: Gabi ng mga Aswang** | A small island off Capiz, present day. Five friends stranded where the maps stop | 12 (7 serious, 5 FAIL) |
 
 Everything runs on **local content**. No external AI API is wired up, no backend, no secrets committed.
 
@@ -17,7 +23,9 @@ Everything runs on **local content**. No external AI API is wired up, no backend
 ## Features
 
 - 📚 Story library with cover art, taglines, and per-story theming
-- 🌏 A Filipino folklore tale set on the Davao Gulf, alongside the original gothic mystery
+- 🗺️ **Saga sidebar** - for stories that belong to a multi-POV series (currently the Mactan saga), a hamburger in the top bar opens a chronicle-style drawer listing every perspective with a gold-framed portrait, Roman numeral, and endings progress. Jump between POVs, or unlock the saga's secret finale when all four roads are walked. Standalone stories don't show it
+- 🌏 A growing library of Filipino tales - the complete four-POV Mactan saga (Lapu-Lapu, the babaylan, Rajah Humabon, and the chronicler Pigafetta, capped by a secret saga-finale ending) plus standalone horror entries (the manananggal, the White Lady, and the aswang island)
+- 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX (including a wingbeat, a ghost cue, and a splash). No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
 - 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
 - 🖼️ **Key scene art** on the major turning points of each story
 - 😅 **FAIL endings** - short joke endings with a one-tap Retry that drops you back at the choice that doomed you. They still count as collected
@@ -45,13 +53,21 @@ No `npm install`, no bundler.
 StoryRealm/
 ├── index.html          # Library screen + game screen markup
 ├── styles.css          # All styling (responsive, no CSS framework)
-├── story.js            # Story library: both story graphs + registry
+├── story.js            # Story library: all story graphs + registry
+├── audio.js            # Web Audio ambient beds + SFX (window.SRAudio)
 ├── app.js              # Logic: library, rendering, choices, inventory, save/resume
 ├── covers/
 │   ├── eldermist.jpg   # Cover art - The Lantern of Eldermist
 │   ├── mangroves.jpg   # Cover art - The Mangroves Remember
 │   ├── lapulapu.jpg    # Cover art - The Datu's Refusal
-│   ├── scenes/         # Key scene illustrations (5 per story)
+│   ├── babaylan.jpg    # Cover art - The Babaylan's Omen
+│   ├── humabon.jpg     # Cover art - Ang Kasabotan ni Humabon
+│   ├── pigafetta.jpg   # Cover art - Ang Tigsulat: The Chronicler's Voyage
+│   ├── manananggal.jpg # Cover art - Ang Nanay Kong Manananggal
+│   ├── whitelady.jpg   # Cover art - Ang Babaeng Nakaputi
+│   ├── isla.jpg        # Cover art - Ang Isla: Gabi ng mga Aswang
+│   ├── portraits/      # Saga-sidebar character portraits (oval gold frames)
+│   ├── scenes/         # Key scene illustrations
 │   └── endings/        # One illustration per ending
 ├── HANDOFF.md          # Current project state and next steps
 ├── PROMPTS.md          # Prompts and writing notes used to build the content
@@ -147,11 +163,18 @@ that is missing or fails to load falls back to a CSS gradient placeholder, so
 art is never required to ship a story.
 
 Choices may grant an `item`, and may be gated behind `requires`, which hides the
-choice entirely unless the player already holds that item:
+choice entirely unless the player already holds that item. A leading `!` inverts
+the gate: the choice is hidden while the player *does* hold the item. Within a
+`requires`, `,` means AND and `|` means OR. A choice may grant several items at
+once by separating them with commas or spaces. Examples:
 
 ```js
 { text: "Take the ember and run", next: "lighthouse_door", item: "ember" }
 { text: "Bind the light to the tower", next: "climax_destroy", requires: "ember" }
+{ text: "Call on whatever spirit answers", next: "fail_spirit", requires: "!diwata_bond" }
+{ text: "Offer her the blessed sago", next: "ending", item: "sago_blessed, marta_tasted" }
+{ text: "Offer her the blessed sago", next: "ending", requires: "sago_blessed, !marta_tasted" }
+{ text: "Expose Clara publicly", next: "ending", requires: "clara_knows_albularyo | clara_saw_liza" }
 ```
 
 To add a story: define the object, add it to the `STORIES` array at the bottom of
@@ -201,10 +224,9 @@ remember your place.
 ## Roadmap ideas (not yet built)
 
 - More stories, and a filter or search once the library grows
-- The rest of the Mactan saga: Humabon, Pigafetta and the babaylan as separate POV stories
+- Mactan-adjacent spinoffs, now that the four main POVs are done (e.g. Enrique's route, Hara Humamay's route, the 1566 Legazpi return)
 - An in-story back button using the recorded `history` array
 - WebP art with JPEG fallback to halve the image payload
-- Ambient audio per story
 - Optional AI-generated scenes behind a **server-side** proxy, so API keys never ship to the browser
 - Deeper accessibility pass (screen-reader testing, focus order audit)
 
@@ -223,19 +245,29 @@ remember your place.
 
 ## Credits
 
-Cover art for all three stories was AI-generated for this project.
+Cover art for all nine stories was AI-generated for this project. All ambient
+sound is synthesized in the browser by `audio.js`; no files or external services
+are used.
 
-*The Datu's Refusal* is the first entry in the Mactan saga and follows Lapu-Lapu
-through the days around 27 April 1521. It stays close to the historical record on
-most routes, with one optional path into folklore. It is a dramatization, not a
-textbook: dialogue, the council scene and the babaylan are invented, and the
-Cebuano lines are written to sit naturally beside the English rather than to
-teach the language. Sources broadly follow Pigafetta's account of the battle.
+*The Datu's Refusal*, *The Babaylan's Omen*, *Ang Kasabotan ni Humabon*, and
+*Ang Tigsulat: The Chronicler's Voyage* complete the four-POV Mactan saga,
+following the same three days around 27 April 1521 from four points of view (and
+capped by a secret saga-finale ending). They stay close to the historical record
+on most routes, with optional paths into folklore. They are dramatizations, not
+textbooks: dialogue, the council scene and the babaylan are invented, and the
+Cebuano and Spanish / Latin lines are written to sit naturally beside the
+English rather than to teach the language. Sources broadly follow Pigafetta's
+account of the battle.
 
 *The Mangroves Remember* draws on Philippine coastal folklore - the courtesy
 phrase *tabi-tabi po*, santelmo lights, engkanto of the balete, and the idea of
 land that is borrowed rather than owned. It is a work of fiction and not a
 record of any specific community's beliefs or of any real barangay.
+
+*Ang Nanay Kong Manananggal* is a standalone horror story set in 1994. It draws
+on the manananggal of Philippine folklore but centres it on a family rather than
+a monster, and it is a work of fiction. There are no cell phones, no internet
+and no modern slang - it is deliberately period-appropriate.
 
 ---
 

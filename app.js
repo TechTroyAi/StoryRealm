@@ -12,6 +12,7 @@
 
   const STORIES = window.STORIES || [];
   const STORY_BY_ID = window.STORY_BY_ID || {};
+  const SRAUDIO = window.SRAudio || null;
 
   const SAVE_PREFIX = "storyrealm:save:";
   const SAVE_VERSION = 1;
@@ -64,9 +65,22 @@
   const journalEl = document.getElementById("journal");
   const journalBody = document.getElementById("journalBody");
   const journalClose = document.getElementById("journalClose");
+  const audioBtn = document.getElementById("audioBtn");
+  const audioBtnLib = document.getElementById("audioBtnLib");
+  const soundToast = document.getElementById("soundToast");
+  const sagaBtn = document.getElementById("sagaBtn");
+  const sagaDrawer = document.getElementById("sagaDrawer");
+  const sagaBackdrop = document.getElementById("sagaBackdrop");
+  const sagaPanel = sagaDrawer ? sagaDrawer.querySelector(".sagadrawer__panel") : null;
+  const sagaDrawerTitle = document.getElementById("sagaDrawerTitle");
+  const sagaList = document.getElementById("sagaList");
+  const sagaClose = document.getElementById("sagaClose");
+  const sagaLocked = document.getElementById("sagaLocked");
+  const SAGA_HINT_KEY = "storyrealm:saga-hint:v1";
 
   let journalStory = null;
   let unlockTimer = null;
+  let soundToastTimer = null;
 
   // ---------- State ----------
   const state = {
@@ -176,6 +190,21 @@
     } catch (err) {
       /* no-op */
     }
+  }
+
+  /**
+   * True if the player has unlocked at least one ending in each of the three
+   * Mactan saga POVs before Pigafetta (datu, babaylan, humabon). Used to grant
+   * the saga_complete flag that unlocks the E7 saga-finale ending.
+   */
+  function mactanSagaComplete() {
+    const data = readEndings();
+    const sagaIds = ["datu", "babaylan", "humabon"];
+    return sagaIds.every(function (id) {
+      return Object.keys(data.entries).some(function (key) {
+        return key.indexOf(id + ":") === 0;
+      });
+    });
   }
 
   function endingKey(storyId, nodeId) {
@@ -615,6 +644,9 @@
       journalStory = null;
     }
     state.story = null;
+    if (SRAUDIO) SRAUDIO.stopAmbient();
+    closeSagaDrawer();
+    if (sagaBtn) sagaBtn.classList.remove("is-visible");
     document.documentElement.style.removeProperty("--accent");
     renderLibrary();
     showScreen("library");
@@ -632,6 +664,7 @@
     document.documentElement.style.setProperty("--accent", story.accent);
     gameBrand.textContent = story.title;
     updateTrophy();
+    updateSagaButton();
 
     const save = opts && opts.fresh ? null : readSave(storyId);
 
@@ -640,8 +673,10 @@
       state.visited = save.visited || 0;
       state.inventory = new Set(save.inventory || []);
       state.history = save.history || [];
+      grantSagaFlag(story, state.inventory);
       showScreen("game");
       renderScene(state.currentId, { resumed: true, countVisit: false });
+      if (SRAUDIO && !SRAUDIO.isMuted()) SRAUDIO.playAmbient(story.id);
       return;
     }
 
@@ -649,9 +684,141 @@
     state.visited = 0;
     state.inventory = new Set();
     state.history = [];
+    grantSagaFlag(story, state.inventory);
     clearSave(storyId);
     showScreen("game");
     renderScene(story.start, { countVisit: true });
+    if (SRAUDIO && !SRAUDIO.isMuted()) SRAUDIO.playAmbient(story.id);
+  }
+
+  /**
+   * For the Pigafetta saga finale, grant the saga_complete flag at start if the
+   * player has already finished the three earlier Mactan POVs. The E7 choice on
+   * the_battle requires this flag. No-op for every other story.
+   */
+  function grantSagaFlag(story, inventory) {
+    if (!story || story.id !== "pigafetta") return;
+    if (mactanSagaComplete()) inventory.add("saga_complete");
+  }
+
+  /* ======================================================================
+     Saga sidebar - multi-POV navigation drawer
+     ====================================================================== */
+
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+  /** Stories that share the same `series` string, ordered by `seriesOrder`. */
+  function seriesStories(series) {
+    return STORIES.filter(function (s) {
+      return s.series && s.series === series;
+    }).sort(function (a, b) {
+      return (a.seriesOrder || 0) - (b.seriesOrder || 0);
+    });
+  }
+
+  function sagaPortraitFallback(story) {
+    const initials = (story.sagaInitials || story.title)
+      .split(/\s+/)
+      .map(function (w) { return w.charAt(0); })
+      .slice(0, 2)
+      .join("");
+    return initials.toUpperCase();
+  }
+
+  function hasSagaHint() {
+    try {
+      return window.localStorage.getItem(SAGA_HINT_KEY) === "true";
+    } catch (err) {
+      return true;
+    }
+  }
+
+  function markSagaHint() {
+    try {
+      window.localStorage.setItem(SAGA_HINT_KEY, "true");
+    } catch (err) {
+      /* no-op */
+    }
+  }
+
+  /** Show the hamburger only for series stories; pulse it on first visit. */
+  function updateSagaButton() {
+    if (!sagaBtn || !state.story) return;
+    const inSeries = Boolean(state.story.series);
+    sagaBtn.classList.toggle("is-visible", inSeries);
+    sagaBtn.setAttribute("aria-hidden", inSeries ? "false" : "true");
+    sagaBtn.setAttribute("tabindex", inSeries ? "0" : "-1");
+    if (inSeries && !hasSagaHint() && !state._sagaHinted) {
+      sagaBtn.classList.add("is-pulsing");
+      window.setTimeout(function () {
+        sagaBtn.classList.remove("is-pulsing");
+      }, 2000);
+      state._sagaHinted = true;
+      markSagaHint();
+    }
+  }
+
+  function openSagaDrawer() {
+    if (!sagaDrawer || !state.story || !state.story.series) return;
+    const series = state.story.series;
+    const stories = seriesStories(series);
+
+    sagaDrawerTitle.textContent = series;
+    sagaList.innerHTML = stories
+      .map(function (s, i) {
+        const counts = endingCounts(s);
+        const active = state.story && state.story.id === s.id;
+        const portraitSrc = s.portrait ? "covers/portraits/" + s.portrait + ".jpg" : "";
+        let portraitHTML;
+        if (portraitSrc) {
+          portraitHTML = '<div class="sagaentry__portrait"><img src="' +
+            escapeAttr(portraitSrc) + '" alt="Portrait of ' + escapeAttr(s.sagaName || s.title) +
+            '" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'sagaentry__portrait--initials\');this.parentNode.textContent=\'' +
+            escapeAttr(sagaPortraitFallback(s)) + '\';" /></div>';
+        } else {
+          portraitHTML = '<div class="sagaentry__portrait sagaentry__portrait--initials">' +
+            escapeAttr(sagaPortraitFallback(s)) + "</div>";
+        }
+        return (
+          '<li>' +
+          '<button class="sagaentry' + (active ? " is-active" : "") + '" data-sagastory="' +
+          escapeAttr(s.id) + '">' +
+          '<span class="sagaentry__num" aria-hidden="true">' + (ROMAN[i] || (i + 1)) + "</span>" +
+          portraitHTML +
+          '<span class="sagaentry__meta">' +
+          '<span class="sagaentry__name">' + escapeAttr(s.sagaName || s.title) + "</span>" +
+          '<span class="sagaentry__title">' + escapeAttr(s.title) + "</span>" +
+          '<span class="sagaentry__count">' + counts.found + " / " + counts.total + " found</span>" +
+          "</span>" +
+          "</button>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    // Fifth locked frame: navigates to the saga finale (E7) when complete.
+    const complete = mactanSagaComplete();
+    sagaLocked.classList.toggle("is-unlocked", complete);
+    sagaLocked.setAttribute("aria-disabled", complete ? "false" : "true");
+
+    sagaDrawer.classList.add("is-open");
+    sagaDrawer.setAttribute("aria-hidden", "false");
+    if (sagaPanel) sagaPanel.focus({ preventScroll: true });
+
+    // Wire entry clicks.
+    sagaList.querySelectorAll("[data-sagastory]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-sagastory");
+        closeSagaDrawer();
+        startStory(id, { fresh: false });
+      });
+    });
+  }
+
+  function closeSagaDrawer() {
+    if (!sagaDrawer) return;
+    sagaDrawer.classList.remove("is-open");
+    sagaDrawer.setAttribute("aria-hidden", "true");
   }
 
   function renderScene(id, opts) {
@@ -678,7 +845,23 @@
     if (isEnding) {
       const fresh = unlockEnding(story.id, id);
       if (fresh) flashUnlock(node.ending.label);
+      // Ambient SFX per ending type. One subtle sound, never spammy.
+      // A node-level `sfx` cue overrides the default (e.g. the ghost SFX).
+      if (SRAUDIO) {
+        if (node.sfx) {
+          SRAUDIO.playSfx(node.sfx);
+        } else if (isFail) {
+          SRAUDIO.playSfx("fail");
+        } else if (node.ending.tone === "mysterious") {
+          SRAUDIO.playSfx("secret");
+        } else if (fresh) {
+          SRAUDIO.playSfx("unlock");
+        }
+      }
       updateTrophy();
+    } else if (SRAUDIO && node.sfx) {
+      // A scene-level cue on a non-ending node (e.g. the ghost appears).
+      SRAUDIO.playSfx(node.sfx);
     }
 
     const bodyHTML = node.paragraphs
@@ -690,7 +873,7 @@
     let choicesHTML = "";
     if (node.choices && node.choices.length) {
       const visible = node.choices.filter(function (c) {
-        return !c.requires || state.inventory.has(c.requires);
+        return gateMatches(c.requires);
       });
       choicesHTML =
         '<ul class="scene__choices" role="list">' +
@@ -797,9 +980,10 @@
 
     sceneEl.querySelectorAll(".choice").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if (SRAUDIO) SRAUDIO.playSfx("choice");
         const next = btn.getAttribute("data-next");
         const item = btn.getAttribute("data-item");
-        if (item) state.inventory.add(item);
+        grantItems(item);
         renderScene(next, { countVisit: true });
       });
     });
@@ -877,6 +1061,48 @@
   }
 
   /* ======================================================================
+     Audio UI: speaker buttons, mute toggle, tiny toast
+     ====================================================================== */
+
+  function reflectSoundButtons() {
+    if (!SRAUDIO) return;
+    const m = SRAUDIO.isMuted();
+    const glyph = m ? "\uD83D\uDD07" : "\uD83D\uDD0A"; // muted / unmuted speaker
+    [audioBtn, audioBtnLib].forEach(function (btn) {
+      if (!btn) return;
+      const el = btn.querySelector(".iconbtn__glyph");
+      if (el) el.textContent = glyph;
+      btn.setAttribute("aria-pressed", m ? "false" : "true");
+      btn.setAttribute("title", m ? "Unmute sound" : "Mute sound");
+      btn.setAttribute("aria-label", m ? "Unmute sound" : "Mute sound");
+    });
+  }
+
+  function showSoundToast(msg) {
+    if (!soundToast) return;
+    soundToast.textContent = msg;
+    soundToast.classList.add("is-visible");
+    window.clearTimeout(soundToastTimer);
+    soundToastTimer = window.setTimeout(function () {
+      soundToast.classList.remove("is-visible");
+    }, 1500);
+  }
+
+  function toggleSound() {
+    if (!SRAUDIO) return;
+    SRAUDIO.init();
+    const nextMuted = !SRAUDIO.isMuted();
+    SRAUDIO.setMuted(nextMuted);
+    reflectSoundButtons();
+    showSoundToast(nextMuted ? "Sound off" : "Sound on");
+    if (nextMuted) {
+      SRAUDIO.stopAmbient();
+    } else if (state.story) {
+      SRAUDIO.playAmbient(state.story.id);
+    }
+  }
+
+  /* ======================================================================
      Helpers
      ====================================================================== */
 
@@ -886,10 +1112,94 @@
     asin: "Salt and ginger",
     kwintas: "String of green beads",
     galang: "Given respect",
+    diwata_bond: "The sea diwata's bond",
+    anting_anting: "An anting-anting",
+    has_salt: "Salt from the kitchen",
+    sago_blessed: "Blessed sago",
+    marta_tasted: "The knowledge of a hunger",
+    marta_knows_liza_knows: "The truth between mother and daughter",
+    clara_saw_liza: "Clara has seen you",
+    clara_knows_albularyo: "Clara knows about the albularyo",
+    kardo_pendant: "The bronze pendant",
+    clara_doubt_seen: "A flicker of doubt",
+    brass_key: "The brass lighthouse key",
+    lighthouse_key: "The brass lighthouse key from the island",
+    marco_alive: "Marco",
+    ysay_alive: "Ysay",
+    bok_alive: "Bok",
+    lia_alive: "Lia",
+    sinag_warning: "The babaylan's warning",
+    cold_start: "A cold start",
+    juana_believes: "Juana's true faith",
+    purposely_convert: "A calculated conversion",
+    warned_lapulapu: "Lapu-Lapu was warned",
+    humabon_joins: "Humabon will join the fight",
+    humabon_watches: "Humabon will watch",
+    humabon_flees: "Humabon will flee",
+    humabon_helps: "Humabon will send warriors",
+    humabon_helped_landing: "Humabon sent warriors to the rescue",
+    humabon_held: "Humabon held position",
+    journal: "A leather journal",
+    anito_charm: "A small carved anito",
+    sinag_words: "The babaylan's untranslated words",
+    cartographer_eye: "A cartographer's eye",
+    warned_mactan: "Mactan was warned",
+    chronicle_crown: "Faithful to the Crown",
+    chronicle_truth: "Faithful to the truth",
+    chronicle_people: "Faithful to the people",
+    chronicle_god: "Faithful to God",
+    saga_complete: "Every road walked",
   };
 
   function itemLabel(id) {
     return ITEM_LABELS[id] || id;
+  }
+
+  /**
+   * Grant the item(s) carried by a choice. A choice may carry several items
+   * separated by commas or spaces (e.g. "sago_blessed, marta_tasted").
+   */
+  function grantItems(raw) {
+    if (!raw) return;
+    String(raw)
+      .split(/[\s,]+/)
+      .forEach(function (id) {
+        id = id.trim();
+        if (id) state.inventory.add(id);
+      });
+  }
+
+  /**
+   * Decide whether a choice's `requires` gate currently passes.
+   *   - whitespace-free single id            -> "has item"
+   *   - leading "!"                          -> "does not have item"
+   *   - comma separates AND groups
+   *   - pipe separates OR alternatives within a group
+   * Examples: "has_salt", "!marta_tasted", "sago_blessed, !marta_tasted",
+   *           "clara_knows_albularyo | clara_saw_liza".
+   */
+  function gateMatches(requires) {
+    if (!requires) return true;
+    return String(requires)
+      .split(",")
+      .map(function (g) {
+        return g.trim();
+      })
+      .filter(Boolean)
+      .every(function (group) {
+        return group
+          .split("|")
+          .map(function (t) {
+            return t.trim();
+          })
+          .filter(Boolean)
+          .some(function (term) {
+            if (term.charAt(0) === "!") {
+              return !state.inventory.has(term.slice(1));
+            }
+            return state.inventory.has(term);
+          });
+      });
   }
 
   function escapeHTML(str) {
@@ -931,6 +1241,27 @@
 
   journalClose.addEventListener("click", closeJournal);
 
+  if (audioBtn) audioBtn.addEventListener("click", toggleSound);
+  if (audioBtnLib) audioBtnLib.addEventListener("click", toggleSound);
+
+  // Saga sidebar.
+  if (sagaBtn) sagaBtn.addEventListener("click", openSagaDrawer);
+  if (sagaClose) sagaClose.addEventListener("click", closeSagaDrawer);
+  if (sagaBackdrop) sagaBackdrop.addEventListener("click", closeSagaDrawer);
+  if (sagaLocked) {
+    sagaLocked.addEventListener("click", function () {
+      if (!mactanSagaComplete()) {
+        sagaLocked.classList.add("is-shaking");
+        window.setTimeout(function () {
+          sagaLocked.classList.remove("is-shaking");
+        }, 450);
+        return;
+      }
+      closeSagaDrawer();
+      startStory("pigafetta", { fresh: false });
+    });
+  }
+
   // Click the backdrop to dismiss.
   journalEl.addEventListener("click", function (e) {
     if (e.target === journalEl) closeJournal();
@@ -942,6 +1273,14 @@
       if (e.key === "Escape") {
         e.preventDefault();
         closeJournal();
+      }
+      return;
+    }
+
+    if (sagaDrawer && sagaDrawer.classList.contains("is-open")) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeSagaDrawer();
       }
       return;
     }
@@ -971,4 +1310,5 @@
   // ---------- Boot ----------
   renderLibrary();
   showScreen("library");
+  reflectSoundButtons();
 })();

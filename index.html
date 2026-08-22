@@ -14,6 +14,9 @@
   <div class="app">
     <!-- ============ Library screen ============ -->
     <section id="library" class="screen screen--library is-active">
+      <button id="audioBtnLib" class="iconbtn soundbtn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+        <span class="iconbtn__glyph" aria-hidden="true">&#128266;</span>
+      </button>
       <div class="library__inner">
         <header class="library__head">
           <p class="library__eyebrow">Interactive Tales</p>
@@ -35,11 +38,17 @@
     <!-- ============ Game screen ============ -->
     <section id="game" class="screen screen--game">
       <header class="game__topbar">
+        <button id="sagaBtn" class="iconbtn sagabtn" title="View this saga" aria-label="View this saga" aria-hidden="true">
+          <span class="iconbtn__glyph" aria-hidden="true">&#9776;</span>
+        </button>
         <button id="libraryBtn" class="btn btn--ghost btn--sm" title="Back to the story library">
-          <span aria-hidden="true">&#8592;</span> Library
+          <span aria-hidden="true">&#8592;</span> <span class="libraryBtn__label">Library</span>
         </button>
         <span id="gameBrand" class="game__brand">StoryRealm</span>
         <div class="game__tools">
+          <button id="audioBtn" class="iconbtn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+            <span class="iconbtn__glyph" aria-hidden="true">&#128266;</span>
+          </button>
           <button id="trophyBtn" class="iconbtn" title="Endings journal" aria-label="Endings journal">
             <span class="iconbtn__glyph" aria-hidden="true">&#127942;</span>
             <span id="trophyDot" class="iconbtn__dot" aria-hidden="true"></span>
@@ -61,6 +70,26 @@
       <p id="saveToast" class="save-toast" role="status" aria-live="polite"></p>
     </section>
 
+    <!-- ============ Saga sidebar drawer ============ -->
+    <div id="sagaDrawer" class="sagadrawer" aria-hidden="true">
+      <div class="sagadrawer__backdrop" id="sagaBackdrop"></div>
+      <aside class="sagadrawer__panel" role="dialog" aria-modal="true" aria-label="Saga stories" tabindex="-1">
+        <header class="sagadrawer__head">
+          <h2 id="sagaDrawerTitle" class="sagadrawer__title">The Battle of Mactan, 1521</h2>
+          <button id="sagaClose" class="sagadrawer__close" aria-label="Close saga sidebar">&#215;</button>
+        </header>
+        <ul id="sagaList" class="sagadrawer__list" role="list">
+          <!-- Saga entries injected by app.js -->
+        </ul>
+        <div class="sagadrawer__foot">
+          <button id="sagaLocked" class="sagadrawer__locked" aria-disabled="true">
+            <span class="sagadrawer__seal" aria-hidden="true">?</span>
+            <span class="sagadrawer__lockedtext">Walk all four roads.</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
     <!-- ============ Endings journal ============ -->
     <div id="journal" class="journal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Endings journal">
       <div class="journal__book">
@@ -73,9 +102,12 @@
 
     <!-- New-ending toast, deliberately non-blocking -->
     <div id="unlockToast" class="unlock-toast" role="status" aria-live="polite"></div>
+    <!-- Sound state toast, shown on mute/unmute only -->
+    <div id="soundToast" class="sound-toast" role="status" aria-live="polite"></div>
   </div>
 
   <script src="story.js"></script>
+  <script src="audio.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
