@@ -1,27 +1,41 @@
 # StoryRealm
 
-A tiny, playable **interactive-story** prototype. The player reads a short fantasy/mystery tale - *The Lantern of Eldermist* - and chooses what happens next at every scene, with multiple endings.
+A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later.
 
-This first version is intentionally small:
+Three stories ship today:
 
-- 🏰 One polished, branching test story
-- 🛤️ 2–3 choices after each scene
-- 🕯️ A light inventory system (some paths unlock new choices)
-- 🔁 Restart / Play again
-- 📱 Clean, responsive interface
-- 🚫 No framework, no build step, no API keys
+| Story | Setting | Endings |
+| --- | --- | --- |
+| **The Lantern of Eldermist** | A fog-bound northern fishing village and a keeper who never came home | 5 (3 serious, 2 FAIL) |
+| **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 7 (5 serious, 2 FAIL) |
+| **The Datu's Refusal** | Mactan, April 1521. Three ships on the horizon and a datu who will not kneel | 8 (5 serious, 3 FAIL) |
 
-The story currently runs on **local mock logic**. No external AI API is wired up and no secrets are committed.
+Everything runs on **local content**. No external AI API is wired up, no backend, no secrets committed.
+
+---
+
+## Features
+
+- 📚 Story library with cover art, taglines, and per-story theming
+- 🌏 A Filipino folklore tale set on the Davao Gulf, alongside the original gothic mystery
+- 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
+- 🖼️ **Key scene art** on the major turning points of each story
+- 😅 **FAIL endings** - short joke endings with a one-tap Retry that drops you back at the choice that doomed you. They still count as collected
+- 💾 Save and resume per story via `localStorage`, with Resume / Start over / Play again
+- 🕯️ Inventory system - some items unlock choices that are otherwise hidden
+- ⌨️ Keyboard play - number keys pick a choice, Escape closes the journal or returns to the library
+- 📈 Progress bar and scene counter
+- 📱 Mobile-first and responsive, reduced-motion aware, no framework and no build step
 
 ---
 
 ## Stack
 
-- **HTML5** - page structure and screens
-- **CSS3** - responsive, themed UI (dark "lantern fog" aesthetic)
-- **Vanilla JavaScript (ES modules-free, IIFE)** - scene rendering, branching, and state
+- **HTML5** - screen markup
+- **CSS3** - responsive themed UI, per-story accent colour via a CSS custom property
+- **Vanilla JavaScript (IIFE)** - library rendering, scene graph traversal, state, persistence
 
-No `npm install`, no bundler. Just open the files.
+No `npm install`, no bundler.
 
 ---
 
@@ -29,10 +43,18 @@ No `npm install`, no bundler. Just open the files.
 
 ```
 StoryRealm/
-├── index.html      # Welcome screen + game screen markup
-├── styles.css      # All styling (responsive, no CSS framework)
-├── story.js        # The branching story graph (mock data)
-├── app.js          # Game logic: rendering, choices, inventory, restart
+├── index.html          # Library screen + game screen markup
+├── styles.css          # All styling (responsive, no CSS framework)
+├── story.js            # Story library: both story graphs + registry
+├── app.js              # Logic: library, rendering, choices, inventory, save/resume
+├── covers/
+│   ├── eldermist.jpg   # Cover art - The Lantern of Eldermist
+│   ├── mangroves.jpg   # Cover art - The Mangroves Remember
+│   ├── lapulapu.jpg    # Cover art - The Datu's Refusal
+│   ├── scenes/         # Key scene illustrations (5 per story)
+│   └── endings/        # One illustration per ending
+├── HANDOFF.md          # Current project state and next steps
+├── PROMPTS.md          # Prompts and writing notes used to build the content
 └── README.md
 ```
 
@@ -40,70 +62,180 @@ StoryRealm/
 
 ## Run it locally
 
-### Option A - open directly
-Simply double-click `index.html` to open it in your browser.
-
-### Option B - any static server (recommended)
-From the project folder:
+A static server is recommended, because the cover images are loaded as normal
+file requests.
 
 ```bash
 # Python 3
 python3 -m http.server 8000
 
-# Node (if you have it)
+# Node
 npx serve .
 ```
 
 Then visit <http://localhost:8000>.
 
+Opening `index.html` directly by double-clicking also works in most browsers.
+
 ---
 
-## How the story works
+## How a story works
 
-The story is a directed graph defined in `story.js`. Each node looks like:
+`story.js` exports an array of story objects on `window.STORIES`. Each story is a
+directed graph of scenes:
 
 ```js
-fog: {
-  title: "The Whispering Fog",
-  paragraphs: [ "...", "..." ],
-  choices: [
-    { text: "Walk the lantern road", next: "road" },
-    { text: "Seek the witch Mora",  next: "mora" },
-    { text: "Go to the harbor",     next: "harbor" },
-  ],
+const MYSTORY = {
+  id: "mystory",              // unique slug, also the save key
+  title: "My Story",
+  tagline: "One line under the title",
+  blurb: "Short pitch for the library card.",
+  cover: "covers/mystory.jpg",
+  accent: "#63c9a4",          // tints buttons, markers, progress bar
+  tags: ["Mystery", "3 endings"],
+  start: "opening",
+  nodes: {
+    opening: {
+      title: "The Opening Scene",
+      chapter: "One - Arrival",
+      paragraphs: ["Text. Supports *italic* and **bold**."],
+      choices: [
+        { text: "Go left", next: "left" },
+        { text: "Go right", next: "right" },
+      ],
+    },
+    // ...
+  },
+};
+```
+
+Add `art` to any node to show a full-width illustration above its title:
+
+```js
+art: "covers/scenes/eldermist-fog.jpg",
+artAlt: "Description for screen readers",
+```
+
+Ending nodes have no `choices` and carry an `ending` block instead:
+
+```js
+ending: {
+  tone: "hopeful",                                  // drives the journal badge
+  label: "Ending - The Ordinary Flame",
+  art: "covers/endings/eldermist-climax_bargain.jpg",
+  recap: "One line shown in the endings journal.",
+  hint: "Cryptic nudge shown while the ending is still locked.",
 }
 ```
 
-Ending nodes have no `choices` and instead include an `ending` block.
-Choices may grant an `item`, which can unlock additional choices later:
+A FAIL ending is just an ending with `tone: "fail"` plus a `retry` pointing at
+the scene to bounce back to:
+
+```js
+ending: {
+  tone: "fail",
+  label: "FAIL - The Bureaucrat",
+  recap: "You filed a complaint with an ocean.",
+  hint: "There is a strictly correct and entirely useless way to handle this.",
+  retry: "lighthouse_door",
+}
+```
+
+Available tones, in journal order: `hopeful`, `triumphant`, `bittersweet`,
+`mysterious`, `sorrowful` or `tragic`, `bleak`, and `fail`. Any illustration
+that is missing or fails to load falls back to a CSS gradient placeholder, so
+art is never required to ship a story.
+
+Choices may grant an `item`, and may be gated behind `requires`, which hides the
+choice entirely unless the player already holds that item:
 
 ```js
 { text: "Take the ember and run", next: "lighthouse_door", item: "ember" }
-// ...elsewhere, a choice only appears if the player has the ember:
 { text: "Bind the light to the tower", next: "climax_destroy", requires: "ember" }
 ```
 
-This makes it easy to extend the story or add new branches without touching `app.js`.
+To add a story: define the object, add it to the `STORIES` array at the bottom of
+`story.js`, drop a cover in `covers/`, and add readable labels for any new items
+to `ITEM_LABELS` in `app.js`. No changes to the rendering code are needed.
+
+---
+
+## Save data
+
+Two independent keys are used. Progress is stored per story under
+`storyrealm:save:<storyId>`:
+
+```json
+{
+  "version": 1,
+  "storyId": "mangroves",
+  "currentId": "balete",
+  "visited": 4,
+  "inventory": ["asin"],
+  "sceneTitle": "The Tree in the Middle Water",
+  "finished": false,
+  "updatedAt": 1755800000000
+}
+```
+
+Discovered endings live separately under `storyrealm:endings:v1`, so starting a
+story over never empties your trophy case:
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "eldermist:climax_destroy": { "at": 1755800000000, "seen": true }
+  }
+}
+```
+
+Saves are validated on read. A corrupt entry, an entry from an older
+`version`, or one pointing at a scene that no longer exists is discarded
+silently and the story simply starts fresh. If `localStorage` is unavailable
+(private mode, blocked storage), the game still plays - it just will not
+remember your place.
 
 ---
 
 ## Roadmap ideas (not yet built)
 
-- More stories / a story picker
-- Save / resume progress (localStorage)
-- Optional AI-generated scenes behind a **server-side** proxy (so API keys never ship to the browser)
-- Soundtrack and subtle ambient effects
-- Accessibility pass (key-first navigation, screen-reader testing)
+- More stories, and a filter or search once the library grows
+- The rest of the Mactan saga: Humabon, Pigafetta and the babaylan as separate POV stories
+- An in-story back button using the recorded `history` array
+- WebP art with JPEG fallback to halve the image payload
+- Ambient audio per story
+- Optional AI-generated scenes behind a **server-side** proxy, so API keys never ship to the browser
+- Deeper accessibility pass (screen-reader testing, focus order audit)
 
-> Adding any paid AI API is intentionally **opt-in** and will be discussed first. If/when added, calls must go through a backend/edge function with the key kept server-side.
+> Adding any paid AI API is intentionally **opt-in** and will be discussed first. If and when it is added, calls must go through a backend or edge function with the key kept server-side.
 
 ---
 
 ## Security notes
 
-- No API keys exist in this repository.
-- No analytics, trackers, or third-party network calls at runtime (Google Fonts is loaded for typography; the app is fully usable offline if fonts are removed).
-- All story content is rendered with HTML escaping to prevent injection.
+- No API keys exist in this repository, and nothing here requires one.
+- No analytics, trackers, or third-party network calls at runtime. Google Fonts is loaded for typography; the app is fully usable offline if that link is removed.
+- All story text is HTML-escaped before rendering. The tiny inline formatter for `*italic*` and `**bold**` runs strictly *after* escaping, so story content cannot inject markup.
+- `localStorage` access is wrapped in feature detection and try/catch, so blocked storage degrades gracefully instead of throwing.
+
+---
+
+## Credits
+
+Cover art for all three stories was AI-generated for this project.
+
+*The Datu's Refusal* is the first entry in the Mactan saga and follows Lapu-Lapu
+through the days around 27 April 1521. It stays close to the historical record on
+most routes, with one optional path into folklore. It is a dramatization, not a
+textbook: dialogue, the council scene and the babaylan are invented, and the
+Cebuano lines are written to sit naturally beside the English rather than to
+teach the language. Sources broadly follow Pigafetta's account of the battle.
+
+*The Mangroves Remember* draws on Philippine coastal folklore - the courtesy
+phrase *tabi-tabi po*, santelmo lights, engkanto of the balete, and the idea of
+land that is borrowed rather than owned. It is a work of fiction and not a
+record of any specific community's beliefs or of any real barangay.
 
 ---
 

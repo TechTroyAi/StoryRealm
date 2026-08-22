@@ -1,139 +1,895 @@
 /**
  * StoryRealm - app logic
- * ---------------------
- * Renders the local/mock story graph, tracks simple inventory state
- * (for optional branching), and handles screen transitions + restart.
+ * ----------------------
+ * Renders the story library, plays a selected branching story, tracks
+ * inventory for gated choices, and saves/resumes progress in localStorage.
  *
- * No network calls, no API keys.
+ * No network calls, no API keys, no third-party runtime dependencies.
  */
 
 (function () {
   "use strict";
 
-  const STORY = window.STORY;
+  const STORIES = window.STORIES || [];
+  const STORY_BY_ID = window.STORY_BY_ID || {};
+
+  const SAVE_PREFIX = "storyrealm:save:";
+  const SAVE_VERSION = 1;
+  const ENDINGS_KEY = "storyrealm:endings:v1";
+
+  /**
+   * Tone badges, ordered by emotional weight. The order of this array is the
+   * order entries are grouped in the journal.
+   */
+  const TONES = [
+    { id: "hopeful", label: "Hopeful" },
+    { id: "triumphant", label: "Triumphant" },
+    { id: "bittersweet", label: "Bittersweet" },
+    { id: "mysterious", label: "Mysterious" },
+    { id: "sorrowful", label: "Tragic" },
+    { id: "tragic", label: "Tragic" },
+    { id: "bleak", label: "Bleak" },
+    { id: "fail", label: "FAIL" },
+  ];
+
+  const TONE_BY_ID = TONES.reduce(function (m, t) {
+    m[t.id] = t;
+    return m;
+  }, {});
+
+  function toneOrder(id) {
+    const i = TONES.findIndex(function (t) {
+      return t.id === id;
+    });
+    return i === -1 ? TONES.length : i;
+  }
+
+  function toneLabel(id) {
+    return TONE_BY_ID[id] ? TONE_BY_ID[id].label : id;
+  }
 
   // ---------- DOM ----------
-  const welcomeScreen = document.getElementById("welcome");
+  const libraryScreen = document.getElementById("library");
   const gameScreen = document.getElementById("game");
+  const storyGrid = document.getElementById("storyGrid");
   const sceneEl = document.getElementById("scene");
-  const startBtn = document.getElementById("startBtn");
+  const gameBrand = document.getElementById("gameBrand");
+  const libraryBtn = document.getElementById("libraryBtn");
   const restartBtnTop = document.getElementById("restartBtnTop");
+  const progressFill = document.getElementById("progressFill");
+  const saveToast = document.getElementById("saveToast");
+  const unlockToast = document.getElementById("unlockToast");
+  const trophyBtn = document.getElementById("trophyBtn");
+  const trophyDot = document.getElementById("trophyDot");
+  const journalEl = document.getElementById("journal");
+  const journalBody = document.getElementById("journalBody");
+  const journalClose = document.getElementById("journalClose");
+
+  let journalStory = null;
+  let unlockTimer = null;
 
   // ---------- State ----------
   const state = {
+    story: null,
     currentId: null,
     visited: 0,
     inventory: new Set(),
+    history: [],
   };
 
-  // ---------- Screen switching ----------
+  let toastTimer = null;
+
+  /* ======================================================================
+     Storage - defensive so the app still works with storage disabled
+     ====================================================================== */
+
+  function storageAvailable() {
+    try {
+      const k = "storyrealm:test";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  const HAS_STORAGE = storageAvailable();
+
+  function saveKey(storyId) {
+    return SAVE_PREFIX + storyId;
+  }
+
+  function readSave(storyId) {
+    if (!HAS_STORAGE) return null;
+    try {
+      const raw = window.localStorage.getItem(saveKey(storyId));
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || data.version !== SAVE_VERSION) return null;
+
+      const story = STORY_BY_ID[storyId];
+      // Drop saves that point at scenes which no longer exist.
+      if (!story || !story.nodes[data.currentId]) return null;
+
+      return data;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeSave() {
+    if (!HAS_STORAGE || !state.story) return;
+    try {
+      const node = state.story.nodes[state.currentId];
+      const data = {
+        version: SAVE_VERSION,
+        storyId: state.story.id,
+        currentId: state.currentId,
+        visited: state.visited,
+        inventory: Array.from(state.inventory),
+        history: state.history.slice(-100),
+        sceneTitle: node ? node.title : "",
+        finished: Boolean(node && node.ending),
+        updatedAt: Date.now(),
+      };
+      window.localStorage.setItem(saveKey(state.story.id), JSON.stringify(data));
+    } catch (err) {
+      /* Quota or privacy mode - progress just will not persist. */
+    }
+  }
+
+  function clearSave(storyId) {
+    if (!HAS_STORAGE) return;
+    try {
+      window.localStorage.removeItem(saveKey(storyId));
+    } catch (err) {
+      /* no-op */
+    }
+  }
+
+  /* ======================================================================
+     Endings journal
+     Shape: { version: 1, entries: { "<storyId>:<nodeId>": { at, seen } } }
+     ====================================================================== */
+
+  function readEndings() {
+    const empty = { version: 1, entries: {} };
+    if (!HAS_STORAGE) return empty;
+    try {
+      const raw = window.localStorage.getItem(ENDINGS_KEY);
+      if (!raw) return empty;
+      const data = JSON.parse(raw);
+      if (!data || data.version !== 1 || typeof data.entries !== "object") {
+        return empty;
+      }
+      return { version: 1, entries: data.entries || {} };
+    } catch (err) {
+      return empty;
+    }
+  }
+
+  function writeEndings(data) {
+    if (!HAS_STORAGE) return;
+    try {
+      window.localStorage.setItem(ENDINGS_KEY, JSON.stringify(data));
+    } catch (err) {
+      /* no-op */
+    }
+  }
+
+  function endingKey(storyId, nodeId) {
+    return storyId + ":" + nodeId;
+  }
+
+  /** Returns true if this ending was newly unlocked (not already recorded). */
+  function unlockEnding(storyId, nodeId) {
+    const data = readEndings();
+    const key = endingKey(storyId, nodeId);
+    if (data.entries[key]) return false;
+    data.entries[key] = { at: Date.now(), seen: false };
+    writeEndings(data);
+    return true;
+  }
+
+  function isUnlocked(storyId, nodeId) {
+    return Boolean(readEndings().entries[endingKey(storyId, nodeId)]);
+  }
+
+  /** All ending node ids for a story, in authored order. */
+  function endingIdsFor(story) {
+    return Object.keys(story.nodes).filter(function (id) {
+      return Boolean(story.nodes[id].ending);
+    });
+  }
+
+  function endingCounts(story) {
+    const data = readEndings();
+    const ids = endingIdsFor(story);
+    const found = ids.filter(function (id) {
+      return Boolean(data.entries[endingKey(story.id, id)]);
+    }).length;
+    return { found: found, total: ids.length };
+  }
+
+  /** Unlocked but not yet opened in the journal - drives the trophy dot. */
+  function unreadCount(story) {
+    const data = readEndings();
+    return endingIdsFor(story).filter(function (id) {
+      const e = data.entries[endingKey(story.id, id)];
+      return e && !e.seen;
+    }).length;
+  }
+
+  function markStorySeen(story) {
+    const data = readEndings();
+    let touched = false;
+    endingIdsFor(story).forEach(function (id) {
+      const e = data.entries[endingKey(story.id, id)];
+      if (e && !e.seen) {
+        e.seen = true;
+        touched = true;
+      }
+    });
+    if (touched) writeEndings(data);
+  }
+
+  function formatDate(ts) {
+    try {
+      return new Date(ts).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch (err) {
+      return "";
+    }
+  }
+
+  /* ======================================================================
+     Library
+     ====================================================================== */
+
+  function renderLibrary() {
+    storyGrid.innerHTML = STORIES.map(function (story) {
+      const save = readSave(story.id);
+      const total = Object.keys(story.nodes).length;
+
+      let statusHTML = "";
+      if (save && save.finished) {
+        statusHTML =
+          '<p class="card__status card__status--done">Finished - ' +
+          escapeHTML(save.sceneTitle) +
+          "</p>";
+      } else if (save) {
+        statusHTML =
+          '<p class="card__status">In progress - ' +
+          escapeHTML(save.sceneTitle) +
+          " &middot; " +
+          save.visited +
+          " of " +
+          total +
+          " scenes</p>";
+      }
+
+      const primaryLabel = save
+        ? save.finished
+          ? "Play again"
+          : "Resume"
+        : "Begin";
+
+      const secondaryHTML = save
+        ? '<button class="btn btn--ghost btn--sm" data-action="restart" data-story="' +
+          escapeAttr(story.id) +
+          '">Start over</button>'
+        : "";
+
+      // Endings counter + journal link, always shown.
+      const counts = endingCounts(story);
+      const unread = unreadCount(story);
+      const endingsHTML =
+        '<div class="card__endings">' +
+        '<button class="card__journal" data-action="journal" data-story="' +
+        escapeAttr(story.id) +
+        '">' +
+        '<span class="card__trophy" aria-hidden="true">&#127942;</span>' +
+        "Endings: " +
+        counts.found +
+        " / " +
+        counts.total +
+        (unread ? '<span class="card__newdot" aria-hidden="true"></span>' : "") +
+        "</button>" +
+        "</div>";
+
+      return (
+        '<li class="card" style="--card-accent: ' +
+        escapeAttr(story.accent) +
+        '">' +
+        '<div class="card__cover">' +
+        '<img src="' +
+        escapeAttr(story.cover) +
+        '" alt="Cover art for ' +
+        escapeAttr(story.title) +
+        '" loading="lazy" width="800" height="1200" />' +
+        (save && !save.finished ? '<span class="card__badge">Saved</span>' : "") +
+        "</div>" +
+        '<div class="card__body">' +
+        '<h2 class="card__title">' +
+        escapeHTML(story.title) +
+        "</h2>" +
+        '<p class="card__tagline">' +
+        escapeHTML(story.tagline) +
+        "</p>" +
+        '<p class="card__blurb">' +
+        escapeHTML(story.blurb) +
+        "</p>" +
+        '<ul class="card__tags" role="list">' +
+        story.tags
+          .map(function (t) {
+            return "<li>" + escapeHTML(t) + "</li>";
+          })
+          .join("") +
+        "</ul>" +
+        statusHTML +
+        endingsHTML +
+        '<div class="card__actions">' +
+        '<button class="btn btn--primary btn--sm" data-action="play" data-story="' +
+        escapeAttr(story.id) +
+        '">' +
+        primaryLabel +
+        "</button>" +
+        secondaryHTML +
+        "</div>" +
+        "</div>" +
+        "</li>"
+      );
+    }).join("");
+
+    wireArtFallbacks(storyGrid);
+
+    storyGrid.querySelectorAll("button[data-story]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-story");
+        const action = btn.getAttribute("data-action");
+        if (action === "restart") {
+          clearSave(id);
+          startStory(id, { fresh: true });
+        } else if (action === "journal") {
+          openJournal(STORY_BY_ID[id]);
+        } else {
+          startStory(id, { fresh: false });
+        }
+      });
+    });
+  }
+
+  /* ======================================================================
+     Journal rendering
+     ====================================================================== */
+
+  /**
+   * Build an art element, or a CSS gradient placeholder when the image is
+   * absent or fails to load. Art must never block the page.
+   */
+  function placeholderHTML(title) {
+    return (
+      '<div class="art-placeholder"><span>' +
+      escapeHTML(title || "") +
+      "</span></div>"
+    );
+  }
+
+  function artHTML(src, alt, cls, titleForPlaceholder) {
+    if (!src) return placeholderHTML(titleForPlaceholder);
+    return (
+      '<img class="' +
+      cls +
+      '" src="' +
+      escapeAttr(src) +
+      '" alt="' +
+      escapeAttr(alt || "") +
+      '" loading="lazy" decoding="async" data-fallback="' +
+      escapeAttr(titleForPlaceholder || "") +
+      '" />'
+    );
+  }
+
+  /**
+   * Swap any art image that fails to load for a CSS gradient placeholder.
+   * Wired programmatically rather than with an inline onerror attribute, so
+   * it survives a strict Content-Security-Policy.
+   */
+  function wireArtFallbacks(root) {
+    if (!root) return;
+    root.querySelectorAll("img[data-fallback]").forEach(function (img) {
+      function swap() {
+        if (!img.parentNode) return;
+        const div = document.createElement("div");
+        div.innerHTML = placeholderHTML(img.getAttribute("data-fallback"));
+        img.parentNode.replaceChild(div.firstChild, img);
+      }
+      img.addEventListener("error", swap);
+      // Catch images that already failed before this listener attached.
+      if (img.complete && img.naturalWidth === 0) swap();
+    });
+  }
+
+  function openJournal(story) {
+    journalStory = story;
+    const data = readEndings();
+    const ids = endingIdsFor(story).sort(function (a, b) {
+      return (
+        toneOrder(story.nodes[a].ending.tone) -
+        toneOrder(story.nodes[b].ending.tone)
+      );
+    });
+    const counts = endingCounts(story);
+    const pct = counts.total
+      ? Math.round((counts.found / counts.total) * 100)
+      : 0;
+
+    const listHTML = ids
+      .map(function (id) {
+        const node = story.nodes[id];
+        const ending = node.ending;
+        const rec = data.entries[endingKey(story.id, id)];
+        const tone = ending.tone;
+
+        if (!rec) {
+          // Locked: silhouette, no title, no art, hint only.
+          return (
+            '<li class="entry entry--locked" data-node="' +
+            escapeAttr(id) +
+            '" tabindex="0" role="button" aria-label="Undiscovered ending">' +
+            '<div class="entry__seal">?</div>' +
+            '<div class="entry__main">' +
+            '<p class="entry__title entry__title--locked">???</p>' +
+            '<p class="entry__hint">' +
+            escapeHTML(ending.hint || "Keep playing to discover this ending.") +
+            "</p>" +
+            "</div>" +
+            "</li>"
+          );
+        }
+
+        return (
+          '<li class="entry entry--found tone-' +
+          escapeAttr(tone) +
+          '" data-node="' +
+          escapeAttr(id) +
+          '" tabindex="0" role="button">' +
+          '<div class="entry__thumb">' +
+          artHTML(ending.art, ending.label, "entry__img", ending.label) +
+          "</div>" +
+          '<div class="entry__main">' +
+          '<span class="badge badge--' +
+          escapeAttr(tone) +
+          '">' +
+          escapeHTML(toneLabel(tone)) +
+          "</span>" +
+          '<p class="entry__title">' +
+          escapeHTML(ending.label) +
+          "</p>" +
+          '<p class="entry__recap">' +
+          escapeHTML(ending.recap || "") +
+          "</p>" +
+          '<p class="entry__date">Found ' +
+          escapeHTML(formatDate(rec.at)) +
+          "</p>" +
+          "</div>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    journalBody.innerHTML =
+      '<header class="journal__head">' +
+      '<h2 class="journal__title">Endings Journal</h2>' +
+      '<p class="journal__story">' +
+      escapeHTML(story.title) +
+      "</p>" +
+      '<p class="journal__count">' +
+      counts.found +
+      " of " +
+      counts.total +
+      " endings discovered</p>" +
+      '<div class="journal__bar"><div class="journal__fill" style="width:' +
+      pct +
+      '%"></div></div>' +
+      "</header>" +
+      '<ul class="journal__list" role="list">' +
+      listHTML +
+      "</ul>";
+
+    wireArtFallbacks(journalBody);
+
+    // Detail view on tap: art + recap only for found, hint only for locked.
+    journalBody.querySelectorAll(".entry").forEach(function (el) {
+      function open() {
+        const id = el.getAttribute("data-node");
+        showEntryDetail(story, id);
+      }
+      el.addEventListener("click", open);
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+
+    markStorySeen(story);
+    updateTrophy();
+
+    journalEl.classList.add("is-open");
+    journalEl.setAttribute("aria-hidden", "false");
+    journalClose.focus({ preventScroll: true });
+  }
+
+  function showEntryDetail(story, id) {
+    const ending = story.nodes[id].ending;
+    const unlocked = isUnlocked(story.id, id);
+
+    if (!unlocked) {
+      journalBody.innerHTML =
+        '<div class="detail detail--locked">' +
+        '<div class="entry__seal detail__seal">?</div>' +
+        '<h2 class="detail__title">Undiscovered</h2>' +
+        '<p class="detail__hint">' +
+        escapeHTML(ending.hint || "") +
+        "</p>" +
+        '<button class="btn btn--ghost" data-back="1">Back to journal</button>' +
+        "</div>";
+    } else {
+      const rec = readEndings().entries[endingKey(story.id, id)];
+      journalBody.innerHTML =
+        '<div class="detail tone-' +
+        escapeAttr(ending.tone) +
+        '">' +
+        '<div class="detail__art">' +
+        artHTML(ending.art, ending.label, "detail__img", ending.label) +
+        "</div>" +
+        '<span class="badge badge--' +
+        escapeAttr(ending.tone) +
+        '">' +
+        escapeHTML(toneLabel(ending.tone)) +
+        "</span>" +
+        '<h2 class="detail__title">' +
+        escapeHTML(ending.label) +
+        "</h2>" +
+        '<p class="detail__recap">' +
+        escapeHTML(ending.recap || "") +
+        "</p>" +
+        '<p class="detail__date">First found ' +
+        escapeHTML(formatDate(rec ? rec.at : Date.now())) +
+        "</p>" +
+        '<p class="detail__note">Replay the story to read this ending in full.</p>' +
+        '<button class="btn btn--ghost" data-back="1">Back to journal</button>' +
+        "</div>";
+    }
+
+    wireArtFallbacks(journalBody);
+
+    const back = journalBody.querySelector("[data-back]");
+    if (back) {
+      back.addEventListener("click", function () {
+        openJournal(story);
+      });
+      back.focus({ preventScroll: true });
+    }
+  }
+
+  function closeJournal() {
+    journalEl.classList.remove("is-open");
+    journalEl.setAttribute("aria-hidden", "true");
+    journalStory = null;
+    renderLibrary();
+    updateTrophy();
+  }
+
+  function updateTrophy() {
+    if (!state.story) return;
+    const n = unreadCount(state.story);
+    trophyDot.classList.toggle("is-visible", n > 0);
+    trophyBtn.setAttribute(
+      "aria-label",
+      n > 0 ? "Endings journal, " + n + " new" : "Endings journal"
+    );
+  }
+
+  /* ======================================================================
+     Screens
+     ====================================================================== */
+
   function showScreen(name) {
-    welcomeScreen.classList.toggle("is-active", name === "welcome");
+    libraryScreen.classList.toggle("is-active", name === "library");
     gameScreen.classList.toggle("is-active", name === "game");
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
-  // ---------- Rendering ----------
-  function renderScene(id) {
-    const node = STORY.nodes[id];
+  function goLibrary() {
+    if (state.story) writeSave();
+    if (journalEl.classList.contains("is-open")) {
+      journalEl.classList.remove("is-open");
+      journalEl.setAttribute("aria-hidden", "true");
+      journalStory = null;
+    }
+    state.story = null;
+    document.documentElement.style.removeProperty("--accent");
+    renderLibrary();
+    showScreen("library");
+  }
+
+  /* ======================================================================
+     Play
+     ====================================================================== */
+
+  function startStory(storyId, opts) {
+    const story = STORY_BY_ID[storyId];
+    if (!story) return;
+
+    state.story = story;
+    document.documentElement.style.setProperty("--accent", story.accent);
+    gameBrand.textContent = story.title;
+    updateTrophy();
+
+    const save = opts && opts.fresh ? null : readSave(storyId);
+
+    if (save && !save.finished) {
+      state.currentId = save.currentId;
+      state.visited = save.visited || 0;
+      state.inventory = new Set(save.inventory || []);
+      state.history = save.history || [];
+      showScreen("game");
+      renderScene(state.currentId, { resumed: true, countVisit: false });
+      return;
+    }
+
+    state.currentId = story.start;
+    state.visited = 0;
+    state.inventory = new Set();
+    state.history = [];
+    clearSave(storyId);
+    showScreen("game");
+    renderScene(story.start, { countVisit: true });
+  }
+
+  function renderScene(id, opts) {
+    const options = opts || {};
+    const story = state.story;
+    const node = story && story.nodes[id];
+
     if (!node) {
       renderError("Scene not found: " + id);
       return;
     }
 
     state.currentId = id;
-    state.visited += 1;
+    if (options.countVisit !== false) {
+      state.visited += 1;
+      if (state.history[state.history.length - 1] !== id) state.history.push(id);
+    }
 
     const isEnding = Boolean(node.ending);
+    const isFail = isEnding && node.ending.tone === "fail";
+    const totalNodes = Object.keys(story.nodes).length;
 
-    // Build paragraphs
+    // Record the choice that led here, so a FAIL can bounce back to it.
+    if (isEnding) {
+      const fresh = unlockEnding(story.id, id);
+      if (fresh) flashUnlock(node.ending.label);
+      updateTrophy();
+    }
+
     const bodyHTML = node.paragraphs
-      .map((p) => `<p>${escapeHTML(p)}</p>`)
+      .map(function (p) {
+        return "<p>" + inlineFormat(p) + "</p>";
+      })
       .join("");
 
-    // Build choices
     let choicesHTML = "";
     if (node.choices && node.choices.length) {
-      const visible = node.choices.filter(
-        (c) => !c.requires || state.inventory.has(c.requires)
-      );
-      choicesHTML = `
-        <ul class="scene__choices" role="list">
-          ${visible
-            .map(
-              (c, i) => `
-            <li>
-              <button class="choice" data-next="${escapeAttr(c.next)}" data-item="${escapeAttr(c.item || "")}">
-                <span class="choice__marker">${i + 1}</span>
-                <span class="choice__text">${escapeHTML(c.text)}</span>
-              </button>
-            </li>`
-            )
-            .join("")}
-        </ul>`;
+      const visible = node.choices.filter(function (c) {
+        return !c.requires || state.inventory.has(c.requires);
+      });
+      choicesHTML =
+        '<ul class="scene__choices" role="list">' +
+        visible
+          .map(function (c, i) {
+            return (
+              "<li>" +
+              '<button class="choice" data-next="' +
+              escapeAttr(c.next) +
+              '" data-item="' +
+              escapeAttr(c.item || "") +
+              '">' +
+              '<span class="choice__marker">' +
+              (i + 1) +
+              "</span>" +
+              '<span class="choice__text">' +
+              escapeHTML(c.text) +
+              "</span>" +
+              "</button>" +
+              "</li>"
+            );
+          })
+          .join("") +
+        "</ul>";
     }
 
-    // Ending tag + restart
     let endingHTML = "";
-    if (isEnding) {
-      endingHTML = `
-        <div class="ending__actions">
-          <button id="restartBtn" class="btn btn--primary">Play Again</button>
-        </div>`;
+    if (isFail) {
+      // Hybrid retry: bounce straight back to the scene that offered the choice.
+      endingHTML =
+        '<div class="ending__actions">' +
+        '<button id="retryBtn" class="btn btn--primary btn--retry">Retry</button>' +
+        '<button id="libraryBtnEnd" class="btn btn--ghost">Back to Stories</button>' +
+        "</div>";
+    } else if (isEnding) {
+      endingHTML =
+        '<div class="ending__actions">' +
+        '<button id="replayBtn" class="btn btn--primary">Play again</button>' +
+        '<button id="journalBtnEnd" class="btn btn--ghost">Open journal</button>' +
+        '<button id="libraryBtnEnd" class="btn btn--ghost">Back to library</button>' +
+        "</div>";
     }
 
-    // Kicker
+    // Key scene art sits above the title. Ending art doubles as key art.
+    const artSrc = node.art || (isEnding ? node.ending.art : "");
+    const artBlock = artSrc
+      ? '<figure class="scene__art' +
+        (isFail ? " scene__art--fail" : "") +
+        '">' +
+        artHTML(
+          artSrc,
+          node.artAlt || node.title,
+          "scene__img",
+          isEnding ? node.ending.label : node.title
+        ) +
+        "</figure>"
+      : "";
+
     const kicker = isEnding
-      ? `<p class="scene__kicker">${escapeHTML(node.ending.label)}</p>`
-      : `<p class="scene__kicker">Chapter ${chapterFor(id)}</p>`;
+      ? '<p class="scene__kicker">' + escapeHTML(node.ending.label) + "</p>"
+      : '<p class="scene__kicker">Chapter ' +
+        escapeHTML(node.chapter || "One") +
+        "</p>";
 
-    sceneEl.className = "scene" + (isEnding ? " scene--ending" : "");
-    sceneEl.innerHTML = `
-      ${kicker}
-      <h2 class="scene__title">${escapeHTML(node.title)}</h2>
-      <div class="scene__body">${bodyHTML}</div>
-      ${choicesHTML}
-      ${endingHTML}
-      <p class="scene__progress">Scenes visited: ${state.visited} · The Lantern of Eldermist</p>
-    `;
+    const resumedHTML = options.resumed
+      ? '<p class="scene__resumed">Resumed where you left off</p>'
+      : "";
 
-    // Wire choice buttons
-    sceneEl.querySelectorAll(".choice").forEach((btn) => {
-      btn.addEventListener("click", () => {
+    const inventoryHTML = state.inventory.size
+      ? '<p class="scene__inventory">Carrying: ' +
+        Array.from(state.inventory)
+          .map(function (i) {
+            return "<span>" + escapeHTML(itemLabel(i)) + "</span>";
+          })
+          .join(" ") +
+        "</p>"
+      : "";
+
+    sceneEl.className =
+      "scene" + (isEnding ? " scene--ending" : "") + (isFail ? " scene--fail" : "");
+    sceneEl.innerHTML =
+      resumedHTML +
+      artBlock +
+      kicker +
+      '<h2 class="scene__title">' +
+      escapeHTML(node.title) +
+      "</h2>" +
+      '<div class="scene__body">' +
+      bodyHTML +
+      "</div>" +
+      inventoryHTML +
+      choicesHTML +
+      endingHTML +
+      '<p class="scene__progress">Scenes visited: ' +
+      state.visited +
+      " &middot; " +
+      escapeHTML(story.title) +
+      "</p>";
+
+    const pct = Math.min(100, Math.round((state.visited / totalNodes) * 100));
+    progressFill.style.width = (isEnding ? 100 : pct) + "%";
+
+    wireArtFallbacks(sceneEl);
+
+    sceneEl.querySelectorAll(".choice").forEach(function (btn) {
+      btn.addEventListener("click", function () {
         const next = btn.getAttribute("data-next");
         const item = btn.getAttribute("data-item");
         if (item) state.inventory.add(item);
-        renderScene(next);
+        renderScene(next, { countVisit: true });
       });
     });
 
-    // Wire ending restart
-    const restartBtn = document.getElementById("restartBtn");
-    if (restartBtn) {
-      restartBtn.addEventListener("click", restart);
-      // Focus for accessibility / quick Enter to replay
-      restartBtn.focus({ preventScroll: true });
+    const replayBtn = document.getElementById("replayBtn");
+    if (replayBtn) {
+      replayBtn.addEventListener("click", function () {
+        startStory(story.id, { fresh: true });
+      });
+      replayBtn.focus({ preventScroll: true });
     }
+
+    // FAIL retry returns to the exact scene that offered the failing choice.
+    const retryBtn = document.getElementById("retryBtn");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", function () {
+        const target = node.ending.retry || story.start;
+        renderScene(target, { countVisit: false });
+      });
+      retryBtn.focus({ preventScroll: true });
+    }
+
+    const journalEnd = document.getElementById("journalBtnEnd");
+    if (journalEnd) {
+      journalEnd.addEventListener("click", function () {
+        openJournal(story);
+      });
+    }
+
+    const libEnd = document.getElementById("libraryBtnEnd");
+    if (libEnd) libEnd.addEventListener("click", goLibrary);
+
+    writeSave();
+    if (!options.resumed && !isEnding && state.visited > 1) flashSaved();
   }
 
   function renderError(msg) {
     sceneEl.className = "scene";
-    sceneEl.innerHTML = `
-      <p class="scene__kicker">Error</p>
-      <h2 class="scene__title">Something went wrong</h2>
-      <div class="scene__body"><p>${escapeHTML(msg)}</p></div>
-      <div class="ending__actions">
-        <button id="restartBtn" class="btn btn--primary">Restart</button>
-      </div>`;
-    document.getElementById("restartBtn").addEventListener("click", restart);
+    sceneEl.innerHTML =
+      '<p class="scene__kicker">Error</p>' +
+      '<h2 class="scene__title">Something went wrong</h2>' +
+      '<div class="scene__body"><p>' +
+      escapeHTML(msg) +
+      "</p></div>" +
+      '<div class="ending__actions">' +
+      '<button id="libraryBtnEnd" class="btn btn--primary">Back to library</button>' +
+      "</div>";
+    document.getElementById("libraryBtnEnd").addEventListener("click", goLibrary);
   }
 
-  // ---------- Helpers ----------
-  function chapterFor(id) {
-    // Lightweight chapter label based on how deep the player is.
-    if (state.visited <= 1) return "One - The Fog";
-    if (state.visited <= 3) return "Two - The Climb";
-    return "Three - The Light";
+  function flashSaved() {
+    if (!HAS_STORAGE) return;
+    saveToast.textContent = "Progress saved";
+    saveToast.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      saveToast.classList.remove("is-visible");
+    }, 1600);
+  }
+
+  /** Non-blocking toast, roughly 3 seconds, for a newly unlocked ending. */
+  function flashUnlock(label) {
+    if (!unlockToast) return;
+    unlockToast.innerHTML =
+      '<span class="unlock__icon" aria-hidden="true">&#9733;</span>' +
+      '<span class="unlock__text"><strong>New ending unlocked</strong>' +
+      '<span class="unlock__label">' +
+      escapeHTML(label) +
+      "</span></span>";
+    unlockToast.classList.add("is-visible");
+    window.clearTimeout(unlockTimer);
+    unlockTimer = window.setTimeout(function () {
+      unlockToast.classList.remove("is-visible");
+    }, 3000);
+  }
+
+  /* ======================================================================
+     Helpers
+     ====================================================================== */
+
+  const ITEM_LABELS = {
+    ember: "Mora's ember",
+    shard: "Lantern shard",
+    asin: "Salt and ginger",
+    kwintas: "String of green beads",
+    galang: "Given respect",
+  };
+
+  function itemLabel(id) {
+    return ITEM_LABELS[id] || id;
   }
 
   function escapeHTML(str) {
@@ -144,35 +900,75 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   }
+
   function escapeAttr(str) {
     return escapeHTML(str);
   }
 
-  // ---------- Start / Restart ----------
-  function start() {
-    state.currentId = STORY.start;
-    state.visited = 0;
-    state.inventory.clear();
-    showScreen("game");
-    renderScene(STORY.start);
+  /**
+   * Escape first, then allow a tiny, fixed set of inline markers.
+   * Because escaping happens before this, story text can never inject HTML.
+   */
+  function inlineFormat(str) {
+    return escapeHTML(str)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>");
   }
 
-  function restart() {
-    // Brief fade feel: just re-render welcome then start
-    showScreen("welcome");
-  }
+  /* ======================================================================
+     Events
+     ====================================================================== */
 
-  // ---------- Events ----------
-  startBtn.addEventListener("click", start);
-  restartBtnTop.addEventListener("click", restart);
+  libraryBtn.addEventListener("click", goLibrary);
 
-  // Keyboard: Enter / Space on welcome starts
-  document.addEventListener("keydown", (e) => {
-    if (welcomeScreen.classList.contains("is-active")) {
-      if (e.key === "Enter" || e.key === " ") {
+  restartBtnTop.addEventListener("click", function () {
+    if (state.story) startStory(state.story.id, { fresh: true });
+  });
+
+  trophyBtn.addEventListener("click", function () {
+    if (state.story) openJournal(state.story);
+  });
+
+  journalClose.addEventListener("click", closeJournal);
+
+  // Click the backdrop to dismiss.
+  journalEl.addEventListener("click", function (e) {
+    if (e.target === journalEl) closeJournal();
+  });
+
+  // Number keys pick a choice; Escape returns to the library.
+  document.addEventListener("keydown", function (e) {
+    if (journalEl.classList.contains("is-open")) {
+      if (e.key === "Escape") {
         e.preventDefault();
-        start();
+        closeJournal();
+      }
+      return;
+    }
+
+    if (!gameScreen.classList.contains("is-active")) return;
+
+    if (e.key === "Escape") {
+      goLibrary();
+      return;
+    }
+
+    const n = parseInt(e.key, 10);
+    if (!isNaN(n) && n >= 1 && n <= 9) {
+      const buttons = sceneEl.querySelectorAll(".choice");
+      if (buttons[n - 1]) {
+        e.preventDefault();
+        buttons[n - 1].click();
       }
     }
   });
+
+  // Save on the way out, so a mid-scene close still keeps your place.
+  window.addEventListener("beforeunload", function () {
+    if (state.story) writeSave();
+  });
+
+  // ---------- Boot ----------
+  renderLibrary();
+  showScreen("library");
 })();

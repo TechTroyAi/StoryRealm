@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StoryRealm - The Lantern of Eldermist</title>
+  <title>StoryRealm - Interactive Tales</title>
+  <meta name="description" content="StoryRealm is a small interactive-fiction library. Pick a tale, make choices, find your ending. No sign-up, no API keys." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
@@ -11,36 +12,67 @@
 </head>
 <body>
   <div class="app">
-    <!-- Welcome screen -->
-    <section id="welcome" class="screen screen--welcome is-active">
-      <div class="welcome__inner">
-        <p class="welcome__eyebrow">An Interactive Tale</p>
-        <h1 class="welcome__title">StoryRealm</h1>
-        <p class="welcome__subtitle">The Lantern of Eldermist</p>
-        <p class="welcome__blurb">
-          A fog-bound village. A keeper who vanished. A brass key glowing faintly
-          in your palm. Every choice you make lights a different path through the mist.
-        </p>
-        <button id="startBtn" class="btn btn--primary">Begin Your Story</button>
-        <p class="welcome__note">No sign-up. No API key. Just a story.</p>
+    <!-- ============ Library screen ============ -->
+    <section id="library" class="screen screen--library is-active">
+      <div class="library__inner">
+        <header class="library__head">
+          <p class="library__eyebrow">Interactive Tales</p>
+          <h1 class="library__title">StoryRealm</h1>
+          <p class="library__blurb">
+            Choose a tale. Every choice branches, every path ends differently,
+            and your place is kept for you if you have to stop.
+          </p>
+        </header>
+
+        <ul id="storyGrid" class="story-grid" role="list">
+          <!-- Story cards injected by app.js -->
+        </ul>
+
+        <p class="library__note">No sign-up. No API key. Just stories.</p>
       </div>
     </section>
 
-    <!-- Game screen -->
+    <!-- ============ Game screen ============ -->
     <section id="game" class="screen screen--game">
       <header class="game__topbar">
-        <span class="game__brand">StoryRealm</span>
-        <button id="restartBtnTop" class="btn btn--ghost btn--sm" title="Restart the story">Restart</button>
+        <button id="libraryBtn" class="btn btn--ghost btn--sm" title="Back to the story library">
+          <span aria-hidden="true">&#8592;</span> Library
+        </button>
+        <span id="gameBrand" class="game__brand">StoryRealm</span>
+        <div class="game__tools">
+          <button id="trophyBtn" class="iconbtn" title="Endings journal" aria-label="Endings journal">
+            <span class="iconbtn__glyph" aria-hidden="true">&#127942;</span>
+            <span id="trophyDot" class="iconbtn__dot" aria-hidden="true"></span>
+          </button>
+          <button id="restartBtnTop" class="btn btn--ghost btn--sm" title="Restart this story">Restart</button>
+        </div>
       </header>
+
+      <div class="game__progressbar" aria-hidden="true">
+        <div id="progressFill" class="game__progressfill"></div>
+      </div>
 
       <main class="game__stage">
         <article id="scene" class="scene" aria-live="polite">
           <!-- Scene content injected here -->
         </article>
       </main>
+
+      <p id="saveToast" class="save-toast" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- Ending screen overlay handled within scene; restart is global -->
+    <!-- ============ Endings journal ============ -->
+    <div id="journal" class="journal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Endings journal">
+      <div class="journal__book">
+        <button id="journalClose" class="journal__close" aria-label="Close journal">&#215;</button>
+        <div id="journalBody" class="journal__page">
+          <!-- Journal content injected by app.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- New-ending toast, deliberately non-blocking -->
+    <div id="unlockToast" class="unlock-toast" role="status" aria-live="polite"></div>
   </div>
 
   <script src="story.js"></script>
