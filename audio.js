@@ -550,11 +550,116 @@
     };
   }
 
+  function manananggalBed() {
+    var nodes = [];
+    var timers = [];
+    var bedGain = ctx.createGain();
+    bedGain.gain.value = 0;
+    bedGain.connect(ambientGain);
+
+    // Low night wind: brown noise, moving lowpass, very quiet.
+    var wind = noiseLoop("brown", 260, 0.7);
+    var windGain = ctx.createGain();
+    windGain.gain.value = 0.45;
+    wind.filter.connect(windGain);
+    windGain.connect(bedGain);
+    nodes.push(wind.src);
+    var windLfo = slowLFO(0.05, REDUCED_MOTION ? 40 : 90, wind.filter.frequency);
+    nodes.push(windLfo.osc);
+
+    // Slow heartbeat ~45-55 BPM that breathes.
+    var heartbeat = ctx.createOscillator();
+    heartbeat.type = "sine";
+    heartbeat.frequency.value = 50;
+    var hbGain = ctx.createGain();
+    hbGain.gain.value = 0.07;
+    heartbeat.connect(hbGain);
+    hbGain.connect(bedGain);
+    nodes.push(heartbeat);
+    var hbLfo = slowLFO(0.5, REDUCED_MOTION ? 0.02 : 0.04, hbGain.gain);
+    nodes.push(hbLfo.osc);
+
+    // Occasional creak / wood sound: a short filtered tone that squeaks.
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "manananggal") return;
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220 + Math.random() * 120, t);
+        osc.frequency.linearRampToValueAtTime(180, t + 0.12);
+        var filt = ctx.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.value = 900;
+        filt.Q.value = 8;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.02, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        osc.start(t);
+        osc.stop(t + 0.5);
+      }, REDUCED_MOTION ? 14000 : 9000 + Math.floor(Math.random() * 6000))
+    );
+
+    // Distant dog howl, sparse and soft - a slow, rising-then-falling sine.
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "manananggal") return;
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.linearRampToValueAtTime(460, t + 0.8);
+        osc.frequency.linearRampToValueAtTime(300, t + 1.9);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.012, t + 0.3);
+        g.gain.linearRampToValueAtTime(0.008, t + 1.2);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.0);
+        var filt = ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.value = 1400;
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        osc.start(t);
+        osc.stop(t + 2.1);
+      }, REDUCED_MOTION ? 30000 : 22000 + Math.floor(Math.random() * 9000))
+    );
+
+    return {
+      start: function () {
+        fadeTarget(bedGain.gain, ctx.currentTime, 1, 1.2);
+        wind.src.start();
+        heartbeat.start();
+      },
+      stop: function () {
+        var t = ctx.currentTime;
+        fadeTarget(bedGain.gain, t, 0, FADE_TIME);
+        timers.forEach(function (tm) {
+          window.clearInterval(tm);
+        });
+        try {
+          wind.src.stop(t + FADE_TIME + 0.2);
+          heartbeat.stop(t + FADE_TIME + 0.2);
+          windLfo.osc.stop(t + FADE_TIME + 0.2);
+          hbLfo.osc.stop(t + FADE_TIME + 0.2);
+        } catch (err) {
+          /* already stopped */
+        }
+      },
+    };
+  }
+
   var THEMES = {
     eldermist: eldermistBed,
     mangroves: mangrovesBed,
     datu: datuBed,
     babaylan: babaylanBed,
+    manananggal: manananggalBed,
   };
 
   /* ======================================================================
@@ -697,12 +802,37 @@
     src.stop(t + 0.25);
   }
 
+  function sfxWingbeat() {
+    var t = ctx.currentTime;
+    // A soft pair of low, breathy thumps - wings, not a bird, not loud.
+    for (var i = 0; i < 2; i++) {
+      var when = t + i * 0.18;
+      var osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(90, when);
+      osc.frequency.linearRampToValueAtTime(70, when + 0.1);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(0.05, when + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.16);
+      var filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = 500;
+      osc.connect(filt);
+      filt.connect(g);
+      g.connect(sfxGain);
+      osc.start(when);
+      osc.stop(when + 0.2);
+    }
+  }
+
   var SFX = {
     choice: sfxChoice,
     unlock: sfxUnlock,
     fail: sfxFail,
     secret: sfxSecret,
     page: sfxPage,
+    wingbeat: sfxWingbeat,
   };
 
   function playSfx(name) {
