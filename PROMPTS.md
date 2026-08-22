@@ -44,7 +44,7 @@ clause, and keep the palette aligned with the story's `accent` value in
 
 ## Phase 1.5 art
 
-19 further images were generated: 5 key scene illustrations per story, one
+21 further images were generated: 5 key scene illustrations per story, one
 illustration per serious ending, and small comic vignettes for the FAIL
 endings. All were resized to a maximum of 1100 to 1200px on the long edge and
 recompressed to sit under 200 KB each.
@@ -65,16 +65,18 @@ glance:
 
 They are also rendered smaller, at 4:3, with a dashed border.
 
-### Still to generate
+### FAIL vignette subjects
 
-Two FAIL vignettes were not produced because the image tool hit a per-turn
-generation cap. Both currently fall back to the gradient placeholder:
-
-- `covers/endings/mangroves-fail_dinner.jpg` - a banquet plate of glistening
-  food on a tree root over dark water, tiny fork and folded napkin, faint green
-  wisps hovering.
-- `covers/endings/mangroves-fail_paperwork.jpg` - a wobbling tower of stamped
-  land titles and folders bound in red tape, tipping into muddy water.
+- `eldermist-fail_letter.jpg` - a quill over a formal letter, ink blots spreading,
+  seawater creeping under the page.
+- `eldermist-fail_sleep.jpg` - a figure asleep under a blanket while a cartoon
+  wave rears up behind the headboard.
+- `mangroves-fail_dinner.jpg` - a banquet plate of tropical food on a mangrove
+  root over dark water, a googly-eyed fork and folded napkin beside it, green
+  wisps hovering and one worried sweat-drop.
+- `mangroves-fail_paperwork.jpg` - a toppling tower of stamped land titles and
+  folders bound in red tape collapsing into muddy water, an unimpressed frog
+  watching from the shallows.
 
 ---
 

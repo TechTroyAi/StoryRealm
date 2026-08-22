@@ -67,7 +67,7 @@ the repo. Open `index.html` or serve the folder and it runs.
    smaller playful vignette, a dashed FAIL badge, a big **Retry** button that
    jumps straight back to the scene that offered the failing choice, and a
    **Back to Stories** button. FAILs still count as collected.
-8. **Art fallback.** Any illustration that is missing or fails to load is
+8. **Art fallback.** All 23 illustrations ship in the repo. Any that is missing or fails to load is
    replaced at runtime by a CSS gradient placeholder carrying the ending or
    scene title. Wired with an event listener rather than an inline `onerror`
    attribute, so it survives a strict Content-Security-Policy.
@@ -225,7 +225,8 @@ assertions across Phase 1 and Phase 1.5, all passing:
   FAIL is still recorded
 - Library cards report the correct "Endings: X / Y" per story
 - Badges group in the specified weight order with every ending unlocked
-- A 404 illustration is replaced by the gradient placeholder
+- Every referenced illustration resolves on disk; the gradient placeholder still
+  swaps in correctly if one is ever removed
 - Corrupt or wrong-version journal data resets to an empty journal
 
 A static graph validator also confirmed: no dangling `next` targets, no
@@ -239,28 +240,23 @@ check whenever the story graph is edited.
 
 Rough priority order:
 
-1. **Two FAIL illustrations are missing.** `covers/endings/mangroves-fail_dinner.jpg`
-   and `covers/endings/mangroves-fail_paperwork.jpg` were not generated (the
-   image tool hit a per-turn cap). Both currently render the gradient
-   placeholder, which looks intentional rather than broken. Generating them is
-   the single highest-value follow-up.
-2. **No automated tests in the repo.** The jsdom harness was throwaway. If
+1. **No automated tests in the repo.** The jsdom harness was throwaway. If
    testing matters, add `tests/` plus a dev-only `package.json`; keep the
    runtime itself dependency-free.
-3. **No back button in-story.** `history` is already persisted for this.
-4. **Art is JPEG only.** All 21 images were resized and recompressed to sit
-   under 200 KB each (about 3.5 MB total). WebP with a JPEG fallback would cut
+2. **No back button in-story.** `history` is already persisted for this.
+3. **Art is JPEG only.** All 23 images were resized and recompressed to sit
+   under 200 KB each (about 3.8 MB total). WebP with a JPEG fallback would cut
    that roughly in half.
-5. **No swipe gesture in the journal.** It is a vertical scroll list with a tap
+4. **No swipe gesture in the journal.** It is a vertical scroll list with a tap
    through to detail, which was the simplest thing that works well on mobile.
-6. **`color-mix()` is used in CSS** for accent tinting. Fine in current
+5. **`color-mix()` is used in CSS** for accent tinting. Fine in current
    browsers; add static fallbacks if you need older browser support.
-7. **Library will not scale past a handful of stories** without filter or
+6. **Library will not scale past a handful of stories** without filter or
    search.
-8. **Accessibility.** Keyboard play and `aria-live` are in place, and the
+7. **Accessibility.** Keyboard play and `aria-live` are in place, and the
    journal is a labelled modal dialog closed by Escape, but there has been no
    real screen-reader pass.
-9. **Fonts are loaded from Google Fonts.** Self-host if you want the app fully
+8. **Fonts are loaded from Google Fonts.** Self-host if you want the app fully
    offline and request-free.
 
 ---
