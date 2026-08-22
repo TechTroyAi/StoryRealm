@@ -964,6 +964,11 @@
     kardo_pendant: "The bronze pendant",
     clara_doubt_seen: "A flicker of doubt",
     brass_key: "The brass lighthouse key",
+    lighthouse_key: "The brass lighthouse key from the island",
+    marco_alive: "Marco",
+    ysay_alive: "Ysay",
+    bok_alive: "Bok",
+    lia_alive: "Lia",
   };
 
   function itemLabel(id) {

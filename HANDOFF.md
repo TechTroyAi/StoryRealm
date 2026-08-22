@@ -4,7 +4,7 @@ Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
 **Branch:** `arena/01a0277b-storyrealm`
-**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady)
+**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla)
 
 ---
 
@@ -19,7 +19,9 @@ Phase 1.6 adds a Web Audio **ambient/SFX system** and a fourth story, *The
 Babaylan's Omen* (second in the Mactan saga). A fifth story, *Ang Nanay Kong
 Manananggal*, is the first standalone horror entry, told from four points of
 view. A sixth story, *Ang Babaeng Nakaputi* (the White Lady), is a second
-standalone horror, set in 1995 with 1972 flashbacks.
+standalone horror, set in 1995 with 1972 flashbacks. A seventh story, *Ang Isla:
+Gabi ng mga Aswang*, is a present-day Capiz aswang survival horror with five
+friends and an Eldermist crossover.
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -196,12 +198,14 @@ robotic:
 | `babaylan` | a detuned pad/drone (three detuned sines through a lowpass), a swelling gong every ~20-30 s, a whispered attack/decay chime |
 | `manananggal` | low night wind (filtered brown noise), a slow ~50 Hz heartbeat, an occasional creak/wood squeak, a soft distant dog howl every ~20-30 s |
 | `whitelady` | rain on a tin roof (pink noise + slow LFO), a faint engine hum, distant thunder every ~25-40 s, a soft 3-note pentatonic kalimba motif every ~15-20 s |
+| `isla` | night jungle insects (scattered high chirps), distant ocean (brown noise + slow LFO), a low ~45 Hz sub-bass drone that swells every 30-45 s, a wooden percussion tick every 12-20 s |
 
 The SFX set also gains a `wingbeat` (a pair of soft low breathy thumps) used by
-the horror story, and a `ghost` (a soft upward whole-tone shimmer) used when the
-White Lady appears. A node may carry a `sfx: "name"` cue to override the default
-ending sound for a specific beat (e.g. `sfx: "ghost"` on the appearance and on
-the E5 ending).
+the horror story, a `ghost` (a soft upward whole-tone shimmer) used when the
+White Lady appears, and a `splash` (a filtered-noise burst with quick decay)
+used on the isla water endings. A node may carry a `sfx: "name"` cue to override
+the default ending sound for a specific beat (e.g. `sfx: "ghost"` on the
+appearance and on the E5 ending, `sfx: "splash"` on E7 and the outrigger FAIL).
 
 Beds honour `prefers-reduced-motion` by cutting LFO depth and retriggering. All
 sounds are quiet by design. Choice clicks fire `playSfx("choice")`; a new ending
@@ -333,6 +337,46 @@ keep these threads alive.
 may declare `sfx: "name"` to override the default ending sound for a specific
 beat. Used on the White Lady's first appearance (`last_trip`) and on the E5
 ending (`ending_kapalit`) with `sfx: "ghost"`.
+
+## Story seven - *Ang Isla: Gabi ng mga Aswang* (standalone Capiz aswang)
+
+A third **standalone** horror - not part of the Mactan saga, so it does NOT
+carry `saga` / `series`. Present day (2024), a small island off Capiz. 23 nodes,
+12 endings (7 serious, 5 FAIL). Accent `#1f4d3a` (a sickly deep green). Five
+friends (Marco, Ysay, Bok, Lia, Berto) and one village that already knows.
+
+**Structure.** One opening (`stranded`) with a four-way split into Act 1
+(`act1_hut`, `act1_beach`, `act1_engine`, `act1_wander`, `act1_marikit`), then
+Act 2 (`act2_know`, `act2_sleep`, `act2_berto`, `act2_beach`,
+`act2_lighthouse`), then the endings.
+
+**Endings.** Seven serious, five FAIL:
+
+| id | tone | ending |
+| --- | --- | --- |
+| `ending_e1` | hopeful | Ang Dagat (the open sea) |
+| `ending_e2` | bittersweet | Ang Sakripisyo (one gives themselves up) |
+| `ending_e3` | bleak | Ang Bagong Angkan (takes Berto's deal) |
+| `ending_e4` | triumphant | Ang Pagbunyag (Lia's recording exposed the island) |
+| `ending_e5` | hopeful | Ang Ligtas (Berto's distress beacon brings the plane) |
+| `ending_e6` | mysterious | Ang Parola (requires `lighthouse_key` - Eldermist crossover) |
+| `ending_e7` | tragic | Ang Ikapito (the seventh spirit) |
+| `fail_vlog` | fail | Vlog It! (retry -> `act1_hut`) |
+| `fail_lutong` | fail | Lutong Aswang (retry -> `act1_engine`) |
+| `fail_float` | fail | Ang Float Test (retry -> `act2_sleep`) |
+| `fail_bark` | fail | Tahol (retry -> `act2_know`) |
+| `fail_outrigger` | fail | Ang Bangka (retry -> `act2_berto`) |
+
+**Item.** One: `lighthouse_key` (granted at `act1_wander` by taking the brass
+key). It gates the lighthouse path in `act2_know` / `act2_beach` and the E6
+ending.
+
+**Shared-universe.** The isla carries an Eldermist crossover: the abandoned
+stone lighthouse, an Eldermist postage stamp, a 1927 keeper's journal signed
+"Aldric," and a brass key. The journal's last entry appears in the player's own
+handwriting. The isla also stands in the wider folklore web (aswang, balete).
+
+**Audio.** A new `isla` ambient bed plus a `splash` SFX (registered in `audio.js`).
 
 ## Architecture
 
@@ -507,12 +551,12 @@ Rough priority order:
 
 ### Art status
 
-Every referenced image is now in. **Every referenced image across all six
-stories resolves on disk (86 / 86).** The cover, all key scenes, and all endings
-for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
-and *Ang Babaeng Nakaputi* are complete. No runtime gradient placeholders are
-needed for any ending or scene. The image tool caps at ten generations per turn,
-so future art batches should be split across turns as needed.
+The six stories that predate *Ang Isla* resolve 86 / 86 on disk. *Ang Isla* adds
+19 references (cover, 6 key scenes, 7 endings, 5 FAIL vignettes). The cover, all
+six key scenes, and e1-e3 are in; the remaining 9 (e4-e7 and the 5 FAILs) render
+the CSS gradient placeholder until generated. The image tool caps at ten
+generations per turn, so future art batches should be split across turns as
+needed.
 
 ## Ground rules carried forward
 

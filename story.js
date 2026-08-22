@@ -2528,10 +2528,498 @@ const WHITELADY = {
 };
 
 /* ==========================================================================
+   Story seven - Ang Isla: Gabi ng mga Aswang
+   Standalone Capiz aswang survival horror, present day (2024). Five friends,
+   one island that will not let them leave, and an old agreement the village
+   was never going to break. Part of the shared folklore universe; carries an
+   Eldermist crossover via an old stone lighthouse.
+   ========================================================================== */
+
+const ISLA = {
+  id: "isla",
+  title: "Ang Isla: Gabi ng mga Aswang",
+  tagline: "The maps of Capiz do not show every island.",
+  blurb:
+    "Five friends on an island-hopping trip get stranded on a small island off Capiz. The village welcomes them. At midnight, they learn why.",
+  cover: "covers/isla.jpg",
+  accent: "#1f4d3a",
+  estimatedMinutes: 13,
+  tags: ["Horror", "Filipino", "5 POV", "12 endings", "13 min read"],
+  start: "stranded",
+
+  nodes: {
+    /* ===================== OPENING ===================== */
+
+    stranded: {
+      title: "Ang Isla Itom",
+      chapter: "One - The Island",
+      art: "covers/scenes/isla-stranded.jpg",
+      artAlt:
+        "A banka beached on white sand at dusk, five city friends in shorts looking relieved, a village of nipa huts behind them, smoke rising",
+      paragraphs: [
+        "The banka's engine dies at sunset, which is the exact wrong time for it to die, because the tide is going out and Berto, their bankero from Roxas, is the kind of man who does not panic but does not reassure either. He paddles them toward the nearest strip of dark that the map barely names, and the water goes from blue to black before the boat touches sand.",
+        "Isla Itom. The village is thirty households of nipa and bamboo tucked against the jungle, and it meets them the way villages meet visitors they have decided to host: rice, kinilaw, tuba, and a smile. The kapitan, Tasyo, is an old man with yellow-stained teeth and the easy warmth of a man who has been the elected face of a barrio for thirty years. He says they are welcome to wait out the night.",
+        "Berto does not eat. He stands by the banka with his back to the fire, and when Marco asks why, Berto says, low, so only the five of them can hear: *Didto sa Capiz, may mga isla nga gusto lang nila magpangita.* In Capiz, some islands prefer to be the ones doing the finding.",
+        "The five of them - Marco, Ysay, Bok, Lia, and Berto - are due in Boracay in forty hours. Nobody says the obvious thing, which is that forty hours is a long time to be somewhere no one can find you.",
+      ],
+      choices: [
+        { text: "Accept the hospitality. Sleep in the communal hut", next: "act1_hut" },
+        { text: "Ask to sleep on the beach instead", next: "act1_beach" },
+        { text: "Insist Berto fix the engine tonight", next: "act1_engine" },
+        { text: "Wander off with Ysay to look around", next: "act1_wander" },
+      ],
+    },
+
+    /* ===================== ACT 1 - THE WARNINGS ===================== */
+
+    act1_hut: {
+      title: "The Hut",
+      chapter: "Two - The Warnings",
+      art: "covers/scenes/isla-act1_hut.jpg",
+      artAlt:
+        "The interior of a communal nipa hut at night, banig laid out, a single oil lamp, four shadows outside the window where only three people should be",
+      paragraphs: [
+        "The communal hut is one big room with a low ceiling and a floor of woven banig, and it smells of bamboo and the sea and something faintly sweet under it that nobody can name. Marikit, the young pregnant woman who has been carrying the trays, sets down rolled mats for each of them. She is gentle and she will not meet anyone's eyes.",
+        "Ysay, who was raised on her lola's stories in Iloilo, hears the women outside talking in Hiligaynon, fast, the way people talk when they think the listeners do not understand. She catches two phrases. *Lima ka tawo.* Five people. And *pili.* Choose. She does not say it aloud. She looks at the doorway.",
+        "Lia, who has been trying to film the hut for a vlog the whole walk over, holds up her phone in the dim light and frowns. The front camera - selfie camera, the one that faces the room - shows the doorway empty. She looks back. Marikit is standing right there in the doorway. She looks at the phone again. Empty.",
+        "Nobody notices the phone. The oil lamp flickers. Outside, the Hiligaynon stops, and then starts again, slower.",
+      ],
+      choices: [
+        { text: "Confront the group with what Ysay heard", next: "act2_know" },
+        { text: "Stay quiet and pretend to sleep", next: "act2_sleep" },
+        { text: "Try to leave and find Berto", next: "act1_marikit" },
+        { text: "Ask Marikit directly who they are choosing", next: "act1_marikit" },
+        { text: "Film the whole hut to prove it for the vlog", next: "fail_vlog" },
+      ],
+    },
+
+    act1_beach: {
+      title: "The Beach",
+      chapter: "Two - The Warnings",
+      paragraphs: [
+        "The four of them - Berto has vanished somewhere into the dark - pile their bags on the sand above the tide line and try to make a night of it. Bok, the barkada joker, is doing his best to keep morale up with jokes about the wifi and the tuba, and the jokes are bad, which is the whole point of them.",
+        "Ysay is not laughing. She is standing at the water's edge, listening. *May mga cricket,* she says at last. There should be crickets. There are no crickets. *Dili man ganahan ang mga iring mo-uwang,* Bok starts, then stops. There is no sound of dogs either. No dogs, no crickets, no waves louder than a whisper.",
+        "The sea is too quiet. And then, one by one, the small shadowy shapes begin to appear on the water - outrigger boats, silently, closing in a loose circle around the beach, far enough out to be invisible in the dark but close enough to be felt.",
+        "Bok stops joking. Lia's phone shows no signal. Ysay says nothing, but she is already moving her slippers into her hand, the way someone does when they think they might need to run.",
+      ],
+      choices: [
+        { text: "Run inland, into the jungle", next: "act2_beach" },
+        { text: "Head for the village chapel and the main clearing", next: "act2_know" },
+        { text: "Wait for Berto on the sand - he knows this island", next: "act2_berto" },
+      ],
+    },
+
+    act1_engine: {
+      title: "The Engine",
+      chapter: "Two - The Warnings",
+      paragraphs: [
+        "Berto is already at the engine, a headlamp strapped to his forehead and his hands black with grease, and Bok is holding the flashlight like a man holding a grenade. The engine is a Yamaha outboard that has survived seventeen years of salt and hard use, and it has never, in Berto's memory, died on a calm sea.",
+        "Berto works a moment, then goes very still. He lifts something out of the casing. It is a small carved bone - animal, or something that was once animal - wedged so precisely into the fuel line that no amount of repair will make it run. It was put there on purpose. He wraps it in a rag and does not say what it was.",
+        "A villager appears at the edge of the lamplight, friendly, offering to help, and the offer is warm and completely wrong. He says *Tabi, tabi,* and holds out his hands, and Berto takes a step back from him, which is the first time any of them has seen Berto step back from anything.",
+        "The villager is smiling. The flashlight catches something behind his ears. Bok lets the flashlight drop.",
+      ],
+      choices: [
+        { text: "Accept the villager's help with the engine", next: "fail_lutong" },
+        { text: "Refuse, and run back to the group", next: "act2_know" },
+        { text: "Demand the villager explain the bone", next: "act2_beach" },
+      ],
+    },
+
+    act1_wander: {
+      title: "The Old Lighthouse",
+      chapter: "Two - The Warnings",
+      art: "covers/scenes/isla-act1_wander.jpg",
+      artAlt:
+        "An old stone lighthouse, half overgrown, at the top of a hill under a crescent moon",
+      paragraphs: [
+        "Ysay takes Marco's arm and pulls him away from the fire, into the dark between the huts, the way you pull someone away from a conversation you do not want them to hear. *Ayaw paminaw sa mga lalaki,* she says. Do not listen to the men. *Tanan dire, mga aswang.* All of them here, aswang.",
+        "The village is small enough to walk in a few minutes, and the further they go the more it does not look like a place people live so much as a place people attend. The well is by a chapel that has no cross. The schoolhouse has one room and the alphabet painted on the wall with letters that are Hebrew in one row and nothing recognizable in the next.",
+        "In an abandoned fisherman's hut, half swallowed by the roots of a banyan, they find a string with a brass key on it, heavy and old, and under it a postage stamp from a country called Eldermist that Marco is confident is not a real country, and a journal written in careful 1927 English by a keeper named Aldric. The last page says only: *If the light goes out, do not be the one to relight it.*",
+        "Ysay takes the key. The journal she leaves, because some things you do not carry off an island that wants to keep you, but the key she tucks into the waist of her shorts. She does not know the word for what is building under her skin, but she knows it is not comfort.",
+      ],
+      choices: [
+        { text: "Take the key and head for the lighthouse", next: "act2_lighthouse", item: "lighthouse_key" },
+        { text: "Take the key and go back to the group", next: "act2_know", item: "lighthouse_key" },
+        { text: "Take the key and find Berto at the boats", next: "act2_berto", item: "lighthouse_key" },
+      ],
+    },
+
+    act1_marikit: {
+      title: "Marikit",
+      chapter: "Two - The Warnings",
+      paragraphs: [
+        "Marikit is standing by the well with the water bucket, the way a person stands when they have been waiting for you to come. Up close, she is younger than she looked, maybe twenty, and the pregnancy is the only part of her that is not afraid. She checks the dark around them before she speaks, and when she does it is quick and under her breath.",
+        "*Pili may usa kaninyo nga mahimong usa kanamo.* They choose one of you to become one of us. *Ang uban, pagkaon.* The rest are food. She grips Marco's wrist. *Lakaw kamo sa dili pa tungang gabii.* Leave before midnight.",
+        "Marco asks, in his stiff Tagalog, why she is telling them. She looks at him like he has asked an insulting question. *Ang bata,* she says, and brings a hand to her belly. *Dili ko gusto nga mahimong sama sa ilaha.* I do not want my child to become like them.",
+        "She will not say any more. Across the clearing, one of the fishermen turns and looks at them, and Marikit drops her hand and becomes, instantly, just a pregnant girl fetching water at the well.",
+      ],
+      choices: [
+        { text: "Return to the group and tell them everything", next: "act2_know" },
+        { text: "Go to the boats and warn Berto", next: "act2_berto" },
+        { text: "Hide in the jungle until dawn", next: "act2_sleep" },
+        { text: "Go for the old lighthouse", next: "act2_lighthouse" },
+      ],
+    },
+
+    /* ===================== ACT 2 - NIGHT FALLS ===================== */
+
+    act2_know: {
+      title: "The Knowing",
+      chapter: "Three - Night Falls",
+      art: "covers/scenes/isla-act2_know.jpg",
+      artAlt:
+        "Five friends in the jungle with flashlights and bolos, eyes shining in the trees around them",
+      paragraphs: [
+        "They put it together in the dark, in the low voices of people who have realized they are being watched and are trying to pretend they have not. Ysay translates what she heard; Marikit's warning gets told in the jumpy, half-finished way of people who cannot believe it and cannot not believe it. Lia shows them the phone, the empty doorway, and the four of them get very quiet.",
+        "Berto is not with them, which means the only boat is untended. The village has gone, not to sleep, but to a kind of stillness. The fires are low. The windows are dark. And in the trees ahead, where the jungle begins, there is the soft, repetitive drip of something that is not water.",
+        "They have to decide what they are doing, and they have to decide it now, before midnight, before the village decides for them.",
+      ],
+      choices: [
+        { text: "Hide in the jungle until dawn", next: "act2_beach" },
+        { text: "Go for the lighthouse", next: "act2_lighthouse", requires: "lighthouse_key" },
+        { text: "Find Berto and take the boat", next: "act2_berto" },
+        { text: "Try to reason with Tasyo", next: "ending_e2" },
+        { text: "Split up to scatter", next: "fail_bark" },
+      ],
+    },
+
+    act2_sleep: {
+      title: "The Watch",
+      chapter: "Three - Night Falls",
+      art: "covers/scenes/isla-act2_sleep.jpg",
+      artAlt:
+        "The interior of the hut at midnight, one friend pretending to sleep, two yellow eyes reflected in the window",
+      paragraphs: [
+        "They pretend to sleep. It is the hardest acting any of them has ever done, because every sound outside the hut is a sentence, and every sentence is in a language only Ysay understands, and Ysay is not telling the others what they say because it is better if they do not know.",
+        "At midnight a shadow passes the window. The person on watch - and it has to be someone, because somebody has to face the window - sees it, and for one held breath, Tasyo's eyes catch the oil lamp and go yellow, flat, like coins, and then the shadow is gone.",
+        "In the morning, whether they sleep or do not, whether they watch or do not, one of them is missing. That is the part nobody can change. The only question is which one, and what they were carrying when they went.",
+      ],
+      choices: [
+        { text: "Stay quiet and let dawn come", next: "act2_beach" },
+        { text: "Go look for the missing friend in the dark", next: "act2_berto" },
+        { text: "Bok decides to test the saltwater trick", next: "fail_float" },
+      ],
+    },
+
+    act2_berto: {
+      title: "Berto",
+      chapter: "Three - Night Falls",
+      art: "covers/scenes/isla-act2_berto.jpg",
+      artAlt:
+        "An old bankero in a hooded jacket on the shore at night, a lit cigarette, outrigger boats barely visible behind him",
+      paragraphs: [
+        "Berto is on the beach, exactly where he has been all along, and he is smoking with the calm of a man who has already exhausted his options. He does not look surprised to see them. He looks like he has been doing the math for thirty years and knows how it ends.",
+        "*Gikan ako diri,* he says. I am from this island. He left at fourteen, when the village tried to make him one of them and he got out on a smugglers' boat instead. He has been bringing people here for years, because the island demands it, because the village has an agreement it will never break, and because if he does not bring them, it will send them anyway.",
+        "He is not entirely on their side, and he is not entirely on the village's. He has one boat and he can take four, maybe five, if they trust him. What they do with that is up to them. He looks at each of them in turn, and his eyes are tired and careful, and he says, *Kamo ang mopili.* You choose.",
+      ],
+      choices: [
+        { text: "Take the boat and trust Berto", next: "ending_e3" },
+        { text: "Take the boat and go alone", next: "fail_outrigger" },
+        { text: "Go back for the others", next: "act2_beach" },
+        { text: "Stay with him and make it to open water", next: "ending_e1" },
+      ],
+    },
+
+    act2_beach: {
+      title: "The Shore",
+      chapter: "Three - Night Falls",
+      paragraphs: [
+        "The outriggers are close now, close enough that the whisper of them is not water but the flex of wood under men who are being very patient. The four of them run along the shore, bags forgotten, the jungle a black wall on one side and the sea a black wall on the other.",
+        "The village has finally left the huts. They are on the beach, a loose line of them, not hurrying, watching. Tasyo stands at the front with his hands folded, and he is not angry. He is a man who has seen this a hundred times and is simply waiting for it to resolve.",
+        "Ahead, the old lighthouse rises on the hill, black against the moon. Behind them, the sea. Somewhere below, under the boat, under the sand, is the thing the island is really keeping.",
+        "Midnight is minutes away.",
+      ],
+      choices: [
+        { text: "Push a banka out and make for the open sea", next: "ending_e1" },
+        { text: "Reach the mainland by dawn and expose the island", next: "ending_e4" },
+        { text: "Swim for the next island", next: "ending_e7" },
+        { text: "Climb to the lighthouse", next: "act2_lighthouse", requires: "lighthouse_key" },
+      ],
+    },
+
+    act2_lighthouse: {
+      title: "The Lighthouse",
+      chapter: "Four - The Seal",
+      paragraphs: [
+        "The lighthouse is bigger than it looked from the village, and older than he will ever know. The door is iron and rusted and the brass key turns in it without a sound, as if it has been waiting for exactly this key. Inside, the air is cold and dry and smells of lamp oil and paper.",
+        "On the keeper's desk is the same 1927 journal, but not the same journal - it has been continued by many hands, many keepers, each writing in a different pen and a different language, and Marco finds the last entry before theirs. It is in his own handwriting, dated tonight, and it says: *I will come back when the light fails.* He has never written it. He is going to. He does not know how he knows.",
+        "The lamp, the great brass lamp, sits dark at the centre of the tower, and the salt wind comes through the cracked glass and the island below waits for midnight, and there is a choice here, an old one, a keeper's one.",
+        "Ysay says, very quietly, the only thing that has made sense all night: *Ang silaw dili makatabok.* The light cannot cross. They cannot cross it either.",
+      ],
+      choices: [
+        { text: "Light the lamp. Seal the island", next: "ending_e6" },
+        { text: "Light the lamp and signal for help", next: "ending_e5" },
+        { text: "Leave the lamp dark and go back to the boats", next: "ending_e1" },
+      ],
+    },
+
+    /* ===================== SERIOUS ENDINGS ===================== */
+
+    ending_e1: {
+      title: "Ang Dagat",
+      chapter: "Ending",
+      art: "covers/endings/isla-e1_dagat.jpg",
+      artAlt:
+        "A coast guard ship at dawn pulling a small banka alongside, exhausted friends",
+      paragraphs: [
+        "They push off at the last minute, and Berto stays behind, standing knee-deep in the surf, drawing the line of the village toward himself with a word Marco does not catch. The boat makes the open water, and the island goes small behind them, and the outriggers do not follow past the reef.",
+        "A fishing vessel finds them at dawn, and it is not the island that sent it, only luck, only the ordinary sea. Two of the five are gone - one not on the boat, one who will not get off the boat when it docks. The three who make land are alive, which is not the same as being whole.",
+        "They never go back. They do not talk about it. Ten years later, Ysay visits a grave in Roxas that has no body in it, and she leaves a single earring on the headstone, and she does not say anything over it either, because there are some thanks that only the sea can hear.",
+        "She comes home and, for the first time in a decade, she tells her lola the whole story. Her lola listens, and nods, and says only: *Nakaligo ka sa tamang dagat.* You swam in the right sea.",
+      ],
+      ending: {
+        tone: "hopeful",
+        label: "Ending - Ang Dagat",
+        art: "covers/endings/isla-e1_dagat.jpg",
+        recap:
+          "They made the open sea and were found at dawn. Two were gone, and Berto stayed behind.",
+        hint: "There is a way out of the island, but it costs the boat. Trust the man who talked the least.",
+      },
+    },
+
+    ending_e2: {
+      title: "Ang Sakripisyo",
+      chapter: "Ending",
+      art: "covers/endings/isla-e2_sakripisyo.jpg",
+      artAlt:
+        "A person sitting alone by a dying campfire on a beach at dawn, seen from behind",
+      paragraphs: [
+        "One of them makes the offer, and it is quiet, and it is the single bravest thing that happens on the island. *Akong ihatag,* they say. I will give myself. The village wants five, so it will take the one and let the other four go. That is the ledger. That is the agreement.",
+        "They sit by the fire the rest of the night, with Tasyo, and Tasyo does not mock them and does not frighten them; he sits with them the way a fisherman sits with bait, patient, not eager. They refuse the kinilaw. They refuse the tuba. They wait for dawn the way you wait for a door to close.",
+        "The other four get the boat at first light. They survive, and they never speak of the island again, and they carry it the way people carry a stone in their pocket that they will not put down.",
+        "Years later, the lola of the one who stayed receives a small package with no return address. Inside is a single brass earring, old, from a pair, no note. The lola puts it on a chain and wears it every day, because there is no part of a grandchild that should be lost, even the part the sea keeps.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - Ang Sakripisyo",
+        art: "covers/endings/isla-e2_sakripisyo.jpg",
+        recap:
+          "One stayed so the rest could go. A brass earring came home years later, with no note.",
+        hint: "The village will trade five for one. Someone has to be the one who volunteers.",
+      },
+    },
+
+    ending_e3: {
+      title: "Ang Bagong Angkan",
+      chapter: "Ending",
+      art: "covers/endings/isla-e3_angkan.jpg",
+      artAlt:
+        "A bankero at the wheel of a small boat at golden hour, face in shadow, five distant tourists waving from the shore",
+      paragraphs: [
+        "You take Berto's deal. It is not a monster's deal, and that is the worst part of it - it is the deal a tired man makes, and you make the same deal, because after tonight you understand it. You become the new Berto. You are the one who knows the island brings its own work.",
+        "The village lets you go. You are not one of them; you are their instrument. You have a boat, and a route, and an agreement, and a mouth full of words you do not use anymore.",
+        "Five years later, the scene is the same and you are in it, older, silent, at the wheel. A different banka. A different group of five friends, young, laughing, holding up phones to a coast that has no signal. They have no idea. You do not tell them. You have not told anyone in five years.",
+        "The cycle continues. You are not the thing you feared - you are the thing that made a deal to stop being afraid. That is worse. That is forever.",
+      ],
+      ending: {
+        tone: "bleak",
+        label: "Ending - Ang Bagong Angkan",
+        art: "covers/endings/isla-e3_angkan.jpg",
+        recap:
+          "You took Berto's deal. Five years later you are at the wheel, and the new group has no idea.",
+        hint: "The bankero's deal will save you, but it is a job, and the job never ends.",
+      },
+    },
+
+    ending_e4: {
+      title: "Ang Pagbunyag",
+      chapter: "Ending",
+      art: "covers/endings/isla-e4_pagbunyag.jpg",
+      artAlt:
+        "Five tired friends on a morning radio show with headsets, a photo of the island on a screen behind them",
+      paragraphs: [
+        "Then you remember Lia's phone. No signal, but it has been recording audio all night, the whole time, tucked into her pocket. The clan's voices, the Hiligaynon counting, the screams, Marikit's warning - all of it, on a device that does not know it has been the only witness.",
+        "You reach the mainland by dawn, and you go straight to the police and then to a radio station, because the truth is the only weapon you have and you are not going to waste it. The recording goes viral before noon. That afternoon a raid lands on Isla Itom.",
+        "The village is found empty, every hut, every fire, even the fish-racks - cleaned like a house that was never lived in. There is only Marikit, sitting against the well, with a newborn at her breast, alive because she helped you. They take her to the city, and she does not speak for a month, and when she does, the only word she can hold is *salamat.*",
+        "The five of you are on a morning news show a week later, exhausted and clean, and the anchor leans in and asks, with the smile of a person asking a light question, *Pero totoo po ba ang aswang?* But were the aswang real? And none of you can answer, because the answer is the whole story, and the story is the thing you have agreed never to finish.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - Ang Pagbunyag",
+        art: "covers/endings/isla-e4_pagbunyag.jpg",
+        recap:
+          "Lia's phone recorded all night. They exposed the island, and only Marikit was left to bring home.",
+        hint: "The vlogger's dead phone still has everything, if you reach the mainland with it instead of running.",
+      },
+    },
+
+    ending_e5: {
+      title: "Ang Ligtas",
+      chapter: "Ending",
+      art: "covers/endings/isla-e5_ligtas.jpg",
+      artAlt:
+        "A coast guard plane over a green island at sunrise",
+      paragraphs: [
+        "You survive until dawn in the jungle, without fighting, because fighting is the one thing this island knows how to answer. You keep low. You keep quiet. You keep the fire out and the salt in your mouths and you wait, and the village waits too, because it is patient and it has all the time in the world.",
+        "At sunrise a sound comes that changes everything: a plane. A coast guard plane, low and deliberate, and it is not a coincidence. Berto set an EPIRB before he even landed - a distress beacon, insurance, the thing you do if you are a man who has been to this island before. It was the only reason he came at all.",
+        "The plane banks. The beat is loud and then the island is below you and you are in the air, and the village is still standing on the beach, small, watching, and none of them are looking up, because they do not need to - they are looking at you.",
+        "The island is cordoned off. No villagers are found. One of you, interviewed later, says the thing nobody will print: the plane came not because you were saved, but because something on the island wanted you OUT. And under the island, under the black reef, there is something that has wanted company for a very long time.",
+      ],
+      ending: {
+        tone: "hopeful",
+        label: "Ending - Ang Ligtas",
+        art: "covers/endings/isla-e5_ligtas.jpg",
+        recap:
+          "Berto's distress beacon brought the plane at dawn. They got out - and the island let them go.",
+        hint: "The bankero planned for this. He set a beacon before he landed, and he did not tell you.",
+      },
+    },
+
+    ending_e6: {
+      title: "Ang Parola",
+      chapter: "Ending",
+      art: "covers/endings/isla-e6_parola.jpg",
+      artAlt:
+        "Inside an old lighthouse, a brass lamp lit, an open journal on a wooden desk, a single hand reaching in",
+      paragraphs: [
+        "You light the lamp. It takes a moment - the wick, the oil, the flint - and then the brass fills with light and the beam swings out over the black water, and the island below goes still in a way that is not the same as quiet. It is the stillness of a boundary being held.",
+        "The aswang cannot cross the beam. It is as simple as that, and as old. The village stops, mid-step, mid-hunt, and they stand in the dark where the light does not reach, and the light is a wall between you and the night, and you are the one holding it.",
+        "Dawn comes. The coast guard finds you alive. The island is a ring of stone and a dead village and one lit lighthouse, and the villagers are gone, and they take you off and you do not look back.",
+        "But the keeper's log, the one that has been continued by many hands, has a new line now, and it is in your own handwriting, the handwriting you have not yet learned: *I will come back when the light fails.* And when the light fails, and the sea is dark again, you will be there. That is not a threat. It is a promise, and the island will keep it, because the island always keeps its promises.",
+      ],
+      ending: {
+        tone: "mysterious",
+        label: "Ending - Ang Parola",
+        art: "covers/endings/isla-e6_parola.jpg",
+        recap:
+          "You lit the lamp and sealed the island. The keeper's log now has one new line, in your own hand.",
+        hint: "The brass key is a keeper's key, and the keeper's promise outlives the night.",
+      },
+    },
+
+    ending_e7: {
+      title: "Ang Ikapito",
+      chapter: "Ending",
+      art: "covers/endings/isla-e7_ikapito.jpg",
+      artAlt:
+        "Underwater, looking up at five shapes on the surface, distorted light, humanoid figures swimming below",
+      sfx: "splash",
+      paragraphs: [
+        "Only one of you makes it to the last stretch of water, and you swim, because it is the only thing left to do, because the shore behind you is full of shapes that are not your friends anymore. You swim for the next island, and the water is cold and the moon is up and you are going to make it -",
+        "Halfway to the next island you look back, and the village is standing on the shore, and they are waving at you, and they are waving in the shapes of people you used to know. Your friends. Your friends are waving at you from the sand, and smiling, and you are not sure anymore which of them was ever human.",
+        "You do not make it. You are under the water, and it is not cold here, and it is not dark, and there is a hand on your wrist that is steady and kind, and someone is teaching you how to breathe, the way a mother teaches a child, patiently, over and over, and you learn it. You learn it so well.",
+        "When you are ready, the island has seven spirits now instead of six. That is the maths of it. The island is patient, and it always fills the seats.",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - Ang Ikapito",
+        art: "covers/endings/isla-e7_ikapito.jpg",
+        recap:
+          "You tried to swim it. The island has seven spirits now, and it always fills the seats.",
+        hint: "The water is the one border the light does not guard. Do not trust the moon's road.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_vlog: {
+      title: "Vlog It!",
+      chapter: "FAIL",
+      paragraphs: [
+        "Lia, travel vlogger, does what Lia does: she decides the only way to handle this is to film it. *Okay,* she says, holding up her phone, *so there is no signal, but that has never stopped me.* She aims the front camera at the hut and starts talking, a smile fixed on her face, explaining to a livestream that has one viewer and that viewer is a starfish.",
+        "There is no signal. There has never been a signal. This is the most off-grid vlog she has ever made, and she is proud of it, and she films the whole hut, the banig, the lamp, the doorway, and then she plays it back to check the light.",
+        "The village is visible in the playback. The whole hut is visible. And standing right behind her, close enough to breathe on her neck, is something the camera saw and that she did not feel. She does not scream. She drops the phone. That is the last thing she does with her hands.",
+        "The phone dies at 11:59. Permanently. Dead, bricked, not coming back, which is fine, because the person who would have wanted it back does not come back either. The village finds the phone the next morning, and Tasyo examines it, and he does not know what to do with it either.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Vlog It!",
+        art: "covers/endings/isla-f1_vlog.jpg",
+        recap:
+          "Lia vlogged the hut to prove it. The camera saw something behind her that she did not feel.",
+        hint: "Do not film what you are trying to survive. The camera sees more than you do.",
+        retry: "act1_hut",
+      },
+    },
+
+    fail_lutong: {
+      title: "Lutong Aswang",
+      chapter: "FAIL",
+      paragraphs: [
+        "You accept the villager's help, because what else are you going to do, the engine is a pile of metal and the tide is going out and this is exactly why you should not be stranded off Capiz. The villager is charming. He talks to Berto in a low, soothing tone, and he works on the engine with a humming song, and he invites you all to stay for a late supper.",
+        "It is adobo. The villager calls it pork, and it smells wonderful, and there is a whole pot of it, and Bok, who has been hungry for four hours, eats two servings with rice and a smile. *Salamat, po,* he says, and the villager watches him eat with a warmth that is a little too complete.",
+        "The adobo is not pork. That is all he gets time to realize. By midnight, Bok is no longer Bok, not exactly - Bok is still there, still smiling, still laughing, but the corners are wrong, and he is polite in a way that makes Marco's hair stand up, and he keeps saying *tabi, tabi* under his breath like a habit he is learning by heart.",
+        "The rest of you do not survive the reveal. Bok is not sorry. He is honored, actually, and he tells you so, and he means it, and that is the part that will stay with you until the end, which is not long.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Lutong Aswang",
+        art: "covers/endings/isla-f2_lutong.jpg",
+        recap:
+          "You let the villager help, ate the adobo, and Bok is no longer Bok. The rest did not make the reveal.",
+        hint: "Do not eat what a stranger cooks on a night like this. There are reasons the boat's engine was jammed.",
+        retry: "act1_engine",
+      },
+    },
+
+    fail_float: {
+      title: "Ang Float Test",
+      chapter: "FAIL",
+      paragraphs: [
+        "Bok, who has been slowly losing it all night, gets what he insists is a genius idea. He has seen it on YouTube. He has seen a video about the saltwater test. *Kung aswang ka, hindi ka lulutang,* he says. If you are an aswang, you will not float. To test who is an aswang, you throw them in the sea.",
+        "He throws Ysay first. Not because he suspects Ysay, but because Ysay is the lightest and the closest, and because Bok is panicking and has reached the point where he is doing the first load-bearing thing that comes into his head. She goes into the water with a scream that wakes the reef.",
+        "The village, to a person, is delighted. They clap. They have been waiting for this entertainment all night. And as Ysay flounders in the shallows, soaked, furious, and very much alive, it becomes clear that the saltwater trick is not reliable - not for THIS kind of aswang, the one that got the island its name.",
+        "Now Ysay is wet, angry, and the group has made a scene right in front of the whole barrio, and the embarrassment is so total that the village actually relaxes. Bok does not get to throw anyone else. He gets to apologize to a soaking Ysay while the whole island watches, which is, everyone agrees, the worst night of his life.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Float Test",
+        art: "covers/endings/isla-f3_float.jpg",
+        recap:
+          "Bok tested who was an aswang by throwing everyone in the sea. It worked about as well as you think.",
+        hint: "The saltwater trick is for a different kind of aswang. Do not test it on your own friends.",
+        retry: "act2_sleep",
+      },
+    },
+
+    fail_bark: {
+      title: "Tahol",
+      chapter: "FAIL",
+      paragraphs: [
+        "You split up. It is the classic horror mistake, and you all make it at once, because five people moving as one is a beacon and three people moving is a decoy and one person is - well, one person is Bok.",
+        "Bok, alone in the jungle, decides the best way to intimidate whatever is following him is to bark. To bark at it, like a dog, to let it know that this human is a threat, a territorial, big-dog human. He barks. It is a good bark. He has always done a good bark.",
+        "It works. Briefly. The following stops, and there is a moment of triumph, and then there is a sound from the dark that is a bark - a better bark, a deeper bark, a bark that has been doing this for a very long time - and it is getting closer, and it is very pleased to meet another dog.",
+        "Bok does not stop barking. He does not stop walking. The thing in the jungle is delighted, and Bok realizes, too late, that he has been accepted into a pack he did not want, and that the pack has been waiting for a dog for a long time.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Tahol",
+        art: "covers/endings/isla-f4_tahol.jpg",
+        recap:
+          "Bok barked at it, and it barked back, and it was very pleased to meet another dog.",
+        hint: "Do not split up, and if you are in the jungle, do not make sounds that echo in the dark.",
+        retry: "act2_know",
+      },
+    },
+
+    fail_outrigger: {
+      title: "Ang Bangka",
+      chapter: "FAIL",
+      sfx: "splash",
+      paragraphs: [
+        "You take Berto's boat without him. It is the smart thing to do - he is compromised, he is from the island, you cannot trust him, so you take the boat and you go. The engine starts. The boat is fast. And behind you, in the stern, the two outrigger pontoons are not wood.",
+        "Two hundred meters out, you are cheering, and then you hear it - a soft, wet, deliberate sound, like a hand finding a grip, and then another, and another, and you look down and the outriggers are not attached to the boat anymore. They were never attached to the boat. They were attached to the boat because they are hands, and the hands are coming over the rail.",
+        "The boat goes under quietly. That is the last thing you think about the boat, that it went under quietly, with no fuss, the way a boat goes under when it has been held down by something patient and strong and is finally done pretending.",
+        "The village did not even follow. It did not have to. The boat was always the trap, and you walked straight into it, and you did not even take the man who could have told you.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Bangka",
+        art: "covers/endings/isla-f5_outrigger.jpg",
+        recap:
+          "You took the boat without Berto. Two hundred meters out, the outriggers turned out to be hands.",
+        hint: "The boat is Berto's setup as much as it is a way out. Do not take it without the man who reads the island.",
+        retry: "act2_berto",
+      },
+    },
+  },
+};
+
+/* ==========================================================================
    Registry
    ========================================================================== */
 
-const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL, WHITELADY];
+const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL, WHITELADY, ISLA];
 
 // Expose for app.js
 window.STORIES = STORIES;

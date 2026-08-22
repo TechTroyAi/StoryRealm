@@ -2,7 +2,7 @@
 
 A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later. A quiet, synthesized soundscape is available from the speaker button (muted by default).
 
-Six stories ship today:
+Seven stories ship today:
 
 | Story | Setting | Endings |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Six stories ship today:
 | **The Babaylan's Omen** | Mactan, April 1521. A babaylan reads an impossible omen three days before the ships arrive | 8 (5 serious, 3 FAIL) |
 | **Ang Nanay Kong Manananggal** | A small Quezon town, September 1994. Four points of view, one family, one hunger | 12 (7 serious, 5 FAIL) |
 | **Ang Babaeng Nakaputi** | A provincial Quezon road, October 1995. A jeepney driver, a ghost, and a buried truth | 10 (6 serious, 4 FAIL) |
+| **Ang Isla: Gabi ng mga Aswang** | A small island off Capiz, present day. Five friends stranded where the maps stop | 12 (7 serious, 5 FAIL) |
 
 Everything runs on **local content**. No external AI API is wired up, no backend, no secrets committed.
 
@@ -20,8 +21,8 @@ Everything runs on **local content**. No external AI API is wired up, no backend
 ## Features
 
 - 📚 Story library with cover art, taglines, and per-story theming
-- 🌏 A growing library of Filipino tales - the four-POV Mactan saga plus standalone horror entries (the manananggal and the White Lady)
-- 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX (including a wingbeat and a ghost cue). No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
+- 🌏 A growing library of Filipino tales - the four-POV Mactan saga plus standalone horror entries (the manananggal, the White Lady, and the aswang island)
+- 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX (including a wingbeat, a ghost cue, and a splash). No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
 - 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
 - 🖼️ **Key scene art** on the major turning points of each story
 - 😅 **FAIL endings** - short joke endings with a one-tap Retry that drops you back at the choice that doomed you. They still count as collected
@@ -59,6 +60,7 @@ StoryRealm/
 │   ├── babaylan.jpg    # Cover art - The Babaylan's Omen
 │   ├── manananggal.jpg # Cover art - Ang Nanay Kong Manananggal
 │   ├── whitelady.jpg   # Cover art - Ang Babaeng Nakaputi
+│   ├── isla.jpg        # Cover art - Ang Isla: Gabi ng mga Aswang
 │   ├── scenes/         # Key scene illustrations
 │   └── endings/        # One illustration per ending
 ├── HANDOFF.md          # Current project state and next steps
