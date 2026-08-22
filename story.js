@@ -403,7 +403,7 @@ const MANGROVES = {
       ],
       choices: [
         { text: "Take the beads into the mangroves", next: "santelmo", item: "kwintas" },
-        { text: "Ask Lola Ising about the beads first", next: "lola", item: "kwintas" },
+        { text: "Carry the beads in and ask the lights themselves", next: "santelmo", item: "kwintas" },
       ],
     },
 
@@ -1248,7 +1248,7 @@ const BABAYLAN = {
         { text: "Argue the old gods are stronger than their single one", next: "night_before" },
         { text: "Ask him what the foreigners really want", next: "meet_friar" },
         { text: "Accept the invitation to meet their friar", next: "meet_friar" },
-        { text: "Leave in disgust, before the arithmetic swallows you", next: "wait_shore" },
+        { text: "Leave in disgust, before the arithmetic swallows you", next: "night_before" },
       ],
     },
 

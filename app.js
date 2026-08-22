@@ -889,13 +889,50 @@
       .join("");
 
     let choicesHTML = "";
-    if (node.choices && node.choices.length) {
-      const visible = node.choices.filter(function (c) {
-        return gateMatches(c.requires);
-      });
+    const visibleChoices = node.choices
+      ? node.choices.filter(function (c) {
+          return gateMatches(c.requires);
+        })
+      : [];
+
+    /*
+     * Loop safety net: if this is a non-ending scene and EVERY available
+     * choice (after requires-filtering) would send the player back to a
+     * scene already on their current path, the graph data has trapped them
+     * in a cycle. Do not render the trap; offer a way out instead. The
+     * shipped graphs should never hit this (the validation harness checks
+     * for cycles), so a warning here means new story data has regressed.
+     */
+    if (
+      !isEnding &&
+      visibleChoices.length &&
+      visibleChoices.every(function (c) {
+        return state.history.indexOf(c.next) !== -1;
+      })
+    ) {
+      const loopNext = visibleChoices[0].next;
+      const loopFrom = state.history.indexOf(loopNext);
+      const cyclePath = state.history.slice(loopFrom).concat([loopNext]);
+      console.warn(
+        "[StoryRealm] scene loop trap at " +
+          story.id +
+          "/" +
+          id +
+          ": " +
+          cyclePath.join(" -> ")
+      );
+      choicesHTML =
+        '<p class="scene__loopnote" role="alert">' +
+        "This path loops back - try a different direction." +
+        "</p>" +
+        '<div class="ending__actions">' +
+        '<button id="loopRestartBtn" class="btn btn--primary">Restart story</button>' +
+        '<button id="loopLibraryBtn" class="btn btn--ghost">Back to stories</button>' +
+        "</div>";
+    } else if (node.choices && node.choices.length) {
       choicesHTML =
         '<ul class="scene__choices" role="list">' +
-        visible
+        visibleChoices
           .map(function (c, i) {
             return (
               "<li>" +
@@ -1023,6 +1060,18 @@
       });
       retryBtn.focus({ preventScroll: true });
     }
+
+    // Loop safety net: the fallback buttons shown instead of a trapped
+    // choice list (see the loop check above).
+    const loopRestartBtn = document.getElementById("loopRestartBtn");
+    if (loopRestartBtn) {
+      loopRestartBtn.addEventListener("click", function () {
+        startStory(story.id, { fresh: true });
+      });
+      loopRestartBtn.focus({ preventScroll: true });
+    }
+    const loopLibraryBtn = document.getElementById("loopLibraryBtn");
+    if (loopLibraryBtn) loopLibraryBtn.addEventListener("click", goLibrary);
 
     const journalEnd = document.getElementById("journalBtnEnd");
     if (journalEnd) {

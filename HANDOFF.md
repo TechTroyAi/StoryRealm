@@ -4,7 +4,7 @@ Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
 **Branch:** `arena/01a02981-storyrealm`
-**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla), Story eight (Humabon), Story nine (Pigafetta). Latest pass: per-story audio identity (ambient moods + event SFX) and mobile access to the saga sidebar.
+**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla), Story eight (Humabon), Story nine (Pigafetta). Latest pass: per-story audio identity (ambient moods + event SFX), mobile access to the saga sidebar, and the infinite scene-cycle fix (data reroutes + runtime loop guard).
 
 ---
 
@@ -581,6 +581,41 @@ the event wiring), and `story.js` (the four `seriesOrder` / `sagaName` /
 `covers/portraits/`). Should future stories need this, they only add the
 `series` + `seriesOrder` + `sagaName` + `portrait` fields.
 
+## Scene-graph loop guard
+
+Two stories shipped with a soft cycle: a choice could return the player to a
+scene already on their current path (mangroves had a lola -> lola_story ->
+pens -> lola triangle, babaylan a warn_lapu -> warn_humabon -> wait_shore ->
+warn_lapu triangle), so a player could loop forever. Both were fixed in the
+data by rerouting one backward edge per triangle so every path moves forward:
+
+- mangroves: the pens scene's "Ask Lola Ising about the beads first" (back to
+  lola) became "Carry the beads in and ask the lights themselves" (forward to
+  santelmo). Trade-off, noted in PR #5: the pens-first route no longer picks
+  up the salt item, so the salt-and-ginger ending is reached from the Lola
+  route or a replay instead.
+- babaylan: warn_humabon's "Leave in disgust, before the arithmetic swallows
+  you" now goes to night_before instead of wait_shore (text unchanged). Every
+  route keeps full ending access; the shore scene is still reachable from
+  omen and deeper_ritual.
+
+**Runtime safety net (app.js).** While rendering a non-ending scene, if every
+available choice (after `requires` filtering) points at a node already in the
+current playthrough `history`, the trap is not rendered. Instead the scene
+shows a small notice, "This path loops back - try a different direction.",
+with "Restart story" and "Back to stories" fallback buttons, and a
+`console.warn` logs the exact cycle (easy to catch in devtools if future
+story data regresses). Endings, FAIL retries, and item gates are unaffected;
+the shipped graphs should never trip the net (the validation harness checks
+for cycles structurally).
+
+**Validation.** The graph validator now includes a path-tracked DFS cycle
+check (a non-ending choice edge back onto the current path is a cycle) and a
+gate-aware playthrough explorer (item states included, `saga_complete` seeded
+as a possible pigafetta entry state) that also asserts no reachable state has
+zero visible choices. Current state: 0 cycles found across 9 stories, 0 dead
+ends, all endings playable on every story.
+
 ## Architecture
 
 ```
@@ -630,8 +665,9 @@ exists in the story graph. **If you change node ids in `story.js`, existing
 saves for that story self-invalidate rather than crashing** - that is deliberate.
 If you change the shape of the save object itself, bump `SAVE_VERSION`.
 
-`history` is recorded but not yet used. It exists so a "go back one scene"
-feature can be added without a save migration.
+`history` is recorded and is read by the scene-graph loop guard (see the
+"Scene-graph loop guard" section below). It also still exists so a "go back
+one scene" feature can be added without a save migration.
 
 ### Endings journal format
 
@@ -723,7 +759,10 @@ assertions across Phase 1 and Phase 1.5, all passing:
 A static graph validator also confirmed: no dangling `next` targets, no
 unreachable nodes, no dead ends, no ending node carrying choices, and no
 `requires` referencing an item that is never granted. Worth re-running that
-check whenever the story graph is edited.
+check whenever the story graph is edited. It now also includes the
+path-tracked cycle check and the gate-aware playthrough explorer described
+in the "Scene-graph loop guard" section (current output: 0 cycles found
+across 9 stories).
 
 ---
 
