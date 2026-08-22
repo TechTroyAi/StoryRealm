@@ -670,10 +670,471 @@ const MANGROVES = {
 };
 
 /* ==========================================================================
+   Story three - The Datu's Refusal
+   First entry in the Mactan saga. Mostly faithful to the 1521 record, with
+   one route that steps sideways into folklore.
+   ========================================================================== */
+
+const DATU = {
+  id: "datu",
+  title: "The Datu's Refusal",
+  saga: "The Battle of Mactan, 1521",
+  series: "The Battle of Mactan, 1521",
+  tagline: "Three ships on the horizon and a datu who will not kneel",
+  blurb:
+    "April 1521. Rajah Humabon has taken the foreigners' god and their distant king, and now they want Mactan too. Refuse, pretend, bargain with the sea, or burn. Eight endings.",
+  cover: "covers/lapulapu.jpg",
+  accent: "#a83232",
+  tags: ["Historical", "Filipino", "Mactan Saga", "8 endings", "9 min read"],
+  start: "sails",
+
+  nodes: {
+    /* ===================== ACT ONE ===================== */
+
+    sails: {
+      title: "Three Sails",
+      chapter: "One - Three Sails",
+      art: "covers/scenes/lapulapu-sails.jpg",
+      artAlt:
+        "Three European galleons on a misty horizon seen from a palm-lined shore at dawn",
+      paragraphs: [
+        "The tide is out and the reef is bare, and you have walked this shore since you were small enough to fit in the shadow of your father's shield. So you know, before anyone says a word, that the three shapes on the horizon are wrong. They are too square for clouds. They are too still for birds. They sit on the water the way a house sits on a hill, as if the sea had agreed to hold them up.",
+        "Behind you the village wakes slowly. A dog barks. Someone is pounding rice. Then a boy comes running down the sand with his arms going like paddles, and behind him, stepping out of a balangay with the careful face of a man delivering something heavy, comes a messenger wearing Cebu's colors.",
+        "He does not look at you at first. That is how you know the message is bad.",
+        "*Ang Rajah Humabon,* he says, *nagsandugo na.* The Rajah of Cebu has cut his arm and mixed his blood with their captain's. He has taken their god, and their water on his forehead, and a new name. And now he sends word to Mactan: do the same, swear to a king across the world, pay what is owed - or the foreigners and Cebu's warriors will come and ask you again, less politely.",
+      ],
+      choices: [
+        { text: "Call the datus to council", next: "council" },
+        { text: "Send the messenger back now, with your answer already given", next: "refuse" },
+        { text: "Say nothing yet. Walk to the balete shrine first", next: "babaylan" },
+      ],
+    },
+
+    council: {
+      title: "The Voices of Mactan",
+      chapter: "One - Three Sails",
+      art: "covers/scenes/lapulapu-council.jpg",
+      artAlt:
+        "A messenger kneeling on the sand beside a wooden balangay while a datu and other chiefs look on",
+      paragraphs: [
+        "They come by afternoon: the chiefs of the fishing sitios, the old men who remember three wars, the young ones who remember none. They sit in the shade of the assembly house and the messenger kneels on the sand outside where everyone can see him, which is its own kind of answer.",
+        "Datu Sula speaks first, and he speaks for bowing. He has counted the ships. He has heard what their thunder did to a stand of palms in Cebu, and he says the word *kanyon* carefully, like a man handling a fishhook. \"We are not cowards,\" he says. \"We are only few.\"",
+        "Your brother-in-law wants blood immediately. An old woman at the back, who has no vote and does not need one, says only: \"Ask the smoke first.\" And Sula, quieter now, says there is a third road nobody has named yet, which is to smile at Cebu with all your teeth and let them think the smiling means yes.",
+        "They stop talking. The whole house turns. This is the part where a datu is useful.",
+      ],
+      choices: [
+        { text: "Refuse them openly. Let the answer be heard in Cebu", next: "refuse" },
+        { text: "Smile. Let them think Mactan will kneel", next: "feint" },
+        { text: "Go to the babaylan and ask the smoke", next: "babaylan" },
+        { text: "Take a boat to Cebu and speak to Humabon yourself", next: "humabon" },
+      ],
+    },
+
+    /* ===================== ACT TWO - THE FOUR ROADS ===================== */
+
+    refuse: {
+      title: "The Answer",
+      chapter: "Two - The Four Roads",
+      paragraphs: [
+        "You have the messenger brought in from the sand and given water first, because he is only a man carrying another man's words, and because what you are about to say should not be said to someone who is thirsty.",
+        "\"Tell the Rajah this,\" you say. \"I have no quarrel with his blood or his new god. A man may take any god he likes. But I will not bow to a king I have never met, nor worship a god whose messengers arrive with cannon. If their king wants Mactan, let him come and see Mactan.\"",
+        "The messenger writes nothing down. He will not need to. *Dili ko moyukbo,* you say once more, slowly, so the words survive the crossing. I will not bow.",
+        "He leaves on the evening tide. Sula watches the boat go and says, without accusation, \"You have just made the whole island a promise.\" You had. The only question left is how many others will help you keep it.",
+      ],
+      choices: [
+        { text: "Send runners to the other chiefs of the island", next: "unite" },
+        { text: "Let the answer stand alone and begin preparing", next: "ultimatum" },
+      ],
+    },
+
+    feint: {
+      title: "The Open Hand",
+      chapter: "Two - The Four Roads",
+      paragraphs: [
+        "So you smile. You send the messenger home with three pigs, a bundle of woven cloth, and words so warm they could be poured. Mactan is honored. Mactan is considering. Mactan asks only for a little time to speak with its elders, who are old, and slow, and very numerous.",
+        "It buys eleven days. In eleven days a man can move rice inland, sink stakes in the shallows where boats want to land, and learn that armored men crossing a reef must walk, because a boat that size cannot follow them in.",
+        "On the twelfth day a second boat comes, and this one carries an invitation written on paper. There will be a feast in Cebu. The captain wishes to meet the famous datu of Mactan in friendship. Humabon's own seal is on it, and under the seal, in a different hand, someone has added: *come unarmed, as brothers do.*",
+        "Sula reads it twice and puts it face down on the mat, the way you cover a wound you do not want to look at.",
+      ],
+      choices: [
+        { text: "Accept the invitation. Feasts are where things get settled", next: "fail_feast" },
+        { text: "Decline, but keep pretending. Play this for years if you must", next: "longplan" },
+        { text: "Drop the smile. Send them the truth instead", next: "refuse" },
+      ],
+    },
+
+    longplan: {
+      title: "The Long Submission",
+      chapter: "Two - The Four Roads",
+      paragraphs: [
+        "You call it strategy, and it is, and that does not make it taste better. You will kneel. You will let the water be poured. You will learn to answer to whatever name they choose for you, and you will smile at the friar, and you will send the tribute on time and in full, every single time, so that no one ever has a reason to look closely at Mactan.",
+        "And underneath that, for as long as it takes, you will keep the other thing alive. Which boats can be reached in a night. Which chiefs are only pretending too. Where the powder is kept and how wet it can get before it is only sand.",
+        "Sula does not like it. \"They will sing about the ones who fought,\" he says. \"Nobody sings about the ones who waited.\" You tell him that a song is a thing the living make, and he has no answer for that, which is not the same as agreeing.",
+        "The oath is set for the following week, in Cebu, in front of everyone.",
+      ],
+      choices: [
+        { text: "Swear the oath. Begin the long game", next: "end_longgame" },
+        { text: "You cannot do it. Stand up and refuse after all", next: "ultimatum" },
+      ],
+    },
+
+    babaylan: {
+      title: "The Woman Who Reads the Smoke",
+      chapter: "Two - The Four Roads",
+      art: "covers/scenes/lapulapu-babaylan.jpg",
+      artAlt:
+        "An elderly babaylan priestess in trance before an offering bowl at a candlelit balete tree at twilight",
+      paragraphs: [
+        "The balete stands where it has always stood, a hundred trunks pretending to be one tree, its roots hanging down like rope from a ship you cannot see. The babaylan is older than the oldest thing anyone can remember and she does not stand up when a datu arrives, which you have always liked about her.",
+        "She burns something in a shallow bowl and watches the smoke instead of you. It climbs, bends hard to the west, and lies flat.",
+        "\"Three birds came from the sea,\" she says. \"Iron in their bellies. One will not go home.\" She is quiet a while. \"The water will decide it, not the land. Remember that when you are angry, because you will be angry, and anger walks forward.\" Her eyes come up. \"Ayaw pagdali. Do not hurry into it.\"",
+        "Then she takes a small stoppered gourd from the roots behind her and sets it between you. Inside, she says, is salt from the first pan of the season, oil, and a strand of her own white hair. \"There is an older agreement than the one Humabon signed,\" she says. \"The sea kept us before any king did. If you are willing to owe, it can be asked. But *handog* is not a gift, apo. An offering is the front half of a debt.\"",
+      ],
+      choices: [
+        {
+          text: "Take the gourd. Some debts are worth carrying",
+          next: "ultimatum",
+          item: "handog",
+        },
+        { text: "Leave it. Keep the warning, refuse the debt", next: "ultimatum" },
+      ],
+    },
+
+    humabon: {
+      title: "The Rajah's Boat",
+      chapter: "Two - The Four Roads",
+      paragraphs: [
+        "You go to Cebu with six men and no weapons anyone can see. Humabon receives you on the water rather than in his house, which tells you how much of his house is still his.",
+        "He has not changed as much as you expected. He is still the shrewd, tired man who out-traded your father twice. There is a small silver cross at his throat now and he touches it when he is thinking, the way another man would touch a scar.",
+        "\"You think I sold us,\" he says. \"I bought us. There are more of them behind these three, Lapu-Lapu. There will always be more behind. I would rather be the one who greets them than the one they make an example of.\" He looks at the water. \"Come inside the arrangement. There is room. I can make room.\"",
+        "Behind him, a thin man in a brown robe has been listening the whole time with the patient look of someone waiting for his turn. He inclines his head. \"*Con permiso, señor,*\" he says. \"There is a matter your Rajah cannot explain to you, but I can.\"",
+      ],
+      choices: [
+        { text: "Hear the friar out. Know what you are refusing", next: "friar" },
+        { text: "Tell Humabon to break the compact while he still can", next: "ultimatum" },
+        { text: "Get back in the boat. There is nothing here", next: "ultimatum" },
+      ],
+    },
+
+    friar: {
+      title: "The Argument",
+      chapter: "Two - The Four Roads",
+      paragraphs: [
+        "The friar is good. That is the part nobody warns you about. He does not begin with threats or with hell. He begins by asking what happens to your people when they die, and he listens to the whole answer, nodding, and then he asks a second question that fits neatly into the first one like a peg into a hole.",
+        "He talks about a god who was also a man, who was executed by an empire and did not fight back. He says *humilitas* and explains it twice. He points out, gently, that your own babaylan speaks with the unseen, so surely you are not a man who thinks the unseen is nothing.",
+        "It goes on a long time. He is patient in a way that feels less like kindness and more like weather. Somewhere in the third hour you realize he is not trying to convince you of anything today. He is only laying down the first plank, and he has laid down a great many first planks, and he has all the time in the world, and behind him, in the harbor, are three ships with iron in their bellies.",
+        "\"There is no shame in it,\" he says softly. \"*Deo gratias.* Only water, and a name, and peace.\"",
+      ],
+      choices: [
+        { text: "Take the water. Take the name", next: "fail_carlos" },
+        { text: "Stand up in the middle of his sentence and walk out", next: "ultimatum" },
+      ],
+    },
+
+    /* ===================== ACT THREE - THE TIGHTENING ===================== */
+
+    ultimatum: {
+      title: "The Ultimatum",
+      chapter: "Three - The Tightening",
+      paragraphs: [
+        "It arrives on the twenty-fifth of April, in the mouth of a Cebuano interpreter who is too frightened to enjoy the importance of his job. He recites it in pieces, glancing up between them.",
+        "The captain, Fernão de Magalhães, offers this: recognize the King of Spain, accept the faith, pay the tribute owed, and Mactan will be treated as a friend. Refuse, and he will come himself, and Mactan will learn what Spanish lances are worth.",
+        "There is a second message underneath the first, sent privately, and it is from Humabon. It is shorter. *I cannot protect you. Do not make me come with them. I will have to come with them.*",
+        "You send the interpreter home with a full belly and no answer at all, because some answers are better delivered in person. That night you count what Mactan actually has: shallow water, a bad reef, a great many spears, and no iron worth the name.",
+      ],
+      choices: [
+        { text: "Send runners to every chief on the island", next: "unite" },
+        { text: "Do not beg for help. Prepare with what is yours", next: "night" },
+      ],
+    },
+
+    unite: {
+      title: "The Other Chiefs",
+      chapter: "Three - The Tightening",
+      paragraphs: [
+        "They come in over two days and they come in suspicious, because you have taken fish from each other's waters for a generation and now you want to talk about brotherhood.",
+        "Sula brings ninety men and a list of grievances. The chief of the northern sitio brings forty and wants to know who commands whom, and will not sit down until he has an answer. There is an argument about a boundary from before you were born. There is a longer argument about a woman.",
+        "You watch it and you understand, with great clarity, that this is the actual battle. The Spanish are a problem you might survive. This room is a problem that has eaten islands.",
+      ],
+      choices: [
+        { text: "Give Sula the right flank and the honor with it. Share the war", next: "night" },
+        { text: "Tell them plainly: on Mactan, they follow you or they leave", next: "end_burned" },
+      ],
+    },
+
+    night: {
+      title: "The Night Before",
+      chapter: "Three - The Tightening",
+      art: "covers/scenes/lapulapu-night.jpg",
+      artAlt:
+        "A datu addressing warriors around a bonfire on a beach at night, spears and shields lit by firelight",
+      paragraphs: [
+        "Nobody sleeps. The fires go up along the beach and the whole island seems to be awake and busy at once, sharpening, binding, praying, joking too loudly. Someone's grandmother is handing out rice cakes as though this were a wedding.",
+        "You walk the shallows at the lowest point of the tide with a torch, counting your steps out to the place where the water stops being knee-deep, and you feel the coral grab at your feet. Twice you nearly go down. You are barefoot, and you know this reef, and you nearly go down.",
+        "A man in a steel breastplate, you think, will not merely fall here. He will *stay* fallen.",
+        "Then you go back up the sand and climb onto the rock where your father used to stand, and several hundred faces turn toward you out of the dark, orange on one side and black on the other.",
+      ],
+      choices: [
+        { text: "Speak to them. Tell them exactly what the water will do", next: "battle" },
+        {
+          text: "Say the rite over the gourd first, alone, at the tideline",
+          next: "battle",
+          requires: "handog",
+        },
+        { text: "Say little. Let them see you sharpen your own blade", next: "battle" },
+      ],
+    },
+
+    /* ===================== ACT FOUR - THE BATTLE ===================== */
+
+    battle: {
+      title: "Low Tide, the Twenty-Seventh of April",
+      chapter: "Four - Mactan",
+      art: "covers/scenes/lapulapu-battle.jpg",
+      artAlt:
+        "Spanish soldiers in armor wading through shallow water while Visayan warriors charge to meet them",
+      paragraphs: [
+        "They come before dawn and they make their first mistake in the dark, which is to anchor where the water is deep enough for the boats and much too far from the beach for the men.",
+        "You watch forty-nine of them go over the side into chest-high water. Not one turns back. They begin to wade, and the sun comes up on them doing it, and the whole thing takes so long that your warriors start calling out to them from the sand, offering advice, asking after their health.",
+        "Their guns fire from the boats and fall short, splashing gouts of water and coral. Too far. They knew it was too far and they fired anyway, and that tells you something about the man in front.",
+        "He is easy to pick out. Not the biggest, not the loudest. He is the one still walking straight while the water drags at him, and he is looking at you the way you are looking at him.",
+      ],
+      choices: [
+        { text: "Hold the shallows. Let the water do the work", next: "shallows" },
+        { text: "Give ground. Draw them into the mangrove roots", next: "inland" },
+        { text: "Challenge their captain to single combat, as chiefs settle things", next: "fail_arnis" },
+        {
+          text: "Wade out alone and give the sea what the babaylan promised it",
+          next: "end_diwata",
+          requires: "handog",
+        },
+      ],
+    },
+
+    shallows: {
+      title: "Where the Water Fights",
+      chapter: "Four - Mactan",
+      paragraphs: [
+        "You hold. It is the hardest order you have ever given, because holding looks like cowardice for the first hour and there is nothing to do but stand in the shallows and let them come to you, slowly, brilliantly, exhaustingly.",
+        "And the water fights. It fights better than any of you. A man in three stone of steel who has waded four hundred paces at low tide is not a soldier any more, he is a tired man in a metal shirt, and his lance is heavy, and his footing is coral.",
+        "Your people learn the trick within minutes, and it spreads down the line without anyone giving the order: not the chest, not the head. The legs. They have armored everything a man can see and nothing a man walks on.",
+        "The captain understands what is happening. You can see him understand it. He shouts to fall back to the boats in good order and half of them run instead, and he stands his ground to cover them, which is either very stupid or the only honorable thing on this beach today.",
+      ],
+      choices: [
+        { text: "Keep the line steady. Take him as the water gives him", next: "end_victor" },
+        { text: "He is alone and yours. Go and take him yourself, now", next: "end_pride" },
+      ],
+    },
+
+    inland: {
+      title: "Among the Roots",
+      chapter: "Four - Mactan",
+      paragraphs: [
+        "You give ground. It costs you something to do it in front of everyone, but you pull the line back off the sand and into the mangroves, where the roots come out of the mud like a thousand crossed spears and there is no such thing as a formation.",
+        "They follow. Of course they follow, they have come nine thousand leagues to follow. And in among the roots their discipline stops meaning anything at all. Men who were a wall on the beach are individuals in here, and an individual can be surrounded.",
+        "But it cuts both ways. In here you cannot see your own left hand, let alone Sula's flank, and every order you give dies about twenty paces from your mouth.",
+      ],
+      choices: [
+        { text: "Hold the chiefs together by voice and drum, whatever it costs", next: "end_victor" },
+        { text: "Let every chief hunt his own. Trust them to finish it", next: "end_burned" },
+      ],
+    },
+
+    /* ===================== SERIOUS ENDINGS ===================== */
+
+    end_victor: {
+      title: "The Victor of Mactan",
+      chapter: "Four - Mactan",
+      art: "covers/endings/lapulapu-end_victor.jpg",
+      artAlt:
+        "A lone datu on a dawn beach with his kampilan planted in the sand, distant ships sailing away",
+      paragraphs: [
+        "It ends in the water, where it was always going to end.",
+        "A bamboo lance takes him in the leg, below the armor, and he goes down onto one knee in the shallows and cannot get up again with all that steel on him. A poisoned arrow finds his other leg. He is still swinging when the first kampilan comes down, and a dozen men are on him at once, and the sea around them goes the color of the sky at sunset.",
+        "The rest run for the boats. Some of them make it. The boats do not come back, and by afternoon the three ships are hauling anchor with fewer men aboard than they arrived with, and Cebu is very quiet, and Humabon sends no message at all, which is the loudest thing he has ever said.",
+        "The next morning you walk out onto the beach alone at dawn. The tide has taken most of it away, as tides do. Out on the bright edge of the water the sails are getting smaller, and you stand and watch them go, and you plant your kampilan in the wet sand and lean on it because your hands have started shaking now that there is time for it.",
+        "They will come back. Not these ones. Others, with more ships and better guns and more patience, and you may not be alive for it. But that is tomorrow's argument. *Buhi pa ang Mactan.* Today, Mactan stood.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - The Victor of Mactan",
+        art: "covers/endings/lapulapu-end_victor.jpg",
+        recap:
+          "You let the reef and the low tide fight for you, and the captain never made it back to his boat.",
+        hint: "The water is the weapon. Do not go to them, and do not go alone.",
+      },
+    },
+
+    end_pride: {
+      title: "The Price of Pride",
+      chapter: "Four - Mactan",
+      art: "covers/endings/lapulapu-end_pride.jpg",
+      artAlt:
+        "A fallen chief's painted wooden shield lying on wet sand at sunset with fighting in the distance",
+      paragraphs: [
+        "There had been a warning. There is always a warning, and it is always some version of the same one: do not hurry into it. Anger walks forward.",
+        "You go forward. He is alone, and he is yours, and the whole island is watching, and you cover the distance in the open water with your shield up and forty paces of bright shallow sea between you and the thing you want.",
+        "You almost reach him. That is what they will argue about afterward, in the retelling, for years: how close. A crossbow bolt from the boats takes you high in the chest and turns you half around, and the second one is not needed but comes anyway, and you go into the water that you have known your whole life.",
+        "Your warriors see it. And then there is no line, no plan, no clever business about legs and coral, only several hundred people who watched their datu die and have decided, all at once, without discussion, what the rest of the morning is going to be. They win. They win completely, and they are still killing men in the surf long after it has stopped being a battle.",
+        "So Mactan holds. The ships leave. And in the songs that get made about this day there is a date, and a beach, and a great victory, and a strange gap in the middle of the story where a man's name should go.",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - The Price of Pride",
+        art: "covers/endings/lapulapu-end_pride.jpg",
+        recap:
+          "You broke the line to take him yourself. Mactan won the day and lost the man who planned it.",
+        hint: "He will be alone and exposed at the end, and you will want him. Wanting him is the trap.",
+      },
+    },
+
+    end_longgame: {
+      title: "The Long Game",
+      chapter: "Ending",
+      art: "covers/endings/lapulapu-end_longgame.jpg",
+      artAlt:
+        "An elderly datu in Spanish colonial clothing on a veranda overlooking a harbor, a kampilan hidden at his side",
+      paragraphs: [
+        "You kneel in Cebu in front of everyone, and the water is warm, and it is over in less time than it takes to gut a fish. They give you a name. You use it. You use it for forty years.",
+        "You pay the tribute early. You learn their language well enough to hear what they say when they think you cannot. You marry a daughter into the right family and another into the wrong one on purpose. When a village three days north refuses the tribute and is burned for it, you send the Spanish a letter regretting their stubbornness, and you send the survivors rice.",
+        "Nothing you build ever becomes a war. That was the whole design. It becomes a hundred small failures of Spanish administration spread over four decades: shipments that spoil, guides who lose the trail, a garrison that never quite gets built at the mouth of the strait. Somewhere in there, quietly, the resistance stops being a thing you organize and becomes a thing that simply exists.",
+        "You die old, in a bed, in a house with a veranda, wearing a doublet you have never once liked. And in the accounts they write of these islands your name appears exactly twice, both times in a list of loyal and useful native lords.",
+        "There is a kampilan under the floor of that room. Nobody ever found it. Nobody ever needed to.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - The Long Game",
+        art: "covers/endings/lapulapu-end_longgame.jpg",
+        recap:
+          "You traded your name for forty years of quiet sabotage. History filed you under collaborator.",
+        hint: "Smile at Cebu, then keep smiling. The road that costs the most is the one nobody sings about.",
+      },
+    },
+
+    end_diwata: {
+      title: "The Diwata's Bargain",
+      chapter: "Ending",
+      art: "covers/endings/lapulapu-end_diwata.jpg",
+      artAlt:
+        "A glowing sea diwata rising from black water with storm-scattered ships behind her",
+      paragraphs: [
+        "You walk out past your own front line, alone, with a small gourd in your hand, and nobody stops you because nobody can think of the words. The water comes to your waist. To your chest. You keep going until the reef drops away under your feet and there is nothing below you at all.",
+        "Then you unstopper the gourd and pour, and you say the older name, the one that is not used, the one the babaylan made you repeat four times.",
+        "The sea stops. Not the waves; the waves keep moving. The *sea* stops, the way a room stops when someone important comes in. And something rises in front of you that is made of water and is very tall and is looking at you with an attention so complete that you understand, immediately and permanently, that you are a small warm thing that will not last long.",
+        "She does not speak so much as arrive in your understanding. Then the wind comes out of the north across a flat calm with no cloud behind it, and the reef the boats crossed at dawn is somehow not where it was, and out in the strait three ships begin to turn in a direction none of their sails chose. There is no battle. Not one man on either side dies within sight of Mactan, and the Spanish who survive the strait write in their logs about a storm that the Cebuanos, standing on their own shore in the sunshine, never saw.",
+        "You are still standing chest-deep in the water when it finishes. And in the enormous quiet afterward, the last of her goes down into the dark, and leaves you the rest of the sentence: *Ang utang sa dagat, sa dagat gibayran.* A debt paid by sea is collected by sea.",
+        "Your grandchildren's grandchildren will live on this island. You stand in the water a long time, doing arithmetic you have no way to finish.",
+      ],
+      ending: {
+        tone: "mysterious",
+        label: "Ending - The Diwata's Bargain",
+        art: "covers/endings/lapulapu-end_diwata.jpg",
+        recap:
+          "You paid the sea instead of fighting. The ships never landed, and the bill has not come due yet.",
+        hint: "Someone at the old tree will offer you a debt in a gourd. Carry it to the water and pay it.",
+      },
+    },
+
+    end_burned: {
+      title: "Mactan Burned",
+      chapter: "Ending",
+      art: "covers/endings/lapulapu-end_burned.jpg",
+      artAlt:
+        "A datu in dark jungle at night watching distant burning houses along the coast",
+      paragraphs: [
+        "It comes apart for reasons that have nothing to do with courage.",
+        "The northern chief takes his forty men home over a question of precedence. Sula fights, and fights well, and dies badly in the second hour because the flank that was supposed to be beside him is three hundred paces away pursuing a personal grudge. By noon there is no Mactan line, only pockets, and pockets can be taken one at a time by patient men in armor.",
+        "And Humabon comes, as he said he would have to. That is the part that stays with you: not the Spanish, who are strangers and are only doing what strangers do, but the Cebuano boats coming in behind them with people you have eaten with.",
+        "They burn the coastal sitios in the afternoon. You get perhaps a hundred and forty people into the interior, mostly by shouting, and you lose the rest.",
+        "That night you stand on the ridge under the trees and watch your island burn in a long orange line along the shore, and the light of it moves on your face, and nobody near you is saying anything at all. You are alive. A hundred and forty people are alive. Somewhere below, a man is writing that Mactan has been pacified.",
+        "Let him write it. Resistance is not dead tonight. It has only learned, expensively, to live where it cannot be seen.",
+      ],
+      ending: {
+        tone: "bleak",
+        label: "Ending - Mactan Burned",
+        art: "covers/endings/lapulapu-end_burned.jpg",
+        recap:
+          "The chiefs would not hold together. The island burned and what was left of it went inland.",
+        hint: "Pride in the council house costs more than pride on the beach. Someone else has to be given the honor.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_feast: {
+      title: "The Feast of Friendship",
+      chapter: "FAIL",
+      art: "covers/endings/lapulapu-fail_feast.jpg",
+      artAlt:
+        "A comic vignette of a feast table with a spear tip poking through a banana leaf curtain",
+      paragraphs: [
+        "You go unarmed, as brothers do. The food is genuinely excellent.",
+        "There is roast pig, and there is rice wine in a jar as tall as a child, and the friar blesses it in Latin and everyone waits politely for him to finish. Humabon seats you at his right hand. He keeps refilling your cup himself, which you take as an honor, and which is in fact him needing something to do with his hands.",
+        "Around the seventh cup you notice that the musicians have stopped, and that the banana-leaf curtain behind the head of the table has a small bright triangle in it that was not there before, and that it is the shape of a spear.",
+        "\"*Pasayloa ko,*\" Humabon says, not looking up from his plate. Forgive me.",
+        "The last thing you hear is a Rajah apologizing, which is more than most men get, and the last thing you think is that you should have noticed when the music stopped.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Feast of Friendship",
+        art: "covers/endings/lapulapu-fail_feast.jpg",
+        recap: "You accepted the dinner invitation. The pig was excellent. You were the second course.",
+        hint: "An invitation that specifies you should arrive unarmed has told you everything already.",
+        retry: "feint",
+      },
+    },
+
+    fail_arnis: {
+      title: "Arnis vs Cannon",
+      chapter: "FAIL",
+      art: "covers/endings/lapulapu-fail_arnis.jpg",
+      artAlt: "A comic vignette of a rattan arnis stick about to meet the muzzle of a cannon",
+      paragraphs: [
+        "It is, you feel, the correct way to settle this. Two leaders. One open stretch of sand. No more dead fishermen than strictly necessary. You send it across the water by a boy with a loud voice and a white cloth, and you go out to meet him with a rattan stick in each hand, because you do not intend to kill him, only to make the point publicly and at length.",
+        "To his eternal credit, the captain accepts. He bows. It is a good bow, unhurried, correct, one professional acknowledging another across a gap of nine thousand leagues.",
+        "Then he raises his hand, still bowing, and makes a small circular gesture at the ships behind him.",
+        "You have just enough time to understand that his honor and your honor are two entirely different objects that merely share a name.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Arnis vs Cannon",
+        art: "covers/endings/lapulapu-fail_arnis.jpg",
+        recap: "You proposed an honorable duel. He honored it by signalling the gunners.",
+        hint: "At the start of the battle, there is a very dignified way to lose in under a minute.",
+        retry: "battle",
+      },
+    },
+
+    fail_carlos: {
+      title: "Don Carlos",
+      chapter: "FAIL",
+      art: "covers/endings/lapulapu-fail_carlos.jpg",
+      artAlt:
+        "A comic vignette of a cheap wooden crucifix and a friar's hand raised in blessing",
+      paragraphs: [
+        "He wins the argument. Not in the third hour. In the ninth, on the second day, when you are tired and he is not, because arguing is his whole profession and you have an island to run.",
+        "They baptize you on a Sunday. You are given water, a blessing, a cheap wooden crucifix with one arm slightly shorter than the other, and the name Don Carlos, after somebody's uncle who is an emperor.",
+        "Don Carlos turns out to be very useful. Don Carlos speaks three languages and can explain to a village why the tribute has gone up. Don Carlos is invited to things. Don Carlos is mentioned favorably in two letters that go to Spain and are read by nobody.",
+        "Thirty years later a young man asks Don Carlos whether it is true that he was once a datu, and whether he ever met the foreigners' captain, and Don Carlos says yes, and yes, and then cannot for the life of him remember what he had planned to say next.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Don Carlos",
+        art: "covers/endings/lapulapu-fail_carlos.jpg",
+        recap:
+          "You out-argued a professional arguer. You did not. You got a new name and a crooked crucifix.",
+        hint: "The friar is not trying to win today. Do not give him the second day.",
+        retry: "friar",
+      },
+    },
+  },
+};
+
+/* ==========================================================================
    Registry
    ========================================================================== */
 
-const STORIES = [ELDERMIST, MANGROVES];
+const STORIES = [ELDERMIST, MANGROVES, DATU];
 
 // Expose for app.js
 window.STORIES = STORIES;
