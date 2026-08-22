@@ -14,7 +14,8 @@
  *   isMuted()      - current mute state
  *   playAmbient(id)- start/switch the looping bed for a story id
  *   stopAmbient()  - fade the bed out (e.g. returning to the picker)
- *   playSfx(name)  - "choice" | "unlock" | "fail" | "secret" | "page"
+ *   playSfx(name)  - "choice" | "unlock" | "fail" | "secret" | "page" |
+ *                    "wingbeat" | "ghost"
  *   setTheme(name) - alias for playAmbient, kept for the spec
  *
  * No-emo-dash rule applies: comments use hyphens only.
@@ -654,12 +655,119 @@
     };
   }
 
+  function whiteladyBed() {
+    var nodes = [];
+    var timers = [];
+    var bedGain = ctx.createGain();
+    bedGain.gain.value = 0;
+    bedGain.connect(ambientGain);
+
+    // Rain on a tin roof: brown/pink noise through a soft lowpass with a slow
+    // LFO, so it hammers a little unevenly like rain on metal.
+    var rain = noiseLoop("pink", 720, 0.6);
+    var rainGain = ctx.createGain();
+    rainGain.gain.value = 0.6;
+    rain.filter.connect(rainGain);
+    rainGain.connect(bedGain);
+    nodes.push(rain.src);
+    var rainLfo = slowLFO(0.11, REDUCED_MOTION ? 60 : 150, rain.filter.frequency);
+    nodes.push(rainLfo.osc);
+    var rainGainLfo = slowLFO(0.13, REDUCED_MOTION ? 0.04 : 0.09, rainGain.gain);
+    nodes.push(rainGainLfo.osc);
+
+    // Faint engine hum: a low sawtooth through a lowpass, barely there.
+    var engine = ctx.createOscillator();
+    engine.type = "sawtooth";
+    engine.frequency.value = 55;
+    var engineGain = ctx.createGain();
+    engineGain.gain.value = 0.05;
+    var engineFilter = ctx.createBiquadFilter();
+    engineFilter.type = "lowpass";
+    engineFilter.frequency.value = 260;
+    engine.connect(engineFilter);
+    engineFilter.connect(engineGain);
+    engineGain.connect(bedGain);
+    nodes.push(engine);
+    var engineLfo = slowLFO(0.4, REDUCED_MOTION ? 0.008 : 0.018, engineGain.gain);
+    nodes.push(engineLfo.osc);
+
+    // Distant thunder every 25-40 seconds: a very low, quiet rumble swell.
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "whitelady") return;
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(34, t);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.05, t + 0.4);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 3.0);
+        var filt = ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.value = 180;
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        osc.start(t);
+        osc.stop(t + 3.2);
+      }, REDUCED_MOTION ? 40000 : 25000 + Math.floor(Math.random() * 15000))
+    );
+
+    // A soft 3-note pentatonic motif every 15-20 seconds (a quiet kalimba).
+    var PENTA = [392.0, 440.0, 523.25];
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "whitelady") return;
+        var t = ctx.currentTime;
+        for (var i = 0; i < PENTA.length; i++) {
+          var osc = ctx.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.value = PENTA[i];
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0, t + i * 0.14);
+          g.gain.linearRampToValueAtTime(0.02, t + i * 0.14 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.14 + 1.4);
+          osc.connect(g);
+          g.connect(bedGain);
+          osc.start(t + i * 0.14);
+          osc.stop(t + i * 0.14 + 1.6);
+        }
+      }, REDUCED_MOTION ? 20000 : 15000 + Math.floor(Math.random() * 5000))
+    );
+
+    return {
+      start: function () {
+        fadeTarget(bedGain.gain, ctx.currentTime, 0.85, 1.4);
+        rain.src.start();
+        engine.start();
+      },
+      stop: function () {
+        var t = ctx.currentTime;
+        fadeTarget(bedGain.gain, t, 0, FADE_TIME);
+        timers.forEach(function (tm) {
+          window.clearInterval(tm);
+        });
+        try {
+          rain.src.stop(t + FADE_TIME + 0.2);
+          engine.stop(t + FADE_TIME + 0.2);
+          rainLfo.osc.stop(t + FADE_TIME + 0.2);
+          rainGainLfo.osc.stop(t + FADE_TIME + 0.2);
+          engineLfo.osc.stop(t + FADE_TIME + 0.2);
+        } catch (err) {
+          /* already stopped */
+        }
+      },
+    };
+  }
+
   var THEMES = {
     eldermist: eldermistBed,
     mangroves: mangrovesBed,
     datu: datuBed,
     babaylan: babaylanBed,
     manananggal: manananggalBed,
+    whitelady: whiteladyBed,
   };
 
   /* ======================================================================
@@ -826,6 +934,44 @@
     }
   }
 
+  function sfxGhost() {
+    var t = ctx.currentTime;
+    // A soft upward whole-tone shimmer, very quiet - the apparition.
+    var osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(440, t);
+    osc.frequency.linearRampToValueAtTime(494, t + 1.2);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.045, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    var filt = ctx.createBiquadFilter();
+    filt.type = "lowpass";
+    filt.frequency.value = 1600;
+    osc.connect(filt);
+    filt.connect(g);
+    g.connect(sfxGain);
+    osc.start(t);
+    osc.stop(t + 2.5);
+
+    // A whisper of breath under the tone.
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer("pink");
+    var nf = ctx.createBiquadFilter();
+    nf.type = "bandpass";
+    nf.frequency.value = 2200;
+    nf.Q.value = 5;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0, t);
+    ng.gain.linearRampToValueAtTime(0.012, t + 0.4);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 2.0);
+    src.connect(nf);
+    nf.connect(ng);
+    ng.connect(sfxGain);
+    src.start(t);
+    src.stop(t + 2.1);
+  }
+
   var SFX = {
     choice: sfxChoice,
     unlock: sfxUnlock,
@@ -833,6 +979,7 @@
     secret: sfxSecret,
     page: sfxPage,
     wingbeat: sfxWingbeat,
+    ghost: sfxGhost,
   };
 
   function playSfx(name) {
