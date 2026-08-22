@@ -604,11 +604,12 @@ Rough priority order:
 
 ### Art status
 
-The seven stories that predate *Ang Kasabotan ni Humabon* resolve 105 / 105 on
-disk. *Ang Kasabotan ni Humabon* adds 18 references (cover, 6 key scenes, 7
-endings, 4 FAIL vignettes). The cover, all six key scenes, and e1-e3 are in; the
-remaining 8 (e4-e7 and the 4 FAILs) render the CSS gradient placeholder until
-generated. The image tool caps at ten generations per turn, so future art
+Every referenced image across all eight stories is now in. **Every referenced
+image resolves on disk (123 / 123).** The cover, all key scenes, and all endings
+for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
+*Ang Babaeng Nakaputi*, *Ang Isla: Gabi ng mga Aswang*, and *Ang Kasabotan ni
+Humabon* are complete. No runtime gradient placeholders are needed for any
+ending or scene. The image tool caps at ten generations per turn, so future art
 batches should be split across turns as needed. The last planned Mactan POV is
 Pigafetta.
 
