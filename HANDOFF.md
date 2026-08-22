@@ -507,13 +507,12 @@ Rough priority order:
 
 ### Art status
 
-Every referenced image for *The Datu's Refusal*, *The Babaylan's Omen*, and
-*Ang Nanay Kong Manananggal* is in (the five stories that predate this one
-resolve 70 / 70). *Ang Babaeng Nakaputi* adds 16 references: the cover, 5 key
-scenes, 6 endings and 4 FAIL vignettes. Those are being generated in batches
-(the tool caps at 10 per turn); until they land they render the CSS gradient
-placeholder, which is verified by test. The cap should be kept in mind for any
-future story's artwork too.
+Every referenced image is now in. **Every referenced image across all six
+stories resolves on disk (86 / 86).** The cover, all key scenes, and all endings
+for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
+and *Ang Babaeng Nakaputi* are complete. No runtime gradient placeholders are
+needed for any ending or scene. The image tool caps at ten generations per turn,
+so future art batches should be split across turns as needed.
 
 ## Ground rules carried forward
 
