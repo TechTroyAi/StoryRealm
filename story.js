@@ -2097,10 +2097,441 @@ const MANANANGGAL = {
 };
 
 /* ==========================================================================
+   Story six - Ang Babaeng Nakaputi
+   Standalone Philippine horror, October 1995, a provincial road in Quezon.
+   Three points of view - a jeepney driver in the present, a young teacher in
+   a 1972 flashback, and a dying former mayor - one shared night. Not part of
+   the Mactan saga. Carries a web of shared-universe easter eggs.
+   ========================================================================== */
+
+const WHITELADY = {
+  id: "whitelady",
+  title: "Ang Babaeng Nakaputi",
+  tagline: "She has been trying to get home for twenty-three years.",
+  blurb:
+    "It is 11 PM, October 1995, on a provincial road in Quezon. A jeepney driver picks up a quiet woman in white and a passenger who gives directions from memory. Some rides do not end where they begin.",
+  cover: "covers/whitelady.jpg",
+  accent: "#b8c4d6",
+  estimatedMinutes: 10,
+  tags: ["Horror", "Filipino", "3 POV", "10 endings", "11 min read"],
+  start: "last_trip",
+
+  nodes: {
+    /* ===================== OPENING ===================== */
+
+    last_trip: {
+      title: "Ang Huling Biyahe",
+      chapter: "One - The Last Trip",
+      art: "covers/scenes/whitelady-last_trip.jpg",
+      artAlt:
+        "The rain-streaked interior of a jeepney at night, wipers moving, empty seats except a shadowy figure in white at the back",
+      sfx: "ghost",
+      paragraphs: [
+        "It is eleven at night, October 1995, and Bebong is on the last trip of the jeepney route from the coastal barangay back to town. The jeepney is named SINAG, hand-painted on the front in bright yellow letters that his father put there and that no one has ever had the heart to repaint. It is raining, the kind of steady rain that does not argue with you, and the fare box has enough coins to cover half a tank.",
+        "He has a six-month-old daughter asleep at home and an unpaid hospital bill folded in his wallet, and he has already decided that the trike fare is going home to the baby. At the halfway point, under the giant balete tree that arches over Balete Drive, a woman in white flags him down.",
+        "She is quiet. She is dripping wet, as if she has been standing in the rain for a long time, though there is nowhere to stand in the dark that she came from. She does not look at him when she climbs into the back. She sits down on the middle bench, folds her hands, and says only, in a low voice with a faint smile: *Sa plasa. Pakiusap.* To the plaza, please.",
+        "The rain keeps falling. The wipers beat. Somewhere behind him, in the mirror, he cannot quite see her face.",
+      ],
+      choices: [
+        { text: "Drive her to the plaza. It is on the way", next: "bebong_drive" },
+        { text: "Ask her who she is meeting", next: "bebong_ask" },
+        { text: "Refuse - your wife warned you about that tree", next: "bebong_refuse" },
+        { text: "Try to charge her fare", next: "fail_baryang" },
+      ],
+    },
+
+    /* ===================== BEBONG ROUTE (present, 1995) ===================== */
+
+    bebong_drive: {
+      title: "Bebong: The Ride",
+      chapter: "Two - The Ride",
+      paragraphs: [
+        "He pulls away from the balete tree, and the rain does not let up. The woman in the back is completely still. He looks up at the mirror, and she is watching the window, not him, and the road unspools in the headlights.",
+        "Then she speaks, and he almost stamps the brake. *Anong taon na?* she asks. What year is it? He tells her it is 1995, and she nods as if she already knew, as if she were asking to hear him say it. Then: *Mayor ba si Arcangel?* Is Arcangel still the mayor? He laughs, a little nervous. No, he says, Arcangel is old now, dying in that big house by the church. Nobody has voted for him in years.",
+        "She nods again. *Doon pa rin.* Still there. He cannot tell if it is a statement or a question. The jeepney rounds the curve where the mangroves lean over the road, and the engine coughs once, twice, and dies.",
+        "The jeepney rolls to a stop in the dark. The rain keeps falling. Behind him the woman has not moved.",
+      ],
+      choices: [
+        { text: "Try the engine again", next: "bebong_curve" },
+        { text: "Talk to her", next: "bebong_ask" },
+        { text: "Look at her face in the mirror", next: "ending_kapalit" },
+        { text: "Get out and push", next: "bebong_curve" },
+      ],
+    },
+
+    bebong_ask: {
+      title: "Bebong: The Answers",
+      chapter: "Two - The Answers",
+      paragraphs: [
+        "He does not know why he asks. Maybe it is the quiet. *Sino ka ba?* he says. Who are you? She gives him short answers, the way a person gives answers when they are very tired and have been tired for a long time.",
+        "*Guro ako,* she says. I was a teacher. *Uuwi lang ako.* I was just going home. She does not finish her sentences. She lets the ends go, the way a person lets go of a rope they have been holding to. He asks her name and she looks out the window and does not answer.",
+        "A black askal is standing on the shoulder of the road as they pass, watching them, not moving. Bebong has lived here his whole life and he has never seen a dog stand that still. It watches the jeepney go by, then it is gone.",
+      ],
+      choices: [
+        { text: "Push her for more of the story", next: "carmela_1" },
+        { text: "Let the silence be. Drive on", next: "bebong_curve" },
+        { text: "Ask a few friendly questions", next: "fail_backseat" },
+        { text: "Turn for the church and find the priest", next: "fail_sermon" },
+      ],
+    },
+
+    bebong_refuse: {
+      title: "Bebong: The Refusal",
+      chapter: "Two - The Refusal",
+      paragraphs: [
+        "His wife told him, the first year they were married, never to stop at Balete Drive at night. *May tumatawag doon,* she said. Something calls there. He only half believed her, but he is a man with a baby and a hospital bill and he has decided that tonight, no more.",
+        "He shakes his head. *Hindi,* he says. No. *Saan ka ba talaga?* Where are you really going? The woman in white does not argue with him. She only looks at him, and there is no anger in it, only a patient disappointment, and she gets out of the jeepney and stands by the side of the road in the rain.",
+        "He pulls away and does not look back. But the mirror is always there, and in it he can see her the whole time, standing under the balete tree, not trying to flag another ride, not walking, just watching him go.",
+      ],
+      choices: [
+        { text: "Floor it. Outrun her", next: "fail_tricycle" },
+        { text: "Stop. You cannot leave her there", next: "bebong_curve" },
+      ],
+    },
+
+    bebong_curve: {
+      title: "Bebong: The Curve",
+      chapter: "Three - The Curve",
+      paragraphs: [
+        "The curve by the mangroves is the place where the road leans too far and the water gathers. He knows it the way he knows the jeepney. It is the place his own father used to slow down, and never said why, and he never asked.",
+        "The engine will not catch. The rain pounds the tin roof of the jeepney in a steady, deafening drum. In the mirror, the woman in white is very still, and for the first time since she got in, she is looking at him. Not at the window. At him.",
+        "Somewhere on the shoulder of the road, half-hidden in the rain, there is a small child's tsinelas lying alone. Nobody picks it up. Nobody has picked it up in twenty-three years. And the strip of light in the mirror has not changed, is not changing, because the woman in white is no longer in the back seat. She is exactly where the driver's eyes land.",
+      ],
+      choices: [
+        { text: "Look at her face in the mirror", next: "ending_kapalit" },
+        { text: "Press the engine, get her to the plaza", next: "plaza_convergence" },
+        { text: "Stop the jeepney and walk with her into town", next: "carmela_1" },
+      ],
+    },
+
+    /* ===================== CARMELA FLASHBACK (1972) ===================== */
+
+    carmela_1: {
+      title: "Carmela: Bisperas",
+      chapter: "Flashback - 1972",
+      art: "covers/scenes/whitelady-carmela_1.jpg",
+      artAlt:
+        "A young 1970s Filipina schoolteacher in a modest dress walking with an umbrella down a muddy rural road at dusk",
+      paragraphs: [
+        "It is the eve of Undras, September 1972, and the rain has not stopped in a day and a half. Carmela Santarin is twenty-three, a schoolteacher, walking home from a late faculty meeting along Balete Drive in the last of the grey light. She is happy. That is the thing she will keep coming back to, in the only version of this moment that still exists: she was happy.",
+        "She has a ring on her left hand now, and it is still so new it feels like a stranger. Her fiance is a doctor, young and serious, and he keeps telling her not to walk these roads alone after dark, and he is right, and she does it anyway because the meeting ran long and because she is twenty-three and happiness makes you careless.",
+        "She is carrying a bundle of papers and a small bag of kakanin for her mother. It is raining and she has one umbrella and a patadyong pulled up over her skirt and about twenty minutes between her and home, and the balete tree looms ahead, black against the sky.",
+        "Around the bend, headlights come too fast.",
+      ],
+      choices: [
+        { text: "She steps back, off the road", next: "carmela_2" },
+        { text: "Stay. You cannot know what you know", next: "carmela_2" },
+      ],
+    },
+
+    carmela_2: {
+      title: "Carmela: The Headlights",
+      chapter: "Flashback - 1972",
+      art: "covers/scenes/whitelady-carmela_2.jpg",
+      artAlt:
+        "Headlights approaching on a wet road through rain, from a pedestrian's point of view, impressionistic",
+      paragraphs: [
+        "The headlights come around the bend too fast for the road, too fast for the rain, and she has time to see the car and the face behind the glass at the same moment. It is Arcangel. The young vice-mayor. Drunk at a fiesta, driving home, not looking at the road because he is looking for somewhere to go and there is nothing to look at but the rain.",
+        "She has time to recognize him. That is the terrible part, the part that stays. She recognizes him, and he does not see her, and then she does not have time for anything else.",
+        "The rain goes on, because rain does not care. The papers scatter. The small bag of kakanin, the one for her mother, bursts open in a ditch. And by the time anyone comes down Balete Drive the next morning, the road is empty and the rain has done what rain does, and Carmela Santarin is simply gone.",
+        "The town files it under missing person. The file gathers dust. The balete tree, above it all, keeps its leaves.",
+      ],
+      choices: [
+        { text: "What the dead do not forget", next: "arcangel_1" },
+        { text: "Twenty-three years, and still waiting", next: "arcangel_1" },
+      ],
+    },
+
+    /* ===================== MAYOR ARCANGEL ROUTE (present, 1995) ===================== */
+
+    arcangel_1: {
+      title: "Arcangel: The Confession",
+      chapter: "Three - The Confession",
+      art: "covers/scenes/whitelady-arcangel_1.jpg",
+      artAlt:
+        "An old dying man in a dark wood ancestral house sitting up in a capiz-windowed bedroom, a brass lighthouse key on his nightstand, a white figure visible through the window",
+      paragraphs: [
+        "In the big house by the church, Arcangel is dying of liver failure, and he knows it the way a man knows a fee that is already on the bill. He is seventy-four. The doctor comes three times a week. A younger mistress, who he will not marry because he is a coward and has always been a coward, nurses him with a cool cloth and a poorly hidden dread.",
+        "The rain has kept him awake, and at some point in the night he looks out the capiz window and sees her. A white figure, standing at the gate, not moving, not coming in, just standing in the rain the way she has been standing in his memory for twenty-three years.",
+        "He has confessed the 1972 killing to the priest three times, and three times the priest has given him absolution, and three times it has changed nothing, because absolution is not the same as the truth being said out loud where it can be heard. He has never said it publicly. He has never told them her name.",
+        "On the nightstand, under a coil of brass, lies the lighthouse key his cousin gave him, the one that opened a light in the north that no one will ever see again. He reaches for it, and his hand is shaking.",
+      ],
+      choices: [
+        { text: "Send the mistress away. This is for no one else", next: "arcangel_2" },
+        { text: "Call the police", next: "arcangel_2" },
+        { text: "Try to walk out to her", next: "arcangel_2" },
+        { text: "Take the brass lighthouse key and wait", next: "arcangel_2", item: "brass_key" },
+      ],
+    },
+
+    arcangel_2: {
+      title: "Arcangel: The Gate",
+      chapter: "Four - The Gate",
+      paragraphs: [
+        "The night moves at the pace of an old man who is not going to get faster. Arcangel stands, or tries to stand, at the window, and the white figure does not move. She has waited longer than this. She can wait until sunrise.",
+        "The police he calls - if he calls them - take one look at him and decide he is delirious, and leave him an empty cup of water and a promise to check on him in the morning, and they do not see the woman in white at all, and he does not tell them, because he does not want them to see her, because then he would have to say the name.",
+        "The mistress, if she is still there, cannot see the woman either. Only Arcangel can. That is the fairness of it. He made her, and he alone gets to look at her.",
+        "The rain does not stop. The white figure stands at the gate. Whatever he does with the hours he has left, she is not leaving until the night ends and one of them has told the truth.",
+      ],
+      choices: [
+        { text: "Walk out to the gate and speak to her", next: "ending_plaza" },
+        { text: "Stay in the chair and wait for sunrise", next: "plaza_convergence" },
+        { text: "Send for the priest to hear it again", next: "fail_sermon" },
+      ],
+    },
+
+    /* ===================== CONVERGENCE ===================== */
+
+    plaza_convergence: {
+      title: "The Plaza",
+      chapter: "Five - The Plaza",
+      art: "covers/scenes/whitelady-plaza_convergence.jpg",
+      artAlt:
+        "A small town plaza at 3 AM in rain, a jeepney parked in front of a lit church, a woman in white standing between them",
+      paragraphs: [
+        "The town plaza at 3 AM on the first morning of Undras. The rain, for the first time all night, has stopped. The church is lit, because the novena is never fully dark during All Souls, and a few candles flicker behind the stained glass like the town holding its breath.",
+        "The jeepney pulls up. The woman in white steps down, and the whole plaza seems to lean toward her. For the first time, you can see the shape of her clearly: a quiet woman in a white dress, wet to the skin, with a single pearl earring that does not match the other one.",
+        "This is the second house of the story. The engine is still ticking. The market vendors are beginning to stir with the barrows down the street. Somewhere in the dark, a black askal sits at the edge of the plaza, and it is the same askal, or it was always the same askal, watching.",
+        "Everything you have carried for three nights is here in the open between the jeepney and the church. What you do with it decides whether she gets home.",
+      ],
+      choices: [
+        { text: "Walk with her to the municipal hall and open the case", next: "ending_paguuwi" },
+        { text: "Bring her to the church, to the wake", next: "ending_paghatid" },
+        { text: "Leave. Drive home and tell no one", next: "ending_lihim" },
+        { text: "Look her in the face", next: "ending_kapalit" },
+        {
+          text: "Take the brass key and confront him in front of the town",
+          next: "ending_plaza",
+          requires: "brass_key",
+        },
+        {
+          text: "Give her back to the deep quiet. Let the story pass on",
+          next: "ending_kwento",
+          requires: "brass_key",
+        },
+      ],
+    },
+
+    /* ===================== SERIOUS ENDINGS ===================== */
+
+    ending_paguuwi: {
+      title: "Ang Pag-Uuwi",
+      chapter: "Ending",
+      art: "covers/endings/whitelady-e1_paguuwi.jpg",
+      artAlt:
+        "A single pearl earring resting in a baby's open photo album, daylight through a window",
+      paragraphs: [
+        "Bebong walks with the woman in white to the municipal hall, and the overnight officer - old enough, surprisingly old enough - is sitting up with a coffee that has gone cold. He looks at the woman, then at Bebong, then at the woman again, and his face changes.",
+        "*Ano'ng pangalan?* he asks. What name? The woman in white says it, and the word sits in the room like a key turning. Carmela Santarin. Last seen September 21, 1972. The officer is quiet a long moment, because he remembers, and because he has been carrying that file in his head for half a lifetime.",
+        "She tells him where her body is. Under the new volleyball court at the school. It was a shallow grave, the kind dug in a hurry, and the school built a court over it in the eighties and no one ever knew. At first light they dig, and they find her, and the whole town slowly gathers, and the woman in white stands at the edge of the hole until she is the last mist to leave it.",
+        "Bebong drives home in daylight. His daughter is still asleep. On the dashboard sits a single old earring, pearl, the kind a schoolteacher would have worn in 1972. He puts it in the baby book, under the first page, where the family keeps the things that are too important to lose.",
+      ],
+      ending: {
+        tone: "hopeful",
+        label: "Ending - Ang Pag-Uuwi",
+        art: "covers/endings/whitelady-e1_paguuwi.jpg",
+        recap:
+          "They opened the old missing-person file, dug up the volleyball court, and she finally went home.",
+        hint: "Somebody in this town is old enough to remember a name. Take her to the place where records are kept.",
+      },
+    },
+
+    ending_plaza: {
+      title: "Ang Plaza",
+      chapter: "Ending",
+      art: "covers/endings/whitelady-e2_plaza.jpg",
+      artAlt:
+        "An old Filipino man in a barong standing in front of a church at sunrise, speaking to a small hushed crowd",
+      paragraphs: [
+        "He comes out of his house on his own two feet, in his barong, the barong he has not worn since the last fiesta. He crosses the yard and stands in front of the church as the town begins to wake for Undras, and the market vendors stop, and the police chief stops, and the priest stops, and the only sound is the rain stopping.",
+        "He says her name. *Carmela Santarin.* He says he killed her, on a wet road, in 1972, and that he has been waiting for her ever since, and that the waiting is the only punishment that has ever worked on him.",
+        "The town does not move. A few market vendors cross themselves. The priest comes forward. The police chief hesitates, because nothing in his training covers a dying man confessing to a twenty-three-year-old missing-person case at a novena. And the woman in white stands across the plaza the whole time, still, patient, and when he finishes, she is gone.",
+        "He walks back into the house and dies in his chair before noon. The funeral is the largest the town has seen. At the grave, no one can agree on what to say, so they say nothing, and the rain starts again and washes the whole morning clean.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - Ang Plaza",
+        art: "covers/endings/whitelady-e2_plaza.jpg",
+        recap:
+          "He walked out and confessed her name in front of the whole town, and then he was done.",
+        hint: "The key on the nightstand is not for the church. It is for him to decide to go to her.",
+      },
+    },
+
+    ending_lihim: {
+      title: "Ang Lihim",
+      chapter: "Ending",
+      art: "covers/endings/whitelady-e3_lihim.jpg",
+      artAlt:
+        "An empty wet road under a balete tree at night, a single jeepney tail light receding",
+      paragraphs: [
+        "Bebong gets scared. That is all it is, and it is enough. At the plaza he tells her to get out. *Lumabas ka,* he says. Please. She looks at him, quietly, without hurt, and she gets out and stands in the wet dark, and he does not look back as he drives away.",
+        "He drives home fast. His wife is asleep with the baby. He tells her it was a dream, a long dream, the kind you wake from in a cold sweat, and she lets him believe it because she is tired and because people do this, they reach for the easiest version.",
+        "The town never finds out. Arcangel dies in his bed six weeks later with a clean reputation, and the papers say nothing about 1972, and the big house by the church is sold and the new owners pull down the balete in the yard to make room for a garage.",
+        "At his funeral an old woman in black sits at the back of the church and cries the whole Mass and leaves before anyone can ask who she was. And next October, on Balete Drive, a jeepney driver will see a woman in white flag him down again. She is still trying to get home.",
+      ],
+      ending: {
+        tone: "bleak",
+        label: "Ending - Ang Lihim",
+        art: "covers/endings/whitelady-e3_lihim.jpg",
+        recap:
+          "You drove away and told no one. She is still at the balete tree, still flagging down jeeps.",
+        hint: "There is a version of this where you keep driving and the town keeps its secret. It is not clean.",
+      },
+    },
+
+    ending_paghatid: {
+      title: "Ang Paghahatid",
+      chapter: "Ending",
+      art: "covers/endings/whitelady-e4_paghatid.jpg",
+      artAlt:
+        "A white mist-shape at the end of a wooden pier dissolving into rain over the sea",
+      paragraphs: [
+        "Bebong gets her to the plaza and learns, from the waking barbershop, that Arcangel died three hours before, peacefully, in his sleep. There was no confession. There is nothing left to extract from him. He is simply gone, and the truth went with him.",
+        "The woman in white does not change. She walks into the wake, past the family who cannot see her, past the priest who feels the temperature drop, and stands at the casket for a long minute. She does not scream. She does not curse. She only looks at him, the way you look at a door you finally know will not open, and then she turns and walks down the street toward the sea.",
+        "The last anyone sees of her is a white shape at the end of the pier, and the rain coming in off the water, and then nothing.",
+        "The narrator, if there is a narrator, says softly that she has stopped flagging down jeeps. That is the mercy of it. After twenty-three years, she finally has nothing left to wait for.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - Ang Paghahatid",
+        art: "covers/endings/whitelady-e4_paghatid.jpg",
+        recap:
+          "There was nobody left to confess. She looked at his coffin and walked into the sea.",
+        hint: "If the man who owns the truth dies before you arrive, there is nothing to confront - only to let go.",
+      },
+    },
+
+    ending_kapalit: {
+      title: "Ang Kapalit",
+      chapter: "Ending",
+      art: "covers/endings/whitelady-e5_kapalit.jpg",
+      artAlt:
+        "A crumpled jeepney wrapped around a balete tree at night, rain, headlights still on, no body shown",
+      sfx: "ghost",
+      paragraphs: [
+        "He looks at her face in the mirror. It is not grotesque. It is simply the face of a young woman, bruised and wet, who has been waiting a very long time and has begun, gently, to wonder if anyone is coming. The rain runs down the glass between them, and she looks back at him without accusation, and that is the worst of it, because he cannot bear to be understood by her.",
+        "He does not scream. He does not die screaming. He drives, quietly, calmly, off the road at exactly the curve where she died, and the jeepney SINAG crumples against the balete tree, and the headlights stay on, pointing into the rain.",
+        "At his funeral his widow tells the priest he had been exhausted with the new baby, and the priest believes her, and the town believes her, and there is nothing to investigate.",
+        "That same night, a woman walking home sees a man in a driver's uniform flag down a passing tricycle on Balete Drive. He is not looking for a ride. He is looking for someone to take over, so that he can finally go home. Carmela is free.",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - Ang Kapalit",
+        art: "covers/endings/whitelady-e5_kapalit.jpg",
+        recap:
+          "You looked her in the face. The jeepney left the road at the same curve, and now he flags down rides too.",
+        hint: "At the curve, the mirror shows exactly what you are afraid to see. Looking is the one thing that costs you.",
+      },
+    },
+
+    ending_kwento: {
+      title: "Ang Kwento Ng Lola",
+      chapter: "Ending",
+      art: "covers/endings/whitelady-e6_kwento.jpg",
+      artAlt:
+        "An old man's hands giving a pearl earring to a teenage girl's hands at a family gathering",
+      paragraphs: [
+        "Bebong survives the night. He will be the one who got away, the one who drove a ghost to the plaza and did not run, and the one who chose, at the last moment, not to finish it. That choice is a quiet thing. It is the kind of thing a man carries for the rest of his life without ever being able to explain.",
+        "Years later - 2024, and he is old now, and the country has changed more times than he can count - he tells the story at a family gathering to his sixteen-year-old granddaughter. The girl is sharp and a little bit fearless, and she has a baby brother, and she is named Liza, though he never thinks twice about it.",
+        "Outside the house there is a balete tree, and in the yard a kamansi tree, and the family askal growls at something nobody can see. The old man presses the single pearl earring into his granddaughter's hand. *Baybayin mo,* he says. Keep watch over it. Some stories do not end. They pass.",
+        "The candle flickers. The family askal barks once, softly, at the dark. And the screen fades.",
+      ],
+      ending: {
+        tone: "mysterious",
+        label: "Ending - Ang Kwento Ng Lola",
+        art: "covers/endings/whitelady-e6_kwento.jpg",
+        recap:
+          "You chose not to end it. Decades later an old man told his granddaughter, and the story kept moving.",
+        hint: "There is a way to survive the night and carry her with you instead of burying them. It asks for the key and for nothing else.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_tricycle: {
+      title: "The Tricycle Race",
+      chapter: "FAIL",
+      paragraphs: [
+        "Bebong floors it. The old jeepney SINAG gives everything it has, which is not much, but it is enough to make the rain whip past and the engine scream. He is not looking back. He is very determinedly not looking back.",
+        "She keeps pace. Ten feet behind, graceful, not hurrying, with the patience of a woman who has had twenty-three years to practice. The wipers beat. The rain comes down. She is not even breathing hard.",
+        "He swerves around a tricycle that chooses that exact moment to turn, and the jeepney skids, and he hits a pile of palay sacks at the edge of the road and stalls, and the engine coughs and dies, and there is a very long, very wet silence.",
+        "She catches up, opens the door, gets in the back, and says, in the same calm voice: *Sa plasa. Pakiusap.* To the plaza, please. As if he is the one being unreasonable.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Tricycle Race",
+        art: "covers/endings/whitelady-f1_tricycle.jpg",
+        recap: "You tried to outrun a ghost in a jeepney named SINAG. She was not impressed.",
+        hint: "She is not in a hurry. She has been patient for twenty-three years. She will catch you.",
+        retry: "bebong_refuse",
+      },
+    },
+
+    fail_sermon: {
+      title: "Ang Sermon ni Pari",
+      chapter: "FAIL",
+      paragraphs: [
+        "Bebong brings the woman in white to the parish priest, thinking that is what you do with an impossible thing, and he finds Father Padilla, seventy-two, three glasses of tuba deep and in a very generous mood.",
+        "The Father decides, on no evidence whatsoever, that this is a demonic possession, and he begins an exorcism in what he insists is Latin. It is not Latin. It is, Bebong realizes with growing horror, the recipe for adobo as recounted by a man who has lost count of the garlic.",
+        "The woman in white waits politely for him to finish. She thanks him. She says it is the nicest thing anyone has done for her all night. Then she asks Bebong, very gently, if he cannot just drive her to the plaza after all.",
+        "The FAIL is that nothing was solved, the night is now half-gone, and the Father will not remember any of this in the morning. He will wake up with a hangover and a strong suspicion that he has been cooking.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Sermon ni Pari",
+        art: "covers/endings/whitelady-f2_sermon.jpg",
+        recap: "The drunken priest tried to exorcise her with the adobo recipe. She was politely unimpressed.",
+        hint: "A priest three cups into the tuba is not going to solve a twenty-three-year-old ghost. Keep driving.",
+        retry: "arcangel_2",
+      },
+    },
+
+    fail_backseat: {
+      title: "Backseat Driver",
+      chapter: "FAIL",
+      paragraphs: [
+        "Bebong, trying to be nice, asks a few more questions. *Saan ka nag-aaral?* Where do you study? *May asawa ka na ba?* Are you married? Just small talk. The way you make small talk with anyone at 11 PM in the rain.",
+        "She begins answering. Literally. In increasing detail. She tells him where she went to school, and the street it was on, and the name of the professor who is now dead. She tells him about her fiance, and about the ring, and about what he said the last time he saw her.",
+        "The passenger, a man by the door who has been silently trying to get to his own stop the whole ride, realizes what is happening before Bebong does. She gives directions to her own wake. She names the chapel. She names the street. Bebong only notices when she says the words *iyong sariling burol* - her own wake - and he looks in the mirror and she is not there.",
+        "It is humiliating, not dangerous. He finally reaches the plaza with a passenger who no longer exists and a strong desire to just stop driving, forever.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Backseat Driver",
+        art: "covers/endings/whitelady-f3_backseat.jpg",
+        recap: "You asked a ghost about her love life. She gave you directions to her own wake.",
+        hint: "Small talk with a passenger who has been dead for two decades will not go where you think.",
+        retry: "bebong_ask",
+      },
+    },
+
+    fail_baryang: {
+      title: "Baryang Bago",
+      chapter: "FAIL",
+      paragraphs: [
+        "Bebong holds out his hand. *Singil ko lang ng pamasahe,* he says. Just the fare. The woman in white looks at him for a long moment, and then, very softly, she reaches into her pocket and produces a single coin.",
+        "It is a 1972 one-peso coin. It is worn smooth and it is cold in a way that a coin should not be. He pockets it without looking, because he is a man with a fare box and a hospital bill, and he drops her off at the plaza and drives home.",
+        "In the morning he empties his pocket and finds the coin. It has not been legal tender since martial law. He has been carrying a piece of 1972 in his pocket all night and it has not aged a day.",
+        "He also finds three long black hairs on the back seat, and a wet mark on the middle bench the exact size and shape of a woman sitting.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Baryang Bago",
+        art: "covers/endings/whitelady-f4_baryang.jpg",
+        recap: "You charged a ghost the fare. She paid in a coin from 1972, and left a wet shape behind.",
+        hint: "Do not ask a ghost for the fare. There are some rides where the money is not real and neither is the passenger.",
+        retry: "last_trip",
+      },
+    },
+  },
+};
+
+/* ==========================================================================
    Registry
    ========================================================================== */
 
-const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL];
+const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL, WHITELADY];
 
 // Expose for app.js
 window.STORIES = STORIES;

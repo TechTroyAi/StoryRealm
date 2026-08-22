@@ -687,8 +687,11 @@
       const fresh = unlockEnding(story.id, id);
       if (fresh) flashUnlock(node.ending.label);
       // Ambient SFX per ending type. One subtle sound, never spammy.
+      // A node-level `sfx` cue overrides the default (e.g. the ghost SFX).
       if (SRAUDIO) {
-        if (isFail) {
+        if (node.sfx) {
+          SRAUDIO.playSfx(node.sfx);
+        } else if (isFail) {
           SRAUDIO.playSfx("fail");
         } else if (node.ending.tone === "mysterious") {
           SRAUDIO.playSfx("secret");
@@ -697,6 +700,9 @@
         }
       }
       updateTrophy();
+    } else if (SRAUDIO && node.sfx) {
+      // A scene-level cue on a non-ending node (e.g. the ghost appears).
+      SRAUDIO.playSfx(node.sfx);
     }
 
     const bodyHTML = node.paragraphs
@@ -957,6 +963,7 @@
     clara_knows_albularyo: "Clara knows about the albularyo",
     kardo_pendant: "The bronze pendant",
     clara_doubt_seen: "A flicker of doubt",
+    brass_key: "The brass lighthouse key",
   };
 
   function itemLabel(id) {

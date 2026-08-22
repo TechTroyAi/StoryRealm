@@ -4,7 +4,7 @@ Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
 **Branch:** `arena/01a0277b-storyrealm`
-**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal)
+**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady)
 
 ---
 
@@ -18,7 +18,8 @@ with instant retry. A third story, *The Datu's Refusal*, opens the Mactan saga.
 Phase 1.6 adds a Web Audio **ambient/SFX system** and a fourth story, *The
 Babaylan's Omen* (second in the Mactan saga). A fifth story, *Ang Nanay Kong
 Manananggal*, is the first standalone horror entry, told from four points of
-view.
+view. A sixth story, *Ang Babaeng Nakaputi* (the White Lady), is a second
+standalone horror, set in 1995 with 1972 flashbacks.
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -179,7 +180,8 @@ silently.
 - **playAmbient(storyId)** - starts a looping bed for the story id and crossfades
   between beds when the player switches stories. **stopAmbient()** fades out when
   the player returns to the picker.
-- **playSfx(name)** - one of `choice`, `unlock`, `fail`, `secret`, `page`.
+- **playSfx(name)** - one of `choice`, `unlock`, `fail`, `secret`, `page`,
+  `wingbeat`, `ghost`.
 - **setTheme(name)** - alias for `playAmbient`, kept for the spec.
 
 Each story defines its own bed in `audio.js` (the `THEMES` map) from simple
@@ -193,9 +195,13 @@ robotic:
 | `datu` | low drum heartbeat ~50-70 BPM, ocean waves (brown noise + slow LFO), a bamboo click on stronger beats |
 | `babaylan` | a detuned pad/drone (three detuned sines through a lowpass), a swelling gong every ~20-30 s, a whispered attack/decay chime |
 | `manananggal` | low night wind (filtered brown noise), a slow ~50 Hz heartbeat, an occasional creak/wood squeak, a soft distant dog howl every ~20-30 s |
+| `whitelady` | rain on a tin roof (pink noise + slow LFO), a faint engine hum, distant thunder every ~25-40 s, a soft 3-note pentatonic kalimba motif every ~15-20 s |
 
 The SFX set also gains a `wingbeat` (a pair of soft low breathy thumps) used by
-the horror story.
+the horror story, and a `ghost` (a soft upward whole-tone shimmer) used when the
+White Lady appears. A node may carry a `sfx: "name"` cue to override the default
+ending sound for a specific beat (e.g. `sfx: "ghost"` on the appearance and on
+the E5 ending).
 
 Beds honour `prefers-reduced-motion` by cutting LFO depth and retriggering. All
 sounds are quiet by design. Choice clicks fire `playSfx("choice")`; a new ending
@@ -279,6 +285,54 @@ additions to `app.js`:
   !marta_tasted"` (has blessed sago AND did not taste) and `requires:
   "clara_knows_albularyo | clara_saw_liza"` (either). This lets the convergence
   branch cleanly without touching the rendering loop.
+
+## Story six - *Ang Babaeng Nakaputi* (standalone horror, White Lady)
+
+A second **standalone** horror - not part of the Mactan saga, so it does NOT
+carry `saga` / `series`. October 1995, a provincial road in Quezon, with 1972
+flashbacks. 20 nodes, 10 endings (6 serious, 4 FAIL). Accent `#b8c4d6` (pale
+moonlight silver). Three points of view converge in one shared night.
+
+**Structure.** One opening (`last_trip`) that starts as the jeepney driver
+Bebong, with branches into three threads that converge at `plaza_convergence`:
+
+| POV | scenes |
+| --- | --- |
+| Bebong (present) | `last_trip`, `bebong_drive`, `bebong_ask`, `bebong_refuse`, `bebong_curve` |
+| Carmela (1972 flashback) | `carmela_1`, `carmela_2` |
+| Arcangel (present) | `arcangel_1`, `arcangel_2` |
+| Shared convergence | `plaza_convergence` |
+
+**Endings.** Six serious, four FAIL:
+
+| id | tone | ending |
+|---|---|---|
+| `ending_paguuwi` | hopeful | Ang Pag-Uuwi (the missing-person case opened) |
+| `ending_plaza` | triumphant | Ang Plaza (requires `brass_key`) |
+| `ending_lihim` | bleak | Ang Lihim (he drives away and tells no one) |
+| `ending_paghatid` | bittersweet | Ang Paghahatid (Arcangel already dead) |
+| `ending_kapalit` | tragic | Ang Kapalit (looked in the mirror, E5) |
+| `ending_kwento` | mysterious | Ang Kwento Ng Lola (requires `brass_key`, shared-universe) |
+| `fail_tricycle` | fail | The Tricycle Race (retry -> `bebong_refuse`) |
+| `fail_sermon` | fail | Ang Sermon ni Pari (retry -> `arcangel_2`) |
+| `fail_backseat` | fail | Backseat Driver (retry -> `bebong_ask`) |
+| `fail_baryang` | fail | Baryang Bago (retry -> `last_trip`) |
+
+**Item.** One: `brass_key` (granted at `arcangel_1` if the player takes the old
+lighthouse key). It gates `ending_plaza` and `ending_kwento` at the plaza.
+
+**Shared-universe easter eggs.** Woven in without over-explaining: the balete
+tree (Mangroves / Babaylan), the jeepney named SINAG (after the babaylan), a
+brass lighthouse key (Eldermist), a newspaper item about the 1521 Mactan
+anniversary (Datu / Babaylan), a child's tsinelas on the shoulder, three
+sightings of a black askal, and a protagonist's granddaughter named Liza who has
+a baby brother and a kamansi tree out back (Manananggal). Future stories should
+keep these threads alive.
+
+**Node-level SFX cue.** `app.js` gained a small, backward-compatible hook: a node
+may declare `sfx: "name"` to override the default ending sound for a specific
+beat. Used on the White Lady's first appearance (`last_trip`) and on the E5
+ending (`ending_kapalit`) with `sfx: "ghost"`.
 
 ## Architecture
 
@@ -453,11 +507,13 @@ Rough priority order:
 
 ### Art status
 
-All referenced illustrations are in. **Every referenced image across all five
-stories resolves on disk (70 / 70).** The cover, all key scenes, and all endings
-for *The Datu's Refusal*, *The Babaylan's Omen*, and *Ang Nanay Kong
-Manananggal* are complete. The image tool is capped at ten generations per turn,
-so future art batches should be split across turns as needed.
+Every referenced image for *The Datu's Refusal*, *The Babaylan's Omen*, and
+*Ang Nanay Kong Manananggal* is in (the five stories that predate this one
+resolve 70 / 70). *Ang Babaeng Nakaputi* adds 16 references: the cover, 5 key
+scenes, 6 endings and 4 FAIL vignettes. Those are being generated in batches
+(the tool caps at 10 per turn); until they land they render the CSS gradient
+placeholder, which is verified by test. The cap should be kept in mind for any
+future story's artwork too.
 
 ## Ground rules carried forward
 
