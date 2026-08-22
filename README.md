@@ -2,7 +2,7 @@
 
 A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later. A quiet, synthesized soundscape is available from the speaker button (muted by default).
 
-Seven stories ship today:
+Eight stories ship today:
 
 | Story | Setting | Endings |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Seven stories ship today:
 | **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 7 (5 serious, 2 FAIL) |
 | **The Datu's Refusal** | Mactan, April 1521. Three ships on the horizon and a datu who will not kneel | 8 (5 serious, 3 FAIL) |
 | **The Babaylan's Omen** | Mactan, April 1521. A babaylan reads an impossible omen three days before the ships arrive | 8 (5 serious, 3 FAIL) |
+| **Ang Kasabotan ni Humabon** | Mactan, April 1521. A rajah bets on strangers with crosses and cannons | 11 (7 serious, 4 FAIL) |
 | **Ang Nanay Kong Manananggal** | A small Quezon town, September 1994. Four points of view, one family, one hunger | 12 (7 serious, 5 FAIL) |
 | **Ang Babaeng Nakaputi** | A provincial Quezon road, October 1995. A jeepney driver, a ghost, and a buried truth | 10 (6 serious, 4 FAIL) |
 | **Ang Isla: Gabi ng mga Aswang** | A small island off Capiz, present day. Five friends stranded where the maps stop | 12 (7 serious, 5 FAIL) |
@@ -21,7 +22,7 @@ Everything runs on **local content**. No external AI API is wired up, no backend
 ## Features
 
 - 📚 Story library with cover art, taglines, and per-story theming
-- 🌏 A growing library of Filipino tales - the four-POV Mactan saga plus standalone horror entries (the manananggal, the White Lady, and the aswang island)
+- 🌏 A growing library of Filipino tales - the Mactan saga (Lapu-Lapu, the babaylan, and now Rajah Humabon) plus standalone horror entries (the manananggal, the White Lady, and the aswang island)
 - 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX (including a wingbeat, a ghost cue, and a splash). No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
 - 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
 - 🖼️ **Key scene art** on the major turning points of each story
@@ -58,6 +59,7 @@ StoryRealm/
 │   ├── mangroves.jpg   # Cover art - The Mangroves Remember
 │   ├── lapulapu.jpg    # Cover art - The Datu's Refusal
 │   ├── babaylan.jpg    # Cover art - The Babaylan's Omen
+│   ├── humabon.jpg     # Cover art - Ang Kasabotan ni Humabon
 │   ├── manananggal.jpg # Cover art - Ang Nanay Kong Manananggal
 │   ├── whitelady.jpg   # Cover art - Ang Babaeng Nakaputi
 │   ├── isla.jpg        # Cover art - Ang Isla: Gabi ng mga Aswang
@@ -218,7 +220,7 @@ remember your place.
 ## Roadmap ideas (not yet built)
 
 - More stories, and a filter or search once the library grows
-- The rest of the Mactan saga: Humabon and Pigafetta as separate POV stories (Lapu-Lapu and the babaylan are in)
+- The final planned Mactan saga POV: Pigafetta (Lapu-Lapu, the babaylan, and Rajah Humabon are in)
 - An in-story back button using the recorded `history` array
 - WebP art with JPEG fallback to halve the image payload
 - Optional AI-generated scenes behind a **server-side** proxy, so API keys never ship to the browser
@@ -239,13 +241,13 @@ remember your place.
 
 ## Credits
 
-Cover art for all five stories was AI-generated for this project. All ambient
+Cover art for all eight stories was AI-generated for this project. All ambient
 sound is synthesized in the browser by `audio.js`; no files or external services
 are used.
 
-*The Datu's Refusal* and *The Babaylan's Omen* are the two completed entries in
-the Mactan saga, following the same three days around 27 April 1521 from two
-points of view. They stay close to the historical record on most routes, with
+*The Datu's Refusal*, *The Babaylan's Omen*, and *Ang Kasabotan ni Humabon* are
+the completed entries in the Mactan saga, following the same three days around
+27 April 1521 from three points of view. They stay close to the historical record on most routes, with
 optional paths into folklore. They are dramatizations, not textbooks: dialogue,
 the council scene and the babaylan are invented, and the Cebuano and Spanish /
 Latin lines are written to sit naturally beside the English rather than to teach

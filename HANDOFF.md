@@ -4,7 +4,7 @@ Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
 **Branch:** `arena/01a0277b-storyrealm`
-**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla)
+**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla), Story eight (Humabon)
 
 ---
 
@@ -21,7 +21,8 @@ Manananggal*, is the first standalone horror entry, told from four points of
 view. A sixth story, *Ang Babaeng Nakaputi* (the White Lady), is a second
 standalone horror, set in 1995 with 1972 flashbacks. A seventh story, *Ang Isla:
 Gabi ng mga Aswang*, is a present-day Capiz aswang survival horror with five
-friends and an Eldermist crossover.
+friends and an Eldermist crossover. An eighth story, *Ang Kasabotan ni Humabon*,
+completes the third Mactan POV (Rajah Humabon of Cebu).
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -148,10 +149,11 @@ thread.
 
 ### Saga design note - adding the other POVs
 
-Two of the four POVs now exist: Lapu-Lapu (*The Datu's Refusal*) and the
-babaylan (*The Babaylan's Omen*). The remaining Mactan POVs are **planned**:
-**Humabon** and **Pigafetta**. They should each be a **separate story object**
-in `story.js`, not extra branches inside this one. Each one:
+Three of the four POVs now exist: Lapu-Lapu (*The Datu's Refusal*), the
+babaylan (*The Babaylan's Omen*), and Rajah Humabon (*Ang Kasabotan ni Humabon*).
+The remaining Mactan POV is **planned**: **Pigafetta**. It should be a
+**separate story object** in `story.js`, not extra branches inside this one.
+Each one:
 
 - gets its own `id`, cover, accent and node graph
 - repeats the identical `saga` / `series` string so they group later
@@ -199,6 +201,7 @@ robotic:
 | `manananggal` | low night wind (filtered brown noise), a slow ~50 Hz heartbeat, an occasional creak/wood squeak, a soft distant dog howl every ~20-30 s |
 | `whitelady` | rain on a tin roof (pink noise + slow LFO), a faint engine hum, distant thunder every ~25-40 s, a soft 3-note pentatonic kalimba motif every ~15-20 s |
 | `isla` | night jungle insects (scattered high chirps), distant ocean (brown noise + slow LFO), a low ~45 Hz sub-bass drone that swells every 30-45 s, a wooden percussion tick every 12-20 s |
+| `humabon` | low ocean waves (brown noise + slow LFO, calmer than the datu bed), a deep rhythmic gong pulse every ~8-12 s, bamboo-flute pentatonic tones with vibrato, distant crowd chatter (filtered white noise bandpass) |
 
 The SFX set also gains a `wingbeat` (a pair of soft low breathy thumps) used by
 the horror story, a `ghost` (a soft upward whole-tone shimmer) used when the
@@ -206,6 +209,8 @@ White Lady appears, and a `splash` (a filtered-noise burst with quick decay)
 used on the isla water endings. A node may carry a `sfx: "name"` cue to override
 the default ending sound for a specific beat (e.g. `sfx: "ghost"` on the
 appearance and on the E5 ending, `sfx: "splash"` on E7 and the outrigger FAIL).
+The humabon story reuses the existing `choice`, `unlock`, `fail`, and `ghost`
+SFX without adding a new one.
 
 Beds honour `prefers-reduced-motion` by cutting LFO depth and retriggering. All
 sounds are quiet by design. Choice clicks fire `playSfx("choice")`; a new ending
@@ -377,6 +382,54 @@ stone lighthouse, an Eldermist postage stamp, a 1927 keeper's journal signed
 handwriting. The isla also stands in the wider folklore web (aswang, balete).
 
 **Audio.** A new `isla` ambient bed plus a `splash` SFX (registered in `audio.js`).
+
+## Story eight - *Ang Kasabotan ni Humabon* (Mactan saga, third POV)
+
+The third POV in the Mactan saga, played as **Rajah Humabon of Cebu**. Uses the
+same `saga` / `series` string (`"The Battle of Mactan, 1521"`) so it groups with
+*The Datu's Refusal* and *The Babaylan's Omen*. 24 nodes, 11 endings (7 serious,
+4 FAIL). Accent `#1e3a6f` (deep royal navy / indigo with gold trim). Six days
+from the arrival of the ships to the battle and its aftermath.
+
+**Structure.** One opening (`the_ships`) that branches to `sandugo`,
+`make_wait`, `refuse`, or `sinag` (the babaylan crossover). The middle is
+Humabon's POV with two short Juana scenes (`juana_night`,
+`juana_believes`), the ultimatum to Lapu-Lapu, the secret `warn_lapu` path, and
+the night-before feast, then `the_battle` and `aftermath`.
+
+**Endings.** Seven serious, four FAIL:
+
+| id | tone | ending |
+| --- | --- | --- |
+| `ending_victor` | triumphant | Ang Nagdaug (The Victor) |
+| `ending_convert` | bittersweet | Ang Kinabig (The Convert) |
+| `ending_survivor` | bleak | Ang Naluwas (The Survivor) |
+| `ending_widower` | tragic | Ang Balo (The Widower) |
+| `ending_oath` | mysterious | Ang Panumpa (The Oath - requires `sinag_warning`) |
+| `ending_warning` | hopeful | Ang Pasidaan (The Warning - requires `warned_lapulapu`) |
+| `ending_last_datu` | tragic | Ang Ulahing Datu (The Last Datu) |
+| `fail_cannon` | fail | Ang Cannon Salute (retry -> `sandugo`) |
+| `fail_feast` | fail | Ang Pist (retry -> `make_wait`) |
+| `fail_mass` | fail | Ang Latin Mass (retry -> `the_baptism`) |
+| `fail_letter` | fail | Ang Taas Nga Sulat (retry -> `the_ultimatum`) |
+
+**Items.** Several, all granted by choices: `sinag_warning` (at `sinag`),
+`cold_start` (at `make_wait` / `refuse`), `juana_believes` and
+`purposely_convert` (at `juana_night` / `juana_believes`), `warned_lapulapu`
+(at `warn_lapu`), and `humabon_joins` / `humabon_watches` / `humabon_flees` /
+`humabon_helps` (at `the_night_before`). `ending_oath` and `ending_warning` use
+the item gates.
+
+**Crossover / connectivity.** The babaylan Sinag appears in `sinag` with the
+same voice as her own route. Lapu-Lapu's reply reuses the "I will not bow to a
+king I have never met" line from *The Datu's Refusal*. The Santo Nino image
+Juana receives is the actual Santo Nino de Cebu. Enrique of Malacca appears (the
+first person to circumnavigate). `ending_oath` directly mirrors *The Babaylan's
+Omen*'s "The Witness" ending. The story works standalone - crossovers are
+rewards, not required reading.
+
+**Audio.** A new `humabon` ambient bed (registered in `audio.js`); reuses the
+existing `choice`, `unlock`, `fail`, and `ghost` SFX.
 
 ## Architecture
 
@@ -551,13 +604,13 @@ Rough priority order:
 
 ### Art status
 
-Every referenced image across all seven stories is now in. **Every referenced
-image resolves on disk (105 / 105).** The cover, all key scenes, and all endings
-for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
-*Ang Babaeng Nakaputi*, and *Ang Isla: Gabi ng mga Aswang* are complete. No
-runtime gradient placeholders are needed for any ending or scene. The image tool
-caps at ten generations per turn, so future art batches should be split across
-turns as needed.
+The seven stories that predate *Ang Kasabotan ni Humabon* resolve 105 / 105 on
+disk. *Ang Kasabotan ni Humabon* adds 18 references (cover, 6 key scenes, 7
+endings, 4 FAIL vignettes). The cover, all six key scenes, and e1-e3 are in; the
+remaining 8 (e4-e7 and the 4 FAILs) render the CSS gradient placeholder until
+generated. The image tool caps at ten generations per turn, so future art
+batches should be split across turns as needed. The last planned Mactan POV is
+Pigafetta.
 
 ## Ground rules carried forward
 

@@ -969,6 +969,17 @@
     ysay_alive: "Ysay",
     bok_alive: "Bok",
     lia_alive: "Lia",
+    sinag_warning: "The babaylan's warning",
+    cold_start: "A cold start",
+    juana_believes: "Juana's true faith",
+    purposely_convert: "A calculated conversion",
+    warned_lapulapu: "Lapu-Lapu was warned",
+    humabon_joins: "Humabon will join the fight",
+    humabon_watches: "Humabon will watch",
+    humabon_flees: "Humabon will flee",
+    humabon_helps: "Humabon will send warriors",
+    humabon_helped_landing: "Humabon sent warriors to the rescue",
+    humabon_held: "Humabon held position",
   };
 
   function itemLabel(id) {

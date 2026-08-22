@@ -3016,10 +3016,492 @@ const ISLA = {
 };
 
 /* ==========================================================================
+   Story eight - Ang Kasabotan ni Humabon
+   Third entry in the Mactan saga, played as Rajah Humabon of Cebu. 1521,
+   six days from the arrival of three ships to the battle and its aftermath.
+   Humabon is not a villain: he is a rational man who makes a rational bet
+   and loses. Magellan is not a moustache-twirler. Lapu-Lapu is not a brute.
+   The story is mostly Humabon's POV with two short Juana scenes.
+   ========================================================================== */
+
+const HUMABON = {
+  id: "humabon",
+  title: "Ang Kasabotan ni Humabon",
+  saga: "The Battle of Mactan, 1521",
+  series: "The Battle of Mactan, 1521",
+  tagline: "He bet on strangers with crosses and cannons.",
+  blurb:
+    "Rajah Humabon of Cebu made the most rational choice in the world: ally with Magellan, convert to his god, use his cannons against his rival. It worked. Then it did not.",
+  cover: "covers/humabon.jpg",
+  accent: "#1e3a6f",
+  estimatedMinutes: 12,
+  tags: ["Historical", "Filipino", "Mactan Saga", "11 endings", "12 min read"],
+  start: "the_ships",
+
+  nodes: {
+    /* ===================== OPENING ===================== */
+
+    the_ships: {
+      title: "Tulo Ka Barko",
+      chapter: "One - The Ships",
+      art: "covers/scenes/humabon-the_ships.jpg",
+      artAlt:
+        "Three carracks anchored off a tropical beach, small boats coming ashore, Visayans watching from the tree line",
+      paragraphs: [
+        "Humabon stands on the beach at Cebu with his advisers, and the sea has never looked so crowded. Three ships sit on the horizon unlike anything in these waters - they are too tall, too square, too full of the wrong kind of quiet. Since dawn the whole coast has been watching them the way a village watches a storm that has not decided where to land.",
+        "A small boat comes ashore, and the man who steps out is not the brown-robed figure Humabon expected. He is dark-skinned, lean, and he lifts his hands in the gesture of a man who has been sent to speak before he has been sent to be seen. *Salamat sa Dios,* he says, in Malay - a trade tongue Humabon knows well enough to catch three words in four. His name is Enrique. His captain wants friendship, trade, and an audience.",
+        "Behind Humabon, his brother Rajah Kulambo - who has already met the strangers and come back with a head full of opinions - urges him to accept. *Gusto nila maki-igsoon,* Kulambo says. They want to be brothers. Humabon does not answer him. He is looking at the ships, doing arithmetic he has been waiting all his life to do.",
+        "His wife Humamay stands apart on the beach, near the balangay, her hands folded and her eyes on the horizon. She does not say what she thinks. She has learned that the only way to be heard in this court is to wait until the men have finished being sure.",
+      ],
+      choices: [
+        { text: "Meet their captain today on the shore", next: "sandugo" },
+        { text: "Make them wait. Show them we are not eager", next: "make_wait" },
+        { text: "Refuse. Send them away", next: "refuse" },
+        { text: "Consult Sinag the babaylan first", next: "sinag" },
+      ],
+    },
+
+    /* ===================== KEY SCENES ===================== */
+
+    sandugo: {
+      title: "Ang Blood Compact",
+      chapter: "Two - The Compact",
+      art: "covers/scenes/humabon-sandugo.jpg",
+      artAlt:
+        "Two men - Humabon in gold, Magellan in armor - seated across from each other, a drop of blood falling into a cup of wine",
+      paragraphs: [
+        "They meet on the shore at noon, and Ferdinand Magellan is not what Humabon expected. He is not a big man. He is precise, weathered, with the hands of a man who has hauled rope and the eyes of a man who has read a horizon and known it would not hold. He speaks through Enrique, but he watches Humabon directly the whole time, the way you watch a man you plan to use.",
+        "Humabon is doing the same thing. These strangers have cannons. They have steel. They have a king across the world who has never seen this island and will never need to. And Lapu-Lapu of Mactan, that stubborn sablan who has defied Cebu's tribute for years, has no cannon and no steel and no god except the one in the balete tree. A useful man knows a useful tool.",
+        "*Pacto de sangre,* Magellan says through Enrique, and offers his wrist. Blood to blood. Humabon cuts his own palm and presses it to Magellan's, and the two men drink from one cup of wine, and the whole beach is silent. It is the most honest thing Humabon has done in a year, and he knows, even as he does it, that it is also the most useful.",
+        "Humamay is watching from the tree line, very still. She does not look impressed. She looks like a woman reading a contract that has too many lines in the wrong language.",
+      ],
+      choices: [
+        { text: "Commit fully. This is the tool you have been waiting for", next: "the_baptism" },
+        { text: "Commit, but keep your own counsel", next: "the_baptism" },
+        { text: "Press him to prove the cannons work first", next: "fail_cannon" },
+      ],
+    },
+
+    make_wait: {
+      title: "The Wait",
+      chapter: "Two - The Wait",
+      paragraphs: [
+        "Humabon makes them wait a day. It is the smallest kind of power, and a datu learns early that the smallest is the easiest to spend, so he spends it. The ships stay out on the water. The camp on the beach sends no messengers. The whole coast holds its breath, and Humabon is content to watch his own silence do the work.",
+        "When they finally meet, Magellan is more guarded. The warmth he might have offered is now a careful courtesy, the courtesy of a man who has been made to wait and has decided to remember it. He is still gracious. He is still useful. But the door Humabon might have walked through on the first day is now a window, and Humabon will have to climb through it.",
+        "Humabon notes it and files it away. A man who remembers being made to wait is a man who keeps a ledger, and there is room in such a man for a partner.",
+      ],
+      choices: [
+        { text: "Warm him. Recover the ground you lost", next: "the_baptism", item: "cold_start" },
+        { text: "Let the distance stand. You will not beg", next: "the_baptism", item: "cold_start" },
+        { text: "Host a grand feast to win them back", next: "fail_feast" },
+      ],
+    },
+
+    refuse: {
+      title: "The Refusal",
+      chapter: "Two - The Refusal",
+      paragraphs: [
+        "Humabon sends it back plainly: no audience, no alliance, no trade. *Ang Cebu dili magpasakop sa usa ka hari nga wala pa gyud makakita sa atong baybayon,* he says. Cebu will not bow to a king who has never seen our shore. He does it because he is proud, and because the arithmetic of the day does not yet seem to require this, and because there is a satisfaction in refusing a thing that frightens you.",
+        "The ships do not leave. That is the first thing that should have told him. They anchor a little closer, and a second boat comes ashore, and this time it is not Enrique but a soldier with a banner, and the message is colder. The captain is willing to be a friend, but he is unwilling to be refused.",
+        "Humabon is old enough to know he has just traded a door for a wall. The question is whether the wall is his or theirs.",
+      ],
+      choices: [
+        { text: "Reconsider. Meet them after all", next: "the_baptism", item: "cold_start" },
+        { text: "Hold the refusal. See what they do", next: "the_ultimatum" },
+      ],
+    },
+
+    sinag: {
+      title: "Sinag",
+      chapter: "Two - The Babaylan",
+      paragraphs: [
+        "Sinag the babaylan does not come to him; he goes to her, up the rise to the balete where she burns something in a cupped shell and watches the smoke instead of him. She is old in the way of the sea that does not change, and she does not stand when a rajah arrives, and Humabon has never once minded it, because she is the only person in Cebu who has never needed his permission to be right.",
+        "*Ang krus usa ka pako,* she says, and the smoke bends west, then lies flat. The cross is a wedge. *Ang kanyon usa ka baba.* The cannon is a mouth. *Ayaw sila intawn kasab-an.* Do not confuse the two. She sets down the shell and looks at him, and there is no fear in her, only the flat patience of someone who has seen the same man make the same mistake a hundred times in a hundred lifetimes.",
+        "*Nagpakita ka sa ako aron mangutana,* she says. You came to ask. *Apan dili ko moingon unsa ang imong buhaton.* But I will not tell you what to do. She holds up the shell, with the smoke in it. *Mahadlok ka sa saging nga sama sa gubat, o sa gubat nga sama sa saging?* Are you afraid of the omen that looks like war, or the war that looks like an omen?",
+        "He leaves without her blessing and without her curse, carrying a warning he does not know whether to spend. It is the most uncomfortable thing he has been given in years, and he suspects that is the point.",
+      ],
+      choices: [
+        { text: "Heed her. Keep the old ways alive in secret", next: "the_baptism", item: "sinag_warning" },
+        { text: "Politely set the warning aside. The ships are the future", next: "the_baptism", item: "sinag_warning" },
+      ],
+    },
+
+    the_baptism: {
+      title: "Ang Pagbunyag",
+      chapter: "Three - The Baptism",
+      art: "covers/scenes/humabon-the_baptism.jpg",
+      artAlt:
+        "A Spanish friar holding up a small Santo Nino statue before a kneeling Humabon and Juana, candles, onlookers",
+      paragraphs: [
+        "The baptism is held on the festival day, and the whole of Cebu turns out to watch their rajah kneel before a strange god. The priest is a thin man with a gentle voice and the patient persistence of water on stone. He holds up a small wooden image - a dark child with a crown - and Humabon kneels beside Humamay, and the water is cool on his forehead.",
+        "Humabon is given the name Carlos. Humamay is given Juana. The crowd murmurs, uncertain whether to clap, and the friar smiles, and the smell of beeswax and incense is the smell of a door that is not quite a door.",
+        "Humamay is sincere. That is the thing Humabon notices, even as he performs his part. Her eyes are wet, and her hands are clasped tight around the small Santo Nino image the friar has given her, and she is not looking at him or at the crowd. She is looking at the little brown child, and she is weeping, and it is not the weeping of the stage.",
+        "Humabon is performing. He knows it. Juana knows it. And after the ceremony, in the private quiet of the house, she turns to him and asks, simply, *Gituohan ba nimo?* Do you believe?",
+      ],
+      choices: [
+        { text: "Be honest with her. You believe in power, not this god", next: "juana_night" },
+        { text: "Tell her you believe, and try to mean it", next: "juana_believes" },
+        { text: "Improvise the Latin responses to impress the priests", next: "fail_mass" },
+      ],
+    },
+
+    juana_night: {
+      title: "Juana: The Night",
+      chapter: "Juana - The Night",
+      art: "covers/scenes/humabon-juana_night.jpg",
+      artAlt:
+        "Juana alone in a nipa hut at night, holding the Santo Nino, an oil lamp, a window to the sea behind her",
+      paragraphs: [
+        "Juana sits alone with the Santo Nino in the quiet of the nipa hut, the oil lamp low, the sea a long silver breath beyond the window. She does not cry now. She has done that. Now she is simply holding the small dark child in her lap and looking at it the way you look at something you have decided to keep.",
+        "She knows her husband is using this faith. She has always known. Carlos-Humabon kneels when there are witnesses and calculates when there are not, and she loves him the way a woman loves a clever man, which is to say she loves him and she does not trust him in the same breath.",
+        "But the new god has given her something real. She does not know the vocabulary for it. She only knows that when she holds this image, the fear in her chest loosens its grip, and that she has never once been given that by the old gods, who are older and much less kind to women.",
+        "She is not naive. She is not a trophy. She is a woman deciding, in a room with no witnesses, what she believes, and it is the most dangerous thing she can do in this court, and she does it anyway.",
+      ],
+      choices: [
+        { text: "Let the faith be real, and let it change your choices", next: "the_ultimatum", item: "juana_believes" },
+        { text: "Keep the faith private, and keep your husband's counsel", next: "the_ultimatum" },
+        { text: "Use it. Let the friar believe he has a convert", next: "the_ultimatum", item: "purposely_convert" },
+      ],
+    },
+
+    juana_believes: {
+      title: "Juana: The Believer",
+      chapter: "Juana - The Believer",
+      paragraphs: [
+        "Juana nods at her husband's answer and does not press further. She has heard him say he believes, and she has heard it the way you hear a coin fall in a dry well, and she decides, this night, to take the faith on her own terms. That is the whole of it.",
+        "She will not make him believe. She will not waste her life trying. But she will hold this courtyard the way she holds the Santo Nino, and she will let the small brown child teach her what the men around her have never been able to: how to be powerful without being cruel.",
+        "When the men begin to speak of the expedition against Mactan, she is there, listening, and for the first time she is not a woman watching a contract - she is a woman deciding whether she will sign it.",
+      ],
+      choices: [
+        { text: "Let the faith be real, and let it change your choices", next: "the_ultimatum", item: "juana_believes" },
+        { text: "Keep it private. The court is not ready", next: "the_ultimatum" },
+        { text: "Use it. Let the friar believe he has a convert", next: "the_ultimatum", item: "purposely_convert" },
+      ],
+    },
+
+    the_ultimatum: {
+      title: "Ang Ultimatum",
+      chapter: "Four - The Ultimatum",
+      paragraphs: [
+        "Magellan asks Humabon, in the careful voice of a man who has decided he is the one giving orders, to demand that Lapu-Lapu of Mactan submit. It is phrased as a favor. It is not a favor. *Ang Mactan kinahanglan mosunod,* Magellan says through Enrique. Mactan must kneel, and Cebu, having knelt, will be seen to make others kneel.",
+        "Humabon sends the message across the strait. The reply comes back within a day, carried by a runner who will not meet anyone's eyes, and it is exactly the line Humabon had feared. *Dili ko moyukbo sa hari nga wala nako kaila, ni magsimba sa dios kansang mga mensahero moabot uban sa mga kanyon.* I will not bow to a king I have never met, nor worship a god whose messengers arrive with cannons.",
+        "Humabon reads it twice. He has known Lapu-Lapu as a rival for years, has traded insults and tribute and occasionally fish with him, and he recognizes the voice. It is not the voice of a fool. It is the voice of a man who has done the same arithmetic and refused the answer.",
+        "Now Humabon has to choose what kind of datu he is, with the ships behind him and the strait ahead and his own name on a contract he is not sure he wants to keep.",
+      ],
+      choices: [
+        { text: "Push for war. The ships will handle Mactan", next: "the_night_before" },
+        { text: "Negotiate quietly. Gain time", next: "the_night_before" },
+        { text: "Warn Lapu-Lapu privately", next: "warn_lapu" },
+        { text: "Dictate a long letter to the King of Spain", next: "fail_letter" },
+      ],
+    },
+
+    warn_lapu: {
+      title: "The Warning",
+      chapter: "Four - The Warning",
+      paragraphs: [
+        "Humabon sends his most trusted man across the strait at dusk, with no banner and no name, a quiet messenger to a rival he has decided he does not want to see dead. It is the riskiest thing he has done all week, and he does it because he has begun to suspect that he is not the one steering these ships.",
+        "The messenger returns with a single line, old and carved like a warning set in stone. *Nan, ayaw pagbarug uban kaniya kung mohunong ang pagsulod sa dagat.* Then do not stand with him when the tide goes out. Humabon does not know what it means, and he knows, with the cold certainty of a man who has read too many omens, that he will find out.",
+        "He has warned Lapu-Lapu. That is a fact now, and a fact is a thing you can spend. He only hopes he does not have to spend it against himself.",
+      ],
+      choices: [
+        { text: "Turn to the feast, but keep the warning close", next: "the_night_before", item: "warned_lapulapu" },
+        { text: "Send word to Mactan that you will not join the landing", next: "the_night_before", item: "warned_lapulapu" },
+      ],
+    },
+
+    the_night_before: {
+      title: "Ang Gabii Sa Wala Pa",
+      chapter: "Five - The Night Before",
+      art: "covers/scenes/humabon-the_night_before.jpg",
+      artAlt:
+        "A beach feast at dusk, Spanish and Visayan figures around a fire, Magellan gesturing confidently, Humabon watching carefully",
+      paragraphs: [
+        "The feast is on the beach, and the fire is high, and for one long evening Cebu and the strangers are the same people sharing the same tuba. Magellan is in high spirits, confident the way only a man who has never been wrong about a horizon can be. He will land at dawn, he says, with a small force, and demonstrate what European power means. He does not need Cebu's warriors. He asks Humabon only to watch from the boats.",
+        "Humabon's advisers split like the two halves of a coconut. Some smell humiliation coming - a small force, a reef, a low tide, and the most stubborn datu in the Visayas waiting on the sand. Some want to join the fight and take their share of the glory. Some want to sail away now, tonight, before the name of this day is written.",
+        "Juana is at his elbow, and she does not speak of faith or of ships. She speaks of him. *Unsay imong buhaton?* she asks. What will you do? It is the only question that matters, and the fire crackles, and Magellan raises a cup, and the strait waits.",
+      ],
+      choices: [
+        { text: "Join the fight. Take your share of what comes", next: "the_battle", item: "humabon_joins" },
+        { text: "Hold back. Watch from the boats", next: "the_battle", item: "humabon_watches" },
+        { text: "Sail away now. Preserve your people", next: "the_battle", item: "humabon_flees" },
+        { text: "Send warriors to help, but stay on the shore", next: "the_battle", item: "humabon_helps" },
+      ],
+    },
+
+    the_battle: {
+      title: "April 27, 1521",
+      chapter: "Six - The Battle",
+      art: "covers/scenes/humabon-the_battle.jpg",
+      artAlt:
+        "A chaos of armored men wading through shallow surf, spears and kampilan, warships in the background, seen from a distance in Humabon's boat",
+      paragraphs: [
+        "From the boats, or from the shore, or from further out if he has chosen to flee, Humabon watches the morning happen the way a man watches a hinge he knew would break. The Spanish go over the side into chest-high water. The sun comes up. They wade, and the tide goes out, and the water that was deep enough to float a ship is now shallow enough to let a man stand and be surrounded.",
+        "He watches them bog down in the shallows, the armor that made them invincible on a deck become the thing that makes them helpless in the sand. He watches the bamboo lances find the legs that have no armor. And he watches the man in the center, Magellan, the one who was so confident last night, go down under a press of spears.",
+        "The fight is over in a way no one predicted. The smoke drifts. The boats that were to carry them out are too far, and the men who were to win are dying in knee-deep water in front of a man who is still calculating, still deciding, still holding his answer.",
+        "Humabon has a few minutes. Then it is morning, and the name of this day is fixed, and he has to choose with the blood still warm.",
+      ],
+      choices: [
+        { text: "Send warriors to rescue the Spanish", next: "aftermath", item: "humabon_helped_landing" },
+        { text: "Hold position and watch", next: "aftermath", item: "humabon_held" },
+        { text: "Flee with your household before it spreads", next: "aftermath" },
+        { text: "Use the chaos to attack Lapu-Lapu", next: "aftermath" },
+      ],
+    },
+
+    /* ===================== ENDINGS ===================== */
+
+    aftermath: {
+      title: "Aftermath",
+      chapter: "Ending",
+      paragraphs: [
+        "The survivors of the Spanish landing drag themselves out of the shallows onto the beach, armor dented, pride shattered. Some of them cannot stand. Some of them are already watching the sea. The interpreter Enrique, the man who speaks every language and belongs to none, is free now, and he walks to the water's edge and does not look back.",
+        "The surviving captains - Barbosa, Serrano - are trying to take control of the expedition, and neither of them has the presence to do it. The ships are out there. The strait is quiet. And Humabon stands on the shore of a Cebu that is no longer quite his, holding the name Carlos and a loyalty he has not yet decided how to spend.",
+        "Juana has come down to the beach, and she is watching him with the Santo Nino held to her chest, and the fire behind them is going out.",
+      ],
+      choices: [
+        { text: "Absorb the survivors, take the goods, become the strongest datu", next: "ending_victor" },
+        { text: "Keep the faith, build the church, rule with the cross", next: "ending_convert" },
+        { text: "Load the household and sail south", next: "ending_survivor" },
+        { text: "Take your warriors and try to save Magellan", next: "ending_widower" },
+        { text: "Hold to Sinag's oath and rule as the hidden old way", next: "ending_oath", requires: "sinag_warning" },
+        { text: "Land between the forces and offer the Spanish safe conduct", next: "ending_warning", requires: "warned_lapulapu" },
+        { text: "Attack Lapu-Lapu's flank yourself", next: "ending_last_datu" },
+      ],
+    },
+
+    ending_victor: {
+      title: "Ang Nagdaug",
+      chapter: "Ending",
+      art: "covers/endings/humabon-e1_victor.jpg",
+      artAlt:
+        "An old datu alone on a throne-like chair on a veranda, looking out at a busy harbor under his control",
+      paragraphs: [
+        "Humabon holds back. It is not cowardice; it is the clearest calculation he has made in his life. Magellan dies in the shallows, and the surviving Spanish, kingless and leaderless and a long way from home, have nowhere to go but into Cebu's protection. Humabon absorbs their trade goods, takes the survivors under his roof as advisers, and within a year is the most powerful datu in the Visayas.",
+        "He wins. The harbor fills. The tribute from the lesser datus flows in. The Spanish who remain know they exist at his pleasure, and they are grateful, and grateful men are useful men.",
+        "And in the private quiet of his veranda, alone, watching the mast-tops of the ships he now half-owns, he knows the one thing he will never say. He sent a man to his death after sharing blood with him. He shared a cup with Magellan and then let the water take him, and he did it because it was the useful thing, and it was.",
+        "The Santo Nino stays on Juana's altar. He does not pray to it. He keeps it, because you do not throw away a tool that still works, and because some debts are better paid by keeping the evidence of them.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - The Victor",
+        art: "covers/endings/humabon-e1_victor.jpg",
+        recap: "Humabon held back, let Magellan die, and became the strongest datu in the Visayas.",
+        hint: "Sometimes the winning move is to not be the one on the beach. Let the tide do the work.",
+      },
+    },
+
+    ending_convert: {
+      title: "Ang Kinabig",
+      chapter: "Ending",
+      art: "covers/endings/humabon-e2_convert.jpg",
+      artAlt:
+        "A small wooden church in a Visayan village, Juana lighting a candle, Humabon standing behind her in the doorway",
+      paragraphs: [
+        "It is Juana who does it, in the end. She does not argue, she does not persuade, she only keeps praying, and Humabon watches her, and over the weeks that follow, the faith she holds begins to look less like a thing she borrowed and more like a thing she was always going to find.",
+        "He tries to save Magellan at the last moment. It is the one gesture he makes that is not calculated, and it fails, because Magellan is already beyond it when Humabon's warriors reach the shallows. He holds the body for a moment, and then he lets it go, and something in him goes with it.",
+        "After the battle he keeps the faith, builds the first church in Cebu, and rules with the cross more than the cannon. The Spanish histories will call him the good king, a footnote, a convert, a man who was useful.",
+        "And the traditional datus, the ones who never knelt, the ones who kept the old gods in the balete, look at him and see a puppet. He loses their loyalty to keep a loyalty he is not sure he has. Juana stays. They live out their lives in a Cebu that is no longer fully theirs, in a church that is, and that is the whole of it.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - The Convert",
+        art: "covers/endings/humabon-e2_convert.jpg",
+        recap: "Through Juana, Humabon truly converted. He built a church and lost the old datus.",
+        hint: "Juana's faith is real. If you let it change you, it costs you something worth knowing.",
+      },
+    },
+
+    ending_survivor: {
+      title: "Ang Naluwas",
+      chapter: "Ending",
+      art: "covers/endings/humabon-e3_survivor.jpg",
+      artAlt:
+        "A small outrigger sailing away from a burning coastal village at sunrise",
+      paragraphs: [
+        "Humabon sees the battle turning the way a man sees a tide turn - too late, and all at once. He makes the only calculation left: he loads Juana and his household onto a boat and sails south before the final charge. It is the one decision he makes as a father and a husband rather than a datu, and he lives to regret it, because the two have never been separable in his position.",
+        "He survives. That is what he gets. He loses Cebu, loses the alliance, loses face, and the datus who stay elect a new leader by the time the smoke clears. The Spanish who survive the beach are as much strangers to him now as they were on the first day.",
+        "He dies years later on a small island, unknown, telling his grandchildren a story about three ships. They do not believe him. Of course they do not. He is an old man on a small island, and the story is too big for the room he tells it in.",
+        "He keeps a stopwatch in his head for the rest of his life: the six days, the one miscalculation, the tide going out. He will tell it to his grandchildren exactly a hundred times, and none of them will believe it, and he will love them for not believing it, because it is the only mercy he has left.",
+      ],
+      ending: {
+        tone: "bleak",
+        label: "Ending - The Survivor",
+        art: "covers/endings/humabon-e3_survivor.jpg",
+        recap: "Humabon fled before the end and lost everything but his life.",
+        hint: "There is a road that preserves your people and costs you your name. It is open at the feast.",
+      },
+    },
+
+    ending_widower: {
+      title: "Ang Balo",
+      chapter: "Ending",
+      art: "covers/endings/humabon-e4_widower.jpg",
+      artAlt:
+        "Humabon kneeling in the rain over a woman's body on a beach, a Santo Nino figure half-buried in the sand nearby",
+      paragraphs: [
+        "Humabon commits his warriors to save Magellan. It almost works - they pull the body out of the shallows, but Magellan is already gone, and the arm that Humabon had clasped in the blood compact is cold and still. He did not save the man. He saved the corpse.",
+        "In the retreat, the chaos, the arrows that are no one's and everyone's, Juana comes down to the beach to watch, as she always did, and a stray arrow takes her. She does not cry out. She simply folds, and Humabon is there, and he holds her, and the Santo Nino falls from her hands into the sand.",
+        "The Spanish sail away. Humabon keeps Cebu, as he always would, and builds the church, as he had promised, and places the Santo Nino on Juana's grave. He rules fifteen more years. He never smiles again. It is not that he cannot; it is that he has decided there is no longer anything worth smiling at.",
+        "He has become the most powerful datu in the Visayas and the poorest man on the island at the same moment, and he does not know which one the histories will remember. He only knows he would trade all of it to have her ask him once more, *Gituohan ba nimo?*",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - The Widower",
+        art: "covers/endings/humabon-e4_widower.jpg",
+        recap: "He tried to save Magellan and lost Juana to a stray arrow.",
+        hint: "Committing to the rescue buys Magellan's corpse and costs you what the ships cannot give back.",
+      },
+    },
+
+    ending_oath: {
+      title: "Ang Panumpa",
+      chapter: "Ending",
+      art: "covers/endings/humabon-e5_oath.jpg",
+      artAlt:
+        "A dim room with an anito figure half-hidden behind a wooden cross, candlelight, a child listening in the shadows",
+      paragraphs: [
+        "Humabon heeds Sinag. It is the one thing he does all week that is not a calculation, which is precisely why it is the one that lasts. He is baptized publicly - that is the door, and he needs the door - but he swears privately, on the old anito in the back room, that he will keep the old ways alive. It is not a lie. It is the first oath he has taken in his own name since he was a boy.",
+        "During the battle he does not intervene for either side. He watches the whole sorry act unfold from his boat, and he lets it happen, and he is not proud of it, and he is alive because of it.",
+        "Afterward he rules Cebu for decades, playing successive Spanish expeditions against each other, learning their languages and their feuds and their weaknesses, the way the old datus learned the tides. And in a back room of his house, behind a hanging, the old chants are taught to chosen children. The chants are not for the Spanish. They are for after.",
+        "Three hundred and thirty-three years later, the same chants survive as lullabies sung by mothers who do not know what the words mean. Sinag's warning, kept. The diwata's promise, passed on. Humabon, who bet on the cross and lost, kept the old thing alive, and that is the only bet he ever won.",
+      ],
+      ending: {
+        tone: "mysterious",
+        label: "Ending - The Oath",
+        art: "covers/endings/humabon-e5_oath.jpg",
+        recap: "Humabon kept Sinag's oath, and the old chants survived for three centuries.",
+        hint: "The babaylan's warning is a door, not a wall. Heed it and you may keep what the ships would take.",
+      },
+    },
+
+    ending_warning: {
+      title: "Ang Pasidaan",
+      chapter: "Ending",
+      art: "covers/endings/humabon-e6_warning.jpg",
+      artAlt:
+        "Two datus - one in gold Visayan regalia, one in simpler Mactan dress - sharing a coconut cup on the beach, a single galleon sailing away on the horizon",
+      paragraphs: [
+        "Humabon warned Lapu-Lapu. That is the fact he carries into the morning like a stone in his pocket, and when the tide goes out and the battle turns exactly as the warning promised, he does the thing that will be the only thing he is remembered for: he lands between the two forces with his warriors and offers the surviving Spanish safe conduct to their ships, in exchange for their immediate departure and a promise that no more ships return to Mactan.",
+        "The Spanish agree. They have no captains left to argue, and the water is still shallow, and the men who are alive are the ones who know better than to argue with a man holding a beach and a strait. They sail away. Mactan stands. The promise holds.",
+        "Humabon does not become the most powerful datu. That is the other thing he discovers: by warning Lapu-Lapu and letting fire decide the morning, he has spent the thing that made him powerful, and in its place he has bought something no datu has had in a generation. He has bought the trust of the other datus.",
+        "Years later, Humabon and Lapu-Lapu sit on the beach together and share tuba, and a single Spanish galleon sails past on the horizon without stopping. Neither of them says anything about it. They do not have to. The strait is theirs again.",
+      ],
+      ending: {
+        tone: "hopeful",
+        label: "Ending - The Warning",
+        art: "covers/endings/humabon-e6_warning.jpg",
+        recap: "Humabon warned Lapu-Lapu and brokered safe conduct. He won trust instead of power.",
+        hint: "The reply from Mactan is a key. Use it at the shore and you may become the datu the others trust.",
+      },
+    },
+
+    ending_last_datu: {
+      title: "Ang Ulahing Datu",
+      chapter: "Ending",
+      art: "covers/endings/humabon-e7_last_datu.jpg",
+      artAlt:
+        "A fallen kampilan on wet sand at dawn, the tide coming in",
+      paragraphs: [
+        "Humabon makes the desperate move. He has decided that Magellan's death is his opening, that he can take Lapu-Lapu's flank in the confusion and settle two accounts with one tide. It is the gamble of a man who has forgotten that the tide belongs to no one.",
+        "It fails catastrophically. The confusion is not his to shape. Lapu-Lapu's warriors are not where he predicted, the strait is not where he predicted, and by the time the sun is high, both Magellan and Humabon lie on the same beach, the victor and the man who bet on him, side by side in the sand.",
+        "Cebu collapses into a succession crisis within the month. Juana takes her children into the mountains, where she teaches them the chants and the names and the old ways, the only inheritance that will not be burned. The Spanish come back forty-four years later with Legazpi, and they find no one who remembers Rajah Humabon except as a cautionary tale told to children who do not believe it.",
+        "The Santo Nino survives in a farmer's hut, wrapped in cloth, because the farmer does not know what it is and knows only that a woman gave it to him once and told him to keep it. The image outlives the kingdom. It always does. It is the small, dark, patient thing that does not need a throne to be worshipped.",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - The Last Datu",
+        art: "covers/endings/humabon-e7_last_datu.jpg",
+        recap: "Humabon attacked Lapu-Lapu's flank and died on the same beach as Magellan.",
+        hint: "A desperate flank attack after a climactic battle is the move of a man who has run out of other ones.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_cannon: {
+      title: "Ang Cannon Salute",
+      chapter: "FAIL",
+      paragraphs: [
+        "Humabon, deciding to impress the captain on the first day, orders a salute from every bronze cannon in the barangay. It is a sound idea. There are three bronze cannons. They were cast by his grandfather, they have not been fired in a generation, and the men who man them have watched the strangers fire their own guns all morning and are eager to match it.",
+        "The gunners overcharge. The first cannon rings out, the second follows, and the third - the grandest - takes the muzzle off clean, and the village palisade of bamboo catches fire in a single bright sheet. The Spanish, alarmed, scramble for their firearms. The beach goes from a diplomatic meeting to a field of panic in about four seconds.",
+        "Magellan, to his credit, does not open fire. He gives his men the sharp command to stand down, and he looks at the burning palisade, and he looks at Humabon, and then he looks back at the fire. He does not say anything. He does not need to.",
+        "For the rest of the negotiations, Magellan speaks slowly, and uses small words, and points at things with an open palm, the way you speak to a child or to a man who has just set his own house on fire in front of a visitor.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Cannon Salute",
+        art: "covers/endings/humabon-f1_cannon.jpg",
+        recap: "Humabon saluted with cannons and burned his own palisade. Magellan used small words after.",
+        hint: "Do not show off the cannons before you have checked the powder. Some first impressions are irreversible.",
+        retry: "sandugo",
+      },
+    },
+
+    fail_feast: {
+      title: "Ang Pist",
+      chapter: "FAIL",
+      paragraphs: [
+        "Humabon hosts a massive feast to impress the visitors, and the visitors are impressed. The tuba flows. The kinilaw is excellent. By the third hour somebody has brought out a gong and somebody else has brought out a kudyapi, and the whole camp is in that particular mood where nothing is a problem yet and everything is about to be.",
+        "Then one of Magellan's captains, red-faced and cheerful, challenges Lapu-Lapu's envoy - who happens to be present, because Cebu and Mactan have traded insults and fish for years and a feast is a good place to do both - to a fistfight. The envoy accepts. It is a short, confused, and entirely undignified affair. Someone's cousin loses a tooth.",
+        "The alliance is delayed by three days. The captain who threw the punch spends most of them apologizing to Magellan in the rain. And Magellan, in his journal, writes that the Cebuanos are, quote, 'cheerful but ungovernable,' which Humabon will find out later only because a Spanish clerk tells him, and only because the clerk thinks it is a compliment.",
+        "It is not a fatal incident. It is simply humiliating, and humiliation is the currency Humabon has been spending all week.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Pist",
+        art: "covers/endings/humabon-f2_feast.jpg",
+        recap: "The feast was great until a fistfight cost a tooth and three days.",
+        hint: "A feast with both your rival's envoy and the visiting captains under the same roof of tuba is a calculation.",
+        retry: "make_wait",
+      },
+    },
+
+    fail_mass: {
+      title: "Ang Latin Mass",
+      chapter: "FAIL",
+      paragraphs: [
+        "At the baptism, Humabon decides he will not be outdone. The priest is a stranger, the prayers are in a tongue no one in Cebu can follow, and Humabon intends to respond in the same words, to show that he is as clever as the brown-robed man who has been talking about souls all day. He has not practiced. He has only overheard.",
+        "What he overheard, in Pigafetta's phrasebook, was the wedding ceremony - the vows a man says to a bride, the only Latin in the book that comes with a clear sense of commitment. Humabon, standing before the priest and the whole of Cebu and the entire Spanish fleet, delivers the marriage vows. To Magellan. Who is standing beside him.",
+        "The priest goes very still. Juana, behind Humabon, makes a sound that could be weeping or laughter. It is mostly laughter. The bishop is not amused. Magellan, to his endless credit, says nothing, though he does spend the rest of the ceremony looking at Humabon the way a man looks at a gift he has been given and is not sure he wants.",
+        "The alliance proceeds. But Humabon's Spanish nickname, for the rest of the voyage, is 'Carlos la Esposa.' Carlos the Wife. He does not know why the Spanish keep snickering. He is too proud to ask.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Latin Mass",
+        art: "covers/endings/humabon-f3_mass.jpg",
+        recap: "Humabon recited the marriage vows to Magellan at the baptism. Juana mostly laughed.",
+        hint: "Do not improvise Latin you have only overheard. The wedding vows are in the phrasebook.",
+        retry: "the_baptism",
+      },
+    },
+
+    fail_letter: {
+      title: "Ang Taas Nga Sulat",
+      chapter: "FAIL",
+      paragraphs: [
+        "Humabon, deciding he will not be outdone in diplomacy, dictates a letter to the King of Spain. This is, in itself, a reasonable ambition. The execution is where it goes wrong.",
+        "He dictates, through Pigafetta, a ten-page letter. A full genealogy of Cebu's datus, going back to a great-grandfather whose name he is not entirely sure of. The exact terms of trade he will accept, down to the number of bolts of cloth per ton of beeswax. A recipe for kinilaw, because he was proud of it and because he thought the king might enjoy it. And, in the margin, a brief note asking whether the King of Spain would like to buy a pearl.",
+        "It takes two days. Two days out of a six-day window, spent on parchment and ink and a genealogy that only he cares about.",
+        "Magellan dies before it is sent. Pigafetta loses it on the voyage home - it goes overboard with a chest, or it is left in a harbor, or it is simply forgotten, and no one ever reads it. And Humabon spends two days of the only six he had on a letter to a king who will never know he wrote it.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Taas Nga Sulat",
+        art: "covers/endings/humabon-f4_letter.jpg",
+        recap: "Humabon spent two days on a ten-page letter to a king who never read it.",
+        hint: "Do not write to the king when you have a window of six days. The window is the thing that matters.",
+        retry: "the_ultimatum",
+      },
+    },
+  },
+};
+
+/* ==========================================================================
    Registry
    ========================================================================== */
 
-const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL, WHITELADY, ISLA];
+const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL, WHITELADY, ISLA, HUMABON];
 
 // Expose for app.js
 window.STORIES = STORIES;
