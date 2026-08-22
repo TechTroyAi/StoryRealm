@@ -680,6 +680,10 @@ const DATU = {
   title: "The Datu's Refusal",
   saga: "The Battle of Mactan, 1521",
   series: "The Battle of Mactan, 1521",
+  seriesOrder: 1,
+  sagaName: "Lapu-Lapu",
+  portrait: "lapulapu",
+  sagaInitials: "LL",
   tagline: "Three ships on the horizon and a datu who will not kneel",
   blurb:
     "April 1521. Rajah Humabon has taken the foreigners' god and their distant king, and now they want Mactan too. Refuse, pretend, bargain with the sea, or burn. Eight endings.",
@@ -1141,6 +1145,10 @@ const BABAYLAN = {
   title: "The Babaylan's Omen",
   saga: "The Battle of Mactan, 1521",
   series: "The Battle of Mactan, 1521",
+  seriesOrder: 2,
+  sagaName: "Sinag",
+  portrait: "sinag",
+  sagaInitials: "SI",
   tagline: "She saw fire walking on water.",
   blurb:
     "Three days before the ships arrive, Babaylang Sinag reads an impossible omen: fire walking on water, and a god nailed to a tree. No one listens. What she chooses to remember will outlive empires. Eight endings.",
@@ -3029,6 +3037,10 @@ const HUMABON = {
   title: "Ang Kasabotan ni Humabon",
   saga: "The Battle of Mactan, 1521",
   series: "The Battle of Mactan, 1521",
+  seriesOrder: 3,
+  sagaName: "Humabon",
+  portrait: "humabon",
+  sagaInitials: "HU",
   tagline: "He bet on strangers with crosses and cannons.",
   blurb:
     "Rajah Humabon of Cebu made the most rational choice in the world: ally with Magellan, convert to his god, use his cannons against his rival. It worked. Then it did not.",
@@ -3510,6 +3522,10 @@ const PIGAFETTA = {
   title: "Ang Tigsulat: The Chronicler's Voyage",
   saga: "The Battle of Mactan, 1521",
   series: "The Battle of Mactan, 1521",
+  seriesOrder: 4,
+  sagaName: "Antonio Pigafetta",
+  portrait: "pigafetta",
+  sagaInitials: "AP",
   tagline: "He was the only one who wrote it all down.",
   blurb:
     "Antonio Pigafetta, a young Venetian scholar, sails with Magellan to the edge of the known world. He watches a battle he cannot stop and writes the story that will outlive every king, datu, and captain on the beach.",

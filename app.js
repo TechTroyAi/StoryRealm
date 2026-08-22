@@ -68,6 +68,15 @@
   const audioBtn = document.getElementById("audioBtn");
   const audioBtnLib = document.getElementById("audioBtnLib");
   const soundToast = document.getElementById("soundToast");
+  const sagaBtn = document.getElementById("sagaBtn");
+  const sagaDrawer = document.getElementById("sagaDrawer");
+  const sagaBackdrop = document.getElementById("sagaBackdrop");
+  const sagaPanel = sagaDrawer ? sagaDrawer.querySelector(".sagadrawer__panel") : null;
+  const sagaDrawerTitle = document.getElementById("sagaDrawerTitle");
+  const sagaList = document.getElementById("sagaList");
+  const sagaClose = document.getElementById("sagaClose");
+  const sagaLocked = document.getElementById("sagaLocked");
+  const SAGA_HINT_KEY = "storyrealm:saga-hint:v1";
 
   let journalStory = null;
   let unlockTimer = null;
@@ -636,6 +645,8 @@
     }
     state.story = null;
     if (SRAUDIO) SRAUDIO.stopAmbient();
+    closeSagaDrawer();
+    if (sagaBtn) sagaBtn.classList.remove("is-visible");
     document.documentElement.style.removeProperty("--accent");
     renderLibrary();
     showScreen("library");
@@ -653,6 +664,7 @@
     document.documentElement.style.setProperty("--accent", story.accent);
     gameBrand.textContent = story.title;
     updateTrophy();
+    updateSagaButton();
 
     const save = opts && opts.fresh ? null : readSave(storyId);
 
@@ -687,6 +699,126 @@
   function grantSagaFlag(story, inventory) {
     if (!story || story.id !== "pigafetta") return;
     if (mactanSagaComplete()) inventory.add("saga_complete");
+  }
+
+  /* ======================================================================
+     Saga sidebar - multi-POV navigation drawer
+     ====================================================================== */
+
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+  /** Stories that share the same `series` string, ordered by `seriesOrder`. */
+  function seriesStories(series) {
+    return STORIES.filter(function (s) {
+      return s.series && s.series === series;
+    }).sort(function (a, b) {
+      return (a.seriesOrder || 0) - (b.seriesOrder || 0);
+    });
+  }
+
+  function sagaPortraitFallback(story) {
+    const initials = (story.sagaInitials || story.title)
+      .split(/\s+/)
+      .map(function (w) { return w.charAt(0); })
+      .slice(0, 2)
+      .join("");
+    return initials.toUpperCase();
+  }
+
+  function hasSagaHint() {
+    try {
+      return window.localStorage.getItem(SAGA_HINT_KEY) === "true";
+    } catch (err) {
+      return true;
+    }
+  }
+
+  function markSagaHint() {
+    try {
+      window.localStorage.setItem(SAGA_HINT_KEY, "true");
+    } catch (err) {
+      /* no-op */
+    }
+  }
+
+  /** Show the hamburger only for series stories; pulse it on first visit. */
+  function updateSagaButton() {
+    if (!sagaBtn || !state.story) return;
+    const inSeries = Boolean(state.story.series);
+    sagaBtn.classList.toggle("is-visible", inSeries);
+    sagaBtn.setAttribute("aria-hidden", inSeries ? "false" : "true");
+    sagaBtn.setAttribute("tabindex", inSeries ? "0" : "-1");
+    if (inSeries && !hasSagaHint() && !state._sagaHinted) {
+      sagaBtn.classList.add("is-pulsing");
+      window.setTimeout(function () {
+        sagaBtn.classList.remove("is-pulsing");
+      }, 2000);
+      state._sagaHinted = true;
+      markSagaHint();
+    }
+  }
+
+  function openSagaDrawer() {
+    if (!sagaDrawer || !state.story || !state.story.series) return;
+    const series = state.story.series;
+    const stories = seriesStories(series);
+
+    sagaDrawerTitle.textContent = series;
+    sagaList.innerHTML = stories
+      .map(function (s, i) {
+        const counts = endingCounts(s);
+        const active = state.story && state.story.id === s.id;
+        const portraitSrc = s.portrait ? "covers/portraits/" + s.portrait + ".jpg" : "";
+        let portraitHTML;
+        if (portraitSrc) {
+          portraitHTML = '<div class="sagaentry__portrait"><img src="' +
+            escapeAttr(portraitSrc) + '" alt="Portrait of ' + escapeAttr(s.sagaName || s.title) +
+            '" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'sagaentry__portrait--initials\');this.parentNode.textContent=\'' +
+            escapeAttr(sagaPortraitFallback(s)) + '\';" /></div>';
+        } else {
+          portraitHTML = '<div class="sagaentry__portrait sagaentry__portrait--initials">' +
+            escapeAttr(sagaPortraitFallback(s)) + "</div>";
+        }
+        return (
+          '<li>' +
+          '<button class="sagaentry' + (active ? " is-active" : "") + '" data-sagastory="' +
+          escapeAttr(s.id) + '">' +
+          '<span class="sagaentry__num" aria-hidden="true">' + (ROMAN[i] || (i + 1)) + "</span>" +
+          portraitHTML +
+          '<span class="sagaentry__meta">' +
+          '<span class="sagaentry__name">' + escapeAttr(s.sagaName || s.title) + "</span>" +
+          '<span class="sagaentry__title">' + escapeAttr(s.title) + "</span>" +
+          '<span class="sagaentry__count">' + counts.found + " / " + counts.total + " found</span>" +
+          "</span>" +
+          "</button>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    // Fifth locked frame: navigates to the saga finale (E7) when complete.
+    const complete = mactanSagaComplete();
+    sagaLocked.classList.toggle("is-unlocked", complete);
+    sagaLocked.setAttribute("aria-disabled", complete ? "false" : "true");
+
+    sagaDrawer.classList.add("is-open");
+    sagaDrawer.setAttribute("aria-hidden", "false");
+    if (sagaPanel) sagaPanel.focus({ preventScroll: true });
+
+    // Wire entry clicks.
+    sagaList.querySelectorAll("[data-sagastory]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-sagastory");
+        closeSagaDrawer();
+        startStory(id, { fresh: false });
+      });
+    });
+  }
+
+  function closeSagaDrawer() {
+    if (!sagaDrawer) return;
+    sagaDrawer.classList.remove("is-open");
+    sagaDrawer.setAttribute("aria-hidden", "true");
   }
 
   function renderScene(id, opts) {
@@ -1112,6 +1244,24 @@
   if (audioBtn) audioBtn.addEventListener("click", toggleSound);
   if (audioBtnLib) audioBtnLib.addEventListener("click", toggleSound);
 
+  // Saga sidebar.
+  if (sagaBtn) sagaBtn.addEventListener("click", openSagaDrawer);
+  if (sagaClose) sagaClose.addEventListener("click", closeSagaDrawer);
+  if (sagaBackdrop) sagaBackdrop.addEventListener("click", closeSagaDrawer);
+  if (sagaLocked) {
+    sagaLocked.addEventListener("click", function () {
+      if (!mactanSagaComplete()) {
+        sagaLocked.classList.add("is-shaking");
+        window.setTimeout(function () {
+          sagaLocked.classList.remove("is-shaking");
+        }, 450);
+        return;
+      }
+      closeSagaDrawer();
+      startStory("pigafetta", { fresh: false });
+    });
+  }
+
   // Click the backdrop to dismiss.
   journalEl.addEventListener("click", function (e) {
     if (e.target === journalEl) closeJournal();
@@ -1123,6 +1273,14 @@
       if (e.key === "Escape") {
         e.preventDefault();
         closeJournal();
+      }
+      return;
+    }
+
+    if (sagaDrawer && sagaDrawer.classList.contains("is-open")) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeSagaDrawer();
       }
       return;
     }

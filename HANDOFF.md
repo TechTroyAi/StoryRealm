@@ -490,6 +490,58 @@ treated with dignity and intelligence.
 **Audio.** A new `pigafetta` ambient bed plus a `quill` SFX (registered in
 `audio.js`).
 
+## Saga sidebar - multi-POV navigation
+
+A reusable drawer that groups any stories sharing the same `series` field (an
+old journal / chronicle look, not a modern menu). Built generically so any
+future multi-POV saga can use it - currently it groups the four Mactan stories
+on `"The Battle of Mactan, 1521"`.
+
+**How a story opts in.** A series story gets a `series` string (already present
+for the four Mactan stories) plus three optional metadata fields used to render
+the drawer entry:
+
+```js
+series:     "The Battle of Mactan, 1521",  // required to appear in a sidebar
+seriesOrder: 1,                            // ordering within the series
+sagaName:   "Lapu-Lapu",                   // character name shown in the entry
+portrait:   "lapulapu",                    // -> covers/portraits/<portrait>.jpg
+sagaInitials: "LL",                        // fallback initials if art is missing
+```
+
+**What it does.** When a player opens a story that has a `series`, a hamburger
+button appears in the game top bar (hidden for standalone stories like
+Eldermist, Mangroves, Manananggal, White Lady, Isla). Tapping it slides a left
+drawer over the game. The drawer shows the series title, then one entry per
+story in `seriesOrder`: a Roman numeral, an oval gold-framed portrait (from
+`covers/portraits/`), the character name, the story title, and an endings
+progress count read from the existing `storyrealm:endings:v1` journal. The
+currently-playing story is highlighted. Tapping an entry closes the drawer and
+starts that story (resuming its save if present). Clicking the backdrop,
+pressing Escape, or tapping the close button closes it.
+
+**Locked fifth frame.** Below a divider sits the saga finale lock: a dark oval
+silhouette with a `?` and "Walk all four roads." Before the player has completed
+the other three Mactan POVs it stays locked (tapping it does a tiny shake); once
+`mactanSagaComplete()` is true it unlocks and navigates to the Pigafetta E7 saga
+finale. It reuses the same journal-derived unlock the E7 ending itself uses.
+
+**First-time hint.** The first time any Mactan story is opened, the hamburger
+pulses twice (a CSS animation) to hint that more perspectives exist. The
+dismissal is stored under `storyrealm:saga-hint:v1` and it never pulses again.
+
+**Picker is unchanged.** No saga button or section is added to the story picker;
+it remains a simple grid of all story cards. The sidebar is the only place the
+series grouping appears, per the spec.
+
+**Files touched.** `index.html` (the hamburger button + `#sagaDrawer` markup),
+`styles.css` (the `.sagadrawer*` / `.sagaentry*` block), `app.js` (DOM refs,
+`seriesStories`, `updateSagaButton`, `openSagaDrawer`, `closeSagaDrawer`, the
+saga hint key, and the event wiring), and `story.js` (the four `seriesOrder` /
+`sagaName` / `portrait` / `sagaInitials` fields plus the four portrait images
+in `covers/portraits/`). Should future stories need this, they only add the
+`series` + `seriesOrder` + `sagaName` + `portrait` fields.
+
 ## Architecture
 
 ```
@@ -668,10 +720,13 @@ image resolves on disk (141 / 141).** The cover, all key scenes, and all endings
 for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
 *Ang Babaeng Nakaputi*, *Ang Isla: Gabi ng mga Aswang*, *Ang Kasabotan ni
 Humabon*, and *Ang Tigsulat: The Chronicler's Voyage* are complete. No runtime
-gradient placeholders are needed for any ending or scene. The image tool caps at
-ten generations per turn, so future art batches should be split across turns as
-needed. The four main Mactan POVs are complete; any future Mactan-adjacent
-stories are spinoffs.
+gradient placeholders are needed for any ending or scene. The four Mactan
+character portraits for the saga sidebar are in `covers/portraits/`
+(`lapulapu.jpg`, `sinag.jpg`, `humabon.jpg`, `pigafetta.jpg`); each sidebar
+entry also has an `sagaInitials` fallback if a portrait is ever removed. The
+image tool caps at ten generations per turn, so future art batches should be
+split across turns as needed. The four main Mactan POVs are complete; any future
+Mactan-adjacent stories are spinoffs.
 
 ## Ground rules carried forward
 

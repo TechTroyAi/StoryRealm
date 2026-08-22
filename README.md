@@ -23,6 +23,7 @@ Everything runs on **local content**. No external AI API is wired up, no backend
 ## Features
 
 - 📚 Story library with cover art, taglines, and per-story theming
+- 🗺️ **Saga sidebar** - for stories that belong to a multi-POV series (currently the Mactan saga), a hamburger in the top bar opens a chronicle-style drawer listing every perspective with a gold-framed portrait, Roman numeral, and endings progress. Jump between POVs, or unlock the saga's secret finale when all four roads are walked. Standalone stories don't show it
 - 🌏 A growing library of Filipino tales - the complete four-POV Mactan saga (Lapu-Lapu, the babaylan, Rajah Humabon, and the chronicler Pigafetta, capped by a secret saga-finale ending) plus standalone horror entries (the manananggal, the White Lady, and the aswang island)
 - 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX (including a wingbeat, a ghost cue, and a splash). No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
 - 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
@@ -65,6 +66,7 @@ StoryRealm/
 │   ├── manananggal.jpg # Cover art - Ang Nanay Kong Manananggal
 │   ├── whitelady.jpg   # Cover art - Ang Babaeng Nakaputi
 │   ├── isla.jpg        # Cover art - Ang Isla: Gabi ng mga Aswang
+│   ├── portraits/      # Saga-sidebar character portraits (oval gold frames)
 │   ├── scenes/         # Key scene illustrations
 │   └── endings/        # One illustration per ending
 ├── HANDOFF.md          # Current project state and next steps
