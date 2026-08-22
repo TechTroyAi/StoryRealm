@@ -863,6 +863,114 @@
     };
   }
 
+  function humabonBed() {
+    var nodes = [];
+    var timers = [];
+    var bedGain = ctx.createGain();
+    bedGain.gain.value = 0;
+    bedGain.connect(ambientGain);
+
+    // Low ocean waves: brown noise through a slow lowpass LFO, calm and wide.
+    var waves = noiseLoop("brown", 320, 0.7);
+    var wavesGain = ctx.createGain();
+    wavesGain.gain.value = 0.42;
+    waves.filter.connect(wavesGain);
+    wavesGain.connect(bedGain);
+    nodes.push(waves.src);
+    var wavesLfo = slowLFO(0.07, REDUCED_MOTION ? 40 : 100, waves.filter.frequency);
+    nodes.push(wavesLfo.osc);
+    var wavesGainLfo = slowLFO(0.09, REDUCED_MOTION ? 0.04 : 0.10, wavesGain.gain);
+    nodes.push(wavesGainLfo.osc);
+
+    // Deep rhythmic gong pulse every 8-12 seconds (sine + triangle, long decay).
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "humabon") return;
+        var t = ctx.currentTime;
+        chime(110.0, t + 0.02, 0.05, 3.5, "sine", bedGain);
+        chime(165.0, t + 0.05, 0.025, 2.8, "triangle", bedGain);
+      }, REDUCED_MOTION ? 12000 : 8000 + Math.floor(Math.random() * 4000))
+    );
+
+    // Bamboo-flute-like tones: a short pentatonic motif with vibrato, sparse.
+    var FUTE = [392.0, 440.0, 523.25, 587.33];
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "humabon") return;
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        osc.type = "triangle";
+        var base = FUTE[Math.floor(Math.random() * FUTE.length)];
+        osc.frequency.setValueAtTime(base, t + 0.02);
+        // slow vibrato via a low-frequency LFO on the oscillator frequency
+        var vib = ctx.createOscillator();
+        vib.frequency.value = 5.0;
+        var vibGain = ctx.createGain();
+        vibGain.gain.value = 6.0;
+        vib.connect(vibGain);
+        vibGain.connect(osc.frequency);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t + 0.02);
+        g.gain.linearRampToValueAtTime(0.022, t + 0.5);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+        var filt = ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.value = 1400;
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        osc.start(t + 0.02);
+        vib.start(t + 0.02);
+        osc.stop(t + 2.3);
+        vib.stop(t + 2.3);
+      }, REDUCED_MOTION ? 22000 : 14000 + Math.floor(Math.random() * 6000))
+    );
+
+    // Distant crowd chatter: filtered white noise through a bandpass, sparse.
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "humabon") return;
+        var t = ctx.currentTime;
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuffer("white");
+        var filt = ctx.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.value = 900;
+        filt.Q.value = 0.8;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.008, t + 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        src.start(t);
+        src.stop(t + 1.5);
+      }, REDUCED_MOTION ? 30000 : 18000 + Math.floor(Math.random() * 9000))
+    );
+
+    return {
+      start: function () {
+        fadeTarget(bedGain.gain, ctx.currentTime, 0.8, 1.4);
+        waves.src.start();
+      },
+      stop: function () {
+        var t = ctx.currentTime;
+        fadeTarget(bedGain.gain, t, 0, FADE_TIME);
+        timers.forEach(function (tm) {
+          window.clearInterval(tm);
+        });
+        try {
+          waves.src.stop(t + FADE_TIME + 0.2);
+          wavesLfo.osc.stop(t + FADE_TIME + 0.2);
+          wavesGainLfo.osc.stop(t + FADE_TIME + 0.2);
+        } catch (err) {
+          /* already stopped */
+        }
+      },
+    };
+  }
+
   var THEMES = {
     eldermist: eldermistBed,
     mangroves: mangrovesBed,
@@ -871,6 +979,7 @@
     manananggal: manananggalBed,
     whitelady: whiteladyBed,
     isla: islaBed,
+    humabon: humabonBed,
   };
 
   /* ======================================================================
