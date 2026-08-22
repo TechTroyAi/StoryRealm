@@ -4,7 +4,7 @@ Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
 **Branch:** `arena/01a0277b-storyrealm`
-**Phase:** 1.6 in progress - Web Audio system + Story four (Babaylan)
+**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal)
 
 ---
 
@@ -16,7 +16,9 @@ second story, persistent progress, and cover art. Phase 1.5 added a collectible
 **endings journal**, illustrated key scenes, and four joke **FAIL endings**
 with instant retry. A third story, *The Datu's Refusal*, opens the Mactan saga.
 Phase 1.6 adds a Web Audio **ambient/SFX system** and a fourth story, *The
-Babaylan's Omen* (second in the Mactan saga).
+Babaylan's Omen* (second in the Mactan saga). A fifth story, *Ang Nanay Kong
+Manananggal*, is the first standalone horror entry, told from four points of
+view.
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -190,6 +192,10 @@ robotic:
 | `mangroves` | cricket-like high chirps, water lapping (pink noise + slow LFO), one soft gong on start |
 | `datu` | low drum heartbeat ~50-70 BPM, ocean waves (brown noise + slow LFO), a bamboo click on stronger beats |
 | `babaylan` | a detuned pad/drone (three detuned sines through a lowpass), a swelling gong every ~20-30 s, a whispered attack/decay chime |
+| `manananggal` | low night wind (filtered brown noise), a slow ~50 Hz heartbeat, an occasional creak/wood squeak, a soft distant dog howl every ~20-30 s |
+
+The SFX set also gains a `wingbeat` (a pair of soft low breathy thumps) used by
+the horror story.
 
 Beds honour `prefers-reduced-motion` by cutting LFO depth and retriggering. All
 sounds are quiet by design. Choice clicks fire `playSfx("choice")`; a new ending
@@ -225,6 +231,54 @@ requires `diwata_bond`; `fail_tikbalang` uses the new **negated gate** syntax
 `requires: "!diwata_bond"`, which renders the choice only when the player does
 NOT hold the item. `app.js` was extended to treat a leading `!` as "must not
 have", a backwards-compatible change.
+
+## Story five - *Ang Nanay Kong Manananggal* (standalone horror)
+
+The first **standalone** horror story - not part of the Mactan saga, so it does
+NOT carry `saga` / `series`. September 1994, a small Quezon province town, told
+in second person. 28 nodes, 12 endings (7 serious, 5 FAIL). Accent `#8a1f3b`
+(deep blood-red with a hint of purple). Two nights of setup per chosen POV,
+then one shared convergence on the third night.
+
+**Structure.** One common opening (`the_split`) that picks a point of view, two
+scenes per POV, and a single shared `night_three` node whose choices depend on
+the items accumulated on the route:
+
+| POV | scenes | items granted |
+| --- | --- | --- |
+| Liza | `liza_night1`, `liza_albularyo` | `has_salt`, `sago_blessed`, `marta_tasted` (optional) |
+| Marta | `marta_night1`, `marta_resists` | `marta_tasted` (optional), `marta_knows_liza_knows` |
+| Clara | `clara_night1` -> `clara_taunt/feeds/ama/doubt` -> `clara_decision` | `clara_saw_liza`, `clara_doubt_seen` (optional), `clara_knows_albularyo` |
+| Kardo | `kardo_night1` -> `kardo_interrupt/plan` -> `kardo_next` | `clara_doubt_seen` (optional), `kardo_pendant` |
+
+**Endings.** Seven serious, five FAIL:
+
+| id | tone | ending |
+|---|---|---|
+| `ending_salt` | bittersweet | Ending - The Salt (requires `has_salt`) |
+| `ending_daughter` | tragic | Ending - The Daughter's Curse (requires `sago_blessed`, NOT `marta_tasted`) |
+| `ending_inheritance` | mysterious | Ending - The Inheritance (requires `sago_blessed` AND `marta_tasted`) |
+| `ending_sisters` | bleak | Ending - The Sisters (multiple routes) |
+| `ending_hunter` | bittersweet | Ending - The Hunter's Mercy (Kardo route + doubt) |
+| `ending_revelation` | triumphant | Ending - The Revelation (Clara route, OR gate) |
+| `ending_run` | hopeful | Ending - The Run (requires `marta_knows_liza_knows`) |
+| `fail_spilled_salt` | fail | FAIL - Spilled Salt (retry -> `liza_night1`) |
+| `fail_vhs` | fail | FAIL - The VHS of Father Sevilla (retry -> `kardo_night1`) |
+| `fail_kodak` | fail | FAIL - Kodak Flash (retry -> `night_three`) |
+| `fail_wrong_lola` | fail | FAIL - The Wrong Lola (retry -> `night_three`) |
+| `fail_vengeance` | fail | FAIL - Vengeance, Interrupted (retry -> `kardo_night1`) |
+
+**Gate / item extensions.** This story needed two small, backward-compatible
+additions to `app.js`:
+
+- **Multi-item grants.** A choice may carry several items separated by commas or
+  spaces (e.g. `item: "sago_blessed, marta_tasted"`). `grantItems()` splits on
+  those and adds each.
+- **AND / OR gates.** `requires` now understands `,` as AND and `|` as OR, in
+  addition to the existing `!` negation. Examples: `requires: "sago_blessed,
+  !marta_tasted"` (has blessed sago AND did not taste) and `requires:
+  "clara_knows_albularyo | clara_saw_liza"` (either). This lets the convergence
+  branch cleanly without touching the rendering loop.
 
 ## Architecture
 
@@ -401,27 +455,32 @@ Rough priority order:
 
 The image tool is capped at ten generations per turn.
 
-Four illustrations for *The Datu's Refusal* remain outstanding:
+Four illustrations for *The Datu's Refusal* remain outstanding (unchanged):
 
 - `covers/endings/lapulapu-end_burned.jpg`
 - `covers/endings/lapulapu-fail_feast.jpg`
 - `covers/endings/lapulapu-fail_arnis.jpg`
 - `covers/endings/lapulapu-fail_carlos.jpg`
 
-And six for *The Babaylan's Omen* (the cover, all five key scenes, and the
-E1 / E2 endings are already in):
+All six *The Babaylan's Omen* ending illustrations are now in (E1 through E5 plus
+the three FAIL). The cover and all five key scenes for that story are also in.
 
-- `covers/endings/babaylan-e3_syncretist.jpg`
-- `covers/endings/babaylan-e4_diwata.jpg`
-- `covers/endings/babaylan-e5_exile.jpg`
-- `covers/endings/babaylan-f1_pronunciation.jpg`
-- `covers/endings/babaylan-f2_tuba.jpg`
-- `covers/endings/babaylan-f3_tikbalang.jpg`
+For *Ang Nanay Kong Manananggal*, the cover and three key scenes are in
+(`the_split`, `marta_night1`); `liza_albularyo` failed to render and the rest are
+still outstanding:
+
+- `covers/scenes/manananggal-liza_albularyo.jpg`
+- `covers/scenes/manananggal-clara_night1.jpg`
+- `covers/scenes/manananggal-kardo_night1.jpg`
+- `covers/scenes/manananggal-night_three.jpg`
+- 7 ending images (`manananggal-e1_salt` ... `manananggal-e7_inheritance`)
+- 5 FAIL vignettes (`manananggal-f1_spilled_salt` ... `manananggal-f5_vengeance`)
 
 `story.js` already points at all of these paths. Until the files land, those
-endings render the gradient placeholder with the ending title, which is the same
+scenes / endings render the gradient placeholder with the title, which is the same
 fallback that covers any broken image. This is verified by test, not assumed.
-Dropping the files in at those exact paths is the only step needed.
+Dropping the files in at those exact paths is the only step needed (the
+`manananggal-liza_albularyo` scene should be retried next turn).
 
 ## Ground rules carried forward
 

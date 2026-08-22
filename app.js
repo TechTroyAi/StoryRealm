@@ -708,11 +708,7 @@
     let choicesHTML = "";
     if (node.choices && node.choices.length) {
       const visible = node.choices.filter(function (c) {
-        if (!c.requires) return true;
-        if (c.requires.charAt(0) === "!") {
-          return !state.inventory.has(c.requires.slice(1));
-        }
-        return state.inventory.has(c.requires);
+        return gateMatches(c.requires);
       });
       choicesHTML =
         '<ul class="scene__choices" role="list">' +
@@ -822,7 +818,7 @@
         if (SRAUDIO) SRAUDIO.playSfx("choice");
         const next = btn.getAttribute("data-next");
         const item = btn.getAttribute("data-item");
-        if (item) state.inventory.add(item);
+        grantItems(item);
         renderScene(next, { countVisit: true });
       });
     });
@@ -953,10 +949,65 @@
     galang: "Given respect",
     diwata_bond: "The sea diwata's bond",
     anting_anting: "An anting-anting",
+    has_salt: "Salt from the kitchen",
+    sago_blessed: "Blessed sago",
+    marta_tasted: "The knowledge of a hunger",
+    marta_knows_liza_knows: "The truth between mother and daughter",
+    clara_saw_liza: "Clara has seen you",
+    clara_knows_albularyo: "Clara knows about the albularyo",
+    kardo_pendant: "The bronze pendant",
+    clara_doubt_seen: "A flicker of doubt",
   };
 
   function itemLabel(id) {
     return ITEM_LABELS[id] || id;
+  }
+
+  /**
+   * Grant the item(s) carried by a choice. A choice may carry several items
+   * separated by commas or spaces (e.g. "sago_blessed, marta_tasted").
+   */
+  function grantItems(raw) {
+    if (!raw) return;
+    String(raw)
+      .split(/[\s,]+/)
+      .forEach(function (id) {
+        id = id.trim();
+        if (id) state.inventory.add(id);
+      });
+  }
+
+  /**
+   * Decide whether a choice's `requires` gate currently passes.
+   *   - whitespace-free single id            -> "has item"
+   *   - leading "!"                          -> "does not have item"
+   *   - comma separates AND groups
+   *   - pipe separates OR alternatives within a group
+   * Examples: "has_salt", "!marta_tasted", "sago_blessed, !marta_tasted",
+   *           "clara_knows_albularyo | clara_saw_liza".
+   */
+  function gateMatches(requires) {
+    if (!requires) return true;
+    return String(requires)
+      .split(",")
+      .map(function (g) {
+        return g.trim();
+      })
+      .filter(Boolean)
+      .every(function (group) {
+        return group
+          .split("|")
+          .map(function (t) {
+            return t.trim();
+          })
+          .filter(Boolean)
+          .some(function (term) {
+            if (term.charAt(0) === "!") {
+              return !state.inventory.has(term.slice(1));
+            }
+            return state.inventory.has(term);
+          });
+      });
   }
 
   function escapeHTML(str) {

@@ -1539,10 +1539,568 @@ const BABAYLAN = {
 };
 
 /* ==========================================================================
+   Story five - Ang Nanay Kong Manananggal
+   Standalone Philippine horror, September 1994, Quezon province. Not part
+   of the Mactan saga. Four playable points of view across two nights,
+   converging on a third night that the whole barrio cannot avoid.
+   ========================================================================== */
+
+const MANANANGGAL = {
+  id: "manananggal",
+  title: "Ang Nanay Kong Manananggal",
+  tagline: "Three nights. One family. One hunger.",
+  blurb:
+    "It is September 1994 in a small Quezon province town. You wake up and see your mother split in two under the kamansi tree. There are three more manananggal in the barrio, and the hunt begins in three nights.",
+  cover: "covers/manananggal.jpg",
+  accent: "#8a1f3b",
+  estimatedMinutes: 13,
+  tags: ["Horror", "Filipino", "4 POV", "12 endings", "14 min read"],
+  start: "the_split",
+
+  nodes: {
+    /* ===================== THE OPENING ===================== */
+
+    the_split: {
+      title: "What the Kamansi Tree Saw",
+      chapter: "One - The Split",
+      art: "covers/scenes/manananggal-the_split.jpg",
+      artAlt:
+        "A teenage girl's view from a capiz-shell window out to a moonlit yard where a woman is mid-transformation",
+      paragraphs: [
+        "It is the fifth of September, 1994, and you are sixteen, and the night is wrong the way a song is wrong when somebody drops a note. The baby wakes at two in the morning, crying, and you get up for water, barefoot, not bothering with the lamp because you know this house with your eyes closed.",
+        "At the kitchen window you stop. There is no moon overhead, only a bright haze of it, and in the yard under the kamansi tree your mother is standing with her back to you, rubbing dark oil into her arms. Aling Marta, who delivers half the babies in this town, who laughs loudest at the fiesta, whose hands your whole life have smelled of soap and calamansi.",
+        "Then her torso separates at the waist, and it is not an accident and it is not a dream. The upper half lifts, bat wings unfurling from between her shoulder blades, long hair trailing, and the lower half stands where it was, still, in shadow. Your mother flies. Your mother is a manananggal.",
+        "You do not make a sound. From the window you can see past the plaza three other winged shapes rising into the pale sky, and one of them - your Tita Clara, your mother's sister, who teaches catechism and brings you pastillas - turns, mid-air, and looks directly at your window. She is smiling.",
+      ],
+      choices: [
+        { text: "Liza. Stay. Watch. Learn what your mother is.", next: "liza_night1" },
+        { text: "Marta. Fly with her.", next: "marta_night1" },
+        { text: "Clara. Follow the one who smiled.", next: "clara_night1" },
+        { text: "The old man with the bolo at the edge of town.", next: "kardo_night1" },
+      ],
+    },
+
+    /* ===================== POV A: LIZA ===================== */
+
+    liza_night1: {
+      title: "Liza: The Lower Half",
+      chapter: "Two - The Lower Half",
+      paragraphs: [
+        "You creep into the yard because staying in your room is not something your body will obey. The lower half of your mother stands under the kamansi tree with its arms folded, patient, a thing that has been left behind like a coat. You can see where it was separated, the wet glisten of it, and you do not look away because looking away is what a child does and you are done being a child tonight.",
+        "You remember the lola's stories, the ones everyone half-laughs at after the lights are low. Salt at the stump. Ash. Crushed garlic. A sliver of ginger. If you salt the lower half now, does your mother die at sunrise, or does she just come home to a thing that will not fly again? And did you even see what is in those three other pairs of wings tonight?",
+        "The salt shaker is in the kitchen, on the table by the tin of milk. The baby has stopped crying. Somewhere out over the plaza there is a sound like a sheet being shaken out, and then nothing.",
+      ],
+      choices: [
+        { text: "Go to the kitchen for salt, and come back", next: "liza_albularyo", item: "has_salt" },
+        { text: "Go wake your little brother instead, so he is not alone", next: "liza_albularyo" },
+        { text: "Sneak out to find the albularyo, Nana Tansing", next: "liza_albularyo" },
+        { text: "Sit with the lower half and wait", next: "fail_spilled_salt" },
+      ],
+    },
+
+    liza_albularyo: {
+      title: "Nana Tansing",
+      chapter: "Three - Nana Tansing",
+      art: "covers/scenes/manananggal-liza_albularyo.jpg",
+      artAlt:
+        "An old woman in a dark hut lit by an oil lamp handing a small woven pouch to a teenage girl, herbs hanging from the rafters",
+      paragraphs: [
+        "Nana Tansing lives two barangays away, in a house that leans against a mango tree, and she is already awake with the lamp lit and a cup of something steaming when you knock. The old albularyo is not surprised. She looks at your face the way you look at a wound you already knew about.",
+        "*Umupo ka,* she says, and you sit. She tells you the curse runs in the women of your mother's line, handed from mother to daughter for as long as anyone remembers, that it does not fall on a woman until she has *tasted*, and that it can only ever be passed on by choice. She tells you something worse: it is Clara who has been killing. Marta has been fighting it for years, feeding on the blood of pigs and the placentas she buries after every birth she attends.",
+        "She sets a small woven pouch in your hand. Inside is blessed sago - pounded, prayed over, offered to the saints and to the old ones in the same breath. *Sa ikatulong gabii,* she says. On the third night, make your mother choose. Give her this. If she eats it willingly, the curse sleeps for one more generation. If she refuses, then the salt is mercy.",
+        "She grips your wrist, and her grip is old and strong. *Ayaw palahuna si Clara nga makakita nimo didto.* Do not let Clara find you coming here. You nod, and the whole town feels, suddenly, like a house with one locked door.",
+      ],
+      choices: [
+        { text: "Take the pouch of blessed sago", next: "night_three", item: "sago_blessed" },
+        {
+          text: "Take the sago, and ask if Marta has ever tasted",
+          next: "night_three",
+          item: "sago_blessed, marta_tasted",
+        },
+        { text: "Refuse the sago. Salt is the only mercy", next: "night_three", item: "has_salt" },
+      ],
+    },
+
+    /* ===================== POV B: MARTA ===================== */
+
+    marta_night1: {
+      title: "Marta: The Hunger",
+      chapter: "Two - The Hunger",
+      art: "covers/scenes/manananggal-marta_night1.jpg",
+      artAlt:
+        "A winged woman's silhouette flying over a sleeping provincial town under a huge moon",
+      paragraphs: [
+        "You fly, and the flight is not a metaphor. It is the only time all day you are not holding a small life in your arms or a boiling pot off the fire. The wind goes past your open mouth. Your own house shrinks to a lit window, then a dot, and the pang in your chest is the same pang you feel at the smell of blood - the same hunger - and it is worse tonight, much worse, because the town is so full and so asleep.",
+        "You have spent sixteen years feeding only on the blood of pigs and the afterbirth you bury, and you have told yourself that this is a virtue, that you are not like Clara. But the lie is wearing thin. Clara is already at the Reyes house; you can feel her there, the way you feel a hand when it is lifted. In that house a woman lies nine months gone.",
+        "The hunger is a thing under your ribs with its own heartbeat. It is suggesting, gently, warmly, that one time would not make you a monster. It is suggesting that one time is what your mother before you did, and her mother before her, and that this is simply what the blood asks.",
+        "You can feel yourself begin to turn. You have a few seconds before the hunger makes the choice for you.",
+      ],
+      choices: [
+        { text: "Fly to the Reyes house and stop Clara", next: "marta_resists" },
+        { text: "Fly to the forest and hunt a feral pig instead", next: "marta_resists" },
+        { text: "Fly to the church and land on the bell tower, fighting it through prayer", next: "marta_resists" },
+        { text: "Give in just once", next: "marta_resists", item: "marta_tasted" },
+      ],
+    },
+
+    marta_resists: {
+      title: "Marta: The Choice at Dawn",
+      chapter: "Three - The Choice at Dawn",
+      paragraphs: [
+        "You come home before sunrise, or you manage to come home before sunrise - the details of whether you won the fight with yourself do not matter to the dawn, which is impartial. You land in the yard and you are still your mother, still the woman who can see her own daughter's bare footprints in the dust by the kamansi tree.",
+        "You see the salt shaker lying on its side where it was dropped. You see the shape your daughter left, half-circles of small heels turning toward the house. *Alam niya,* you think. She knows. She has known, and she came out here, and she did not do the thing that would have ended you, which means she is trying to find another way, which means you have until the third night to give her one.",
+        "Your daughter is asleep now, or pretending, with the baby warm against her. You are a mother who is also a monster, and both of those are true, and neither is the whole truth.",
+        "You have until the third night to decide what you are going to be.",
+      ],
+      choices: [
+        { text: "Run with Liza and the baby, now, before it is too late", next: "night_three", item: "marta_knows_liza_knows" },
+        { text: "Turn yourself over to the old hunter Kardo", next: "night_three", item: "marta_knows_liza_knows" },
+        { text: "Kill Clara yourself, and end the bloodline", next: "night_three", item: "marta_knows_liza_knows" },
+      ],
+    },
+
+    /* ===================== POV C: CLARA ===================== */
+
+    clara_night1: {
+      title: "Clara: The Smile",
+      chapter: "Two - The Smile",
+      art: "covers/scenes/manananggal-clara_night1.jpg",
+      artAlt:
+        "A beautiful middle-aged Filipina woman smiling in a doorway in candlelight, but her shadow on the wall has wings",
+      paragraphs: [
+        "You are the one the children love. You are the one who brings the pastillas, who knows whose birthday it is, who can calm a screaming infant in the middle of Mass when even the mother cannot. You are Tita Clara, and when you smile at your niece Liza through the capiz window, you can tell she is trying to decide whether she saw what she saw.",
+        "You are not a cackling villain. That was your grandmother, who handed this to you when you were sixteen, the same age Liza is now, while your little sister Marta stood in the doorway and was spared because she was the baby of the family. *Ikaw,* your grandmother said. You. Not her. You are strong enough. You are the one who will hold the line.",
+        "You have held it for thirty years. You are good at it. You are beloved in this town for the same reason you are feared in it, and the two have never once felt like a contradiction to you. You are not sorry, and you have never had to be.",
+        "Tonight there is a woman in the Reyes house nine months gone, and there is Marta, your sister, who has been pretending for sixteen years that she is not what she is. The moon is up. The town is asleep. You decide where you will spend the night.",
+      ],
+      choices: [
+        { text: "Go to the Reyes house and feed", next: "clara_feeds" },
+        { text: "Detour to taunt Liza through the window", next: "clara_taunt", item: "clara_saw_liza" },
+        { text: "Fly to the mountains to meet the oldest aswang, Ama", next: "clara_ama" },
+        { text: "Watch Marta struggle from a distance, conflicted", next: "clara_doubt" },
+      ],
+    },
+
+    clara_feeds: {
+      title: "Clara: The Reyes House",
+      chapter: "Three - The Reyes House",
+      paragraphs: [
+        "The Reyes house is dark except for one window where a lamp has been left burning, because a pregnant woman in this town is never allowed to sleep in the dark - it is bad luck, they say, and they are more right than they know. You hang there in the air, and you are aware, with a small part of yourself that has not stopped being human, of how quiet the world is down there.",
+        "You have done this before. You will tell yourself you have done this before, which is what you always tell yourself. But the part that is aware is also aware that the woman inside is someone's whole world, and that what you do tonight does not take a monster to do, only a hunger.",
+        "It is very easy. It is always very easy, and that is the thing nobody tells you about being this - not that it is terrible, but that it is routine. The part of you that watches does not stop watching. It never does. That is the price of never being sorry.",
+      ],
+      choices: [
+        { text: "Look away, and fly home", next: "clara_decision" },
+        { text: "Stay, and make sure your work is finished", next: "clara_decision" },
+      ],
+    },
+
+    clara_taunt: {
+      title: "Clara: Through the Window",
+      chapter: "Three - Through the Window",
+      paragraphs: [
+        "You decide the Reyes house can wait. Children are more fun to frighten than women, and your niece is so very sure she has grown up tonight. You drop onto the branch of the kamansi tree, close enough that she can see your face in the thin light, and you smile the way you smile at a child who has sneaked a piece of kakanin.",
+        "You do not threaten her. You are not that kind. You just let her look at you, at the wings folded neat on your back, at the way the lower half of your sister stands in the yard behind her like a coat on a hook, and you say, in the gentlest voice: *May nakita ka ba, Liza?* Did you see something, Liza?",
+        "You are going to enjoy this night. You are going to enjoy it so much that you almost miss the look on her face - which is not fear. It is not fear at all, and that unsettles you more than any scream would have.",
+      ],
+      choices: [
+        { text: "Enjoy it, then go hunt", next: "clara_decision" },
+        { text: "Something in her face stops you", next: "clara_decision" },
+      ],
+    },
+
+    clara_ama: {
+      title: "Clara: The Oldest Aswang",
+      chapter: "Three - The Oldest Aswang",
+      paragraphs: [
+        "You go to the mountains because the Reyes house can wait and because, tonight, you are tired of the weight of being the one who holds the line. The oldest aswang sits on a rock above the fog line and does not look human any more than a landslide is human. They call him Ama, and he has been what he is longer than there has been a town below.",
+        "*Ikaw pa rin,* he says, without turning. You are still the one. He remembers your grandmother, and her grandmother, and the ones before names. You ask him whether the curse ever ends, and he laughs the way a boulder laughs - everything shakes, and nothing is warm.",
+        "*Mamamatay ka na bang nagsasawa?* he asks. You are going to die having grown tired? He tells you the curse does not end. It is only passed. Which makes you, in the arithmetic of it, a caretaker rather than a monster. He asks which you would rather be remembered as, and you do not answer, because you genuinely do not know.",
+      ],
+      choices: [
+        { text: "Ask how the line began", next: "clara_decision" },
+        { text: "Reject him, and return to the hunt", next: "clara_decision" },
+      ],
+    },
+
+    clara_doubt: {
+      title: "Clara: The Doubt",
+      chapter: "Three - The Doubt",
+      paragraphs: [
+        "Instead of feeding, instead of taunting, you hang above the town and you watch your sister. Marta is not hunting. Marta is sitting on the roof of her own house with her head in her hands, and you can read her the way you read everyone, and you realize with something like a flinch that she is not fighting the hunger. She is sick of it.",
+        "You have spent thirty years being the strong one, the one who held the line so that a soft person like Marta could pretend to be normal. You were never asked if you wanted the job. You were handed it, the way an heirloom is handed over, and you have worn it so long you no longer know if it is a coat or a skin.",
+        "For the first time in thirty years you are not certain that what you are is the same as what you were handed. The hunger is still there, patient. But behind it there is a smaller, quieter thing that sounds suspiciously like a wish.",
+        "You let the night go by without feeding. It is the first time in a generation that you have done that, and it makes you angry, and it makes you something else, and you do not yet know which is going to win.",
+      ],
+      choices: [
+        { text: "Shake it off. The hunger is stronger", next: "clara_decision" },
+        { text: "Let it grow. You might be tired of this", next: "clara_decision", item: "clara_doubt_seen" },
+      ],
+    },
+
+    clara_decision: {
+      title: "Clara: The Decision",
+      chapter: "Four - The Decision",
+      paragraphs: [
+        "Near the end of the second night you learn where your niece went. Liza has been to see Nana Tansing, the albularyo, and she has come home carrying something - a small pouch, you can smell the sago and the prayer on it from a hundred paces. *Ah,* you think. The old woman has been busy.",
+        "This changes everything. If Liza has the sago, then Marta might actually be given a choice on the third night, and a choice is the one thing the curse has never survived. And if Marta chooses it, then the line ends, and you - the one who held it - are left holding nothing.",
+        "You hover above your own niece's window, and you consider. You can end it now: a girl who knows too much, at the window, with nobody looking. It would be the simplest thing you have done all week. Or you can do the thing nobody has ever done for you and offer her the truth instead of the knife.",
+        "The town is asleep. The moon is high. You have one night to decide what kind of monster you are.",
+      ],
+      choices: [
+        { text: "Kill Liza before the hunt", next: "night_three", item: "clara_knows_albularyo" },
+        { text: "Try to convince Liza to join you", next: "night_three", item: "clara_knows_albularyo" },
+      ],
+    },
+
+    /* ===================== POV D: KARDO ===================== */
+
+    kardo_night1: {
+      title: "Kardo: Thirty Years of Salt",
+      chapter: "Two - Thirty Years of Salt",
+      art: "covers/scenes/manananggal-kardo_night1.jpg",
+      artAlt:
+        "An old fisherman sharpening a bolo on a stone at night, a framed photograph of a young pregnant woman beside him",
+      paragraphs: [
+        "You are seventy-one, and you have been old since 1964. That was the year your wife Pilar was eight months gone and something came through the window of your nipa hut in the hour before dawn. You were out on the water with the nets. You came home to an empty house and an empty crib and thirty years of a question you have never stopped asking.",
+        "You have spent those thirty years tracking it. You have watched families, learned the signs, blessed a bolo at every fiesta, marked the ones who never seem to be at Mass but are always at the fiesta. You know it is Marta. You know it is Clara. And you know it was their mother before them - the woman you tracked in 1964, the woman you thought you had stopped.",
+        "You did not know she had daughters. That is the thing that has been gnawing at you for years. You killed the mother and the line kept going, which means the line is not a person. The line is a promise, and it does not care whose blood it is written in.",
+        "You sharpen the bolo on the wet stone, and beside it on a shelf sits a faded photograph of Pilar, young and round with the baby, laughing at the camera. You are done waiting for a sign. Tonight there is a woman nine months gone in the Reyes house, and a third night coming.",
+      ],
+      choices: [
+        { text: "Follow Clara to the Reyes house and interrupt her", next: "kardo_interrupt" },
+        { text: "Go to the church to ask Father Sevilla for help", next: "fail_vhs" },
+        { text: "Sit in his boat and wait. He has a plan", next: "kardo_plan" },
+        { text: "Visit Marta's house unseen", next: "fail_vengeance" },
+      ],
+    },
+
+    kardo_interrupt: {
+      title: "Kardo: The Interruption",
+      chapter: "Three - The Interruption",
+      paragraphs: [
+        "You get to the Reyes house in time, which is more than you have managed in thirty years. You do not catch Clara - she is too fast and you are seventy-one - but you make enough noise at the window that the woman inside wakes and screams, and the whole house lights up, and Clara has to abandon her work and go.",
+        "The woman inside is alive because of something you did. It is the first time in thirty years you have saved one, and it does not feel the way you thought it would feel. It feels like a debt down-payment.",
+        "You stand in the yard of the Reyes house with your bolo drawn and watch Clara flee, and in the moment before she vanishes you see something you did not expect. Her wings catch the moonlight, but her face, for a heartbeat, looks like a face, and not like a thing wearing one.",
+        "Somewhere in the dark, a girl is walking home from the albularyo's house. On the way back to your boat you will cross her path.",
+      ],
+      choices: [
+        { text: "Watch Clara, and notice the flicker of hesitation", next: "kardo_next", item: "clara_doubt_seen" },
+        { text: "Trust nothing. Clara is a monster", next: "kardo_next" },
+      ],
+    },
+
+    kardo_plan: {
+      title: "Kardo: The Plan",
+      chapter: "Three - The Plan",
+      paragraphs: [
+        "You do not chase Clara tonight. A hunter who chases is a hunter who is being led. You go to your boat, the one you have kept at the edge of the mangroves for thirty years, and you sit and wait with the bolo across your knees and a pouch of salt at your belt.",
+        "You know Marta will not hunt. She never has. You have watched her deliver babies for two decades and you have never once been able to hate her, which is the closest you have come to doubting the whole thing. Clara is the one. Clara was her mother's daughter.",
+        "It is a plan the way a trap is a plan: you do nothing, and the third night arrives on its own, because the third night always arrives. Before long, a girl is walking past the boat on the path from the albularyo's house.",
+      ],
+      choices: [
+        { text: "Every hunter watches. Let the night come", next: "kardo_next" },
+        { text: "Prepare the salt and the bolo", next: "kardo_next" },
+      ],
+    },
+
+    kardo_next: {
+      title: "Kardo: The Bronze Pendant",
+      chapter: "Four - The Bronze Pendant",
+      paragraphs: [
+        "On the path home, you cross paths with a girl carrying a small woven pouch, and you know what is in it before she answers you. You have seen the albularyo's work before. You look at the sago in her hand, and you understand, in a single clear moment, what she is planning to do with it.",
+        "You tell her who you are. You tell her what you lost in 1964. You tell her the thing you have never told anyone: that you did not know the woman you killed that night had daughters, and that you have carried that like a stone ever since. *Kapag dumating ang ikatlong gabi,* you say. When the third night comes, do not look away. Whatever your mother chooses, you see it.",
+        "You work a bronze pendant off the cord around your neck. It is a small, dull thing, old enough that the blessing on it has been said over it at every fiesta for thirty years. You press it into her hand.",
+        "She is young. You are old. Between you there is a thing neither of you wants to be alone with, and for a moment you are not the hunter and she is not the daughter of the monster. You are two people deciding what the morning is going to be.",
+      ],
+      choices: [
+        { text: "Take the pendant. Do not look away", next: "night_three", item: "kardo_pendant" },
+        { text: "Hold his bolo instead. Two hunters are better", next: "night_three", item: "kardo_pendant" },
+      ],
+    },
+
+    /* ===================== CONVERGENCE ===================== */
+
+    night_three: {
+      title: "The Third Night",
+      chapter: "Five - The Third Night",
+      art: "covers/scenes/manananggal-night_three.jpg",
+      artAlt:
+        "A town plaza at night with torches, a kneeling woman, a girl holding something small and bright, men with bolos",
+      paragraphs: [
+        "The town has caught on, or enough of it has. Torches move through the streets. The parish priest - God bless him and God help you both - has organized a prayer brigade, which is a lovely and thoroughly useless thing to do against something that can fly. Kardo stands at the edge of the plaza with three other men, a bolo and a pouch of salt in either hand, and he has not taken his eyes off the sky.",
+        "You have seen more than any one person should have seen in three nights, and you are no longer sure which of the faces around you is the truth and which is the lie. In the house behind you, Marta sits with the baby, and the baby is the only thing in this town that is fully asleep. Clara is somewhere in the dark, and you keep feeling her attention on the back of your neck.",
+        "Everything you have carried for three nights is gathered in one place: the salt, the sago, the pendant, the knowing. The choice is not about what they are. It is about what you do with them, and the night is not going to wait for the town to finish praying.",
+        "You have one night to decide who you are going to be.",
+      ],
+      choices: [
+        { text: "Confront Marta with the salt", next: "ending_salt", requires: "has_salt" },
+        { text: "Offer her the blessed sago", next: "ending_daughter", requires: "sago_blessed, !marta_tasted" },
+        { text: "Offer her the blessed sago", next: "ending_inheritance", requires: "sago_blessed, marta_tasted" },
+        { text: "Help Marta flee with the baby", next: "ending_run", requires: "marta_knows_liza_knows" },
+        { text: "Expose Clara publicly at the prayer brigade", next: "ending_revelation", requires: "clara_knows_albularyo | clara_saw_liza" },
+        { text: "Kardo confronts Clara on the beach", next: "ending_hunter", requires: "kardo_pendant, clara_doubt_seen" },
+        { text: "Kardo confronts Clara on the beach", next: "ending_sisters", requires: "kardo_pendant, !clara_doubt_seen" },
+        { text: "Stay silent and hide", next: "ending_sisters", requires: "marta_tasted" },
+        { text: "Join your aunt in the dark", next: "ending_sisters", requires: "clara_knows_albularyo" },
+        { text: "Try to take a photo with the Kodak", next: "fail_kodak" },
+        { text: "Try to find another albularyo at 3 AM", next: "fail_wrong_lola" },
+      ],
+    },
+
+    /* ===================== SERIOUS ENDINGS ===================== */
+
+    ending_salt: {
+      title: "The Salt",
+      chapter: "Ending",
+      art: "covers/endings/manananggal-e1_salt.jpg",
+      artAlt:
+        "A teenage girl's hand sprinkling salt onto dark earth at dawn, a woman's empty daster folded on the ground nearby",
+      paragraphs: [
+        "You do it with the salt shaker from your own kitchen, because some things should be done with the tools of the house. You sprinkle it onto the lower half of your mother under the kamansi tree, and the salt takes hold, and the thing that stood there in the shadow goes very still.",
+        "Marta is flying home - you can see her come over the plaza, having spent the last night doing the only thing she has ever done: saving one last family, feeding on nothing. She sees you in the yard. She sees the salt in your hand. And she understands, and she nods, and the nod is not anger. It is gratitude.",
+        "At sunrise her upper half falls into the plaza, dissolving in the grey light, and the town finds only a woman's dress and a midwife's bag where a monster should have been. Kardo removes his hat. The prayer brigade is very quiet.",
+        "You keep the salt shaker for the rest of your life. You will spend a long time knowing that you gave your mother the only mercy she could have been given, and you will never be sure it was not also the cruelest.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - The Salt",
+        art: "covers/endings/manananggal-e1_salt.jpg",
+        recap: "You salted your mother's lower half and gave her the only mercy she could have had.",
+        hint: "The kitchen shaker was always the answer, if you could bear to use it. You can.",
+      },
+    },
+
+    ending_daughter: {
+      title: "The Daughter's Curse",
+      chapter: "Ending",
+      art: "covers/endings/manananggal-e2_daughter.jpg",
+      artAlt:
+        "A mother holding her sleeping teenage daughter in her lap under a tree at night, one small wing beginning to show on the girl",
+      paragraphs: [
+        "You offer her the blessed sago, and Marta looks at it for a long time, and then she eats it. Willingly. You watch the prayer in it take hold, and for one bright moment you think the curse has gone to sleep, that Nana Tansing was right, that you have done the impossible thing and ended it.",
+        "But Nana Tansing was only partly right. The line in the old woman's warning was the one you did not understand until it was too late: *the curse can only pass to one who has not chosen it.* Marta chose it - she took the sago, she chose to be free of it - and so it did not die. It moved. And the only one in this house who had not chosen anything was you.",
+        "That night you feel wings beginning under your shoulder blades. Marta is free, alive, watching, and she understands what she has done, and there is no undoing it. She holds you in her lap under the kamansi tree while you sleep, and by morning you know, the way you know a heartbeat, that what she was, you are now.",
+        "The curse is not broken. It was handed over, gentler than it had ever been handed before, which is its own kind of mercy, and its own kind of cruelty, and you will spend the rest of your life deciding which it was.",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - The Daughter's Curse",
+        art: "covers/endings/manananggal-e2_daughter.jpg",
+        recap: "Marta ate the sago willingly. The curse moved to the one who had not chosen it - you.",
+        hint: "The sago quiets a curse only if no one else is unwritten in the line. Ask the hard question first.",
+      },
+    },
+
+    ending_sisters: {
+      title: "The Sisters",
+      chapter: "Ending",
+      art: "covers/endings/manananggal-e3_sisters.jpg",
+      artAlt:
+        "Two winged women silhouettes flying together across a huge moon over a coastal town",
+      paragraphs: [
+        "Marta cannot resist anymore. That is the truth of it, and it is not a failure of love but the exact shape of the thing she has been fighting for sixteen years. On the third night she gives in, and Clara has been waiting for exactly that, and the two of them fly together above the plaza, sisters at last, the way they were always going to be.",
+        "The barrio loses two children that night, and by morning not a single person can say what happened, though everyone knows. You watch from the window, holding the baby, and the baby is the only thing in town that did not grow up tonight.",
+        "You know your mother is gone. You know the two women flying above the plaza are smiling, and you know it is not a smile for you. You hold the baby a little tighter.",
+        "Kardo sharpens his bolo on the stone by the boat, slowly, the way a man sharpens something he knows he will need. There will be a fourth night, and a fifth. There is always another night.",
+      ],
+      ending: {
+        tone: "bleak",
+        label: "Ending - The Sisters",
+        art: "covers/endings/manananggal-e3_sisters.jpg",
+        recap: "Marta gave in. She and Clara fly together now, and the barrio will lose more before it ends.",
+        hint: "If the hunger wins once, the line wins. The third night is where the line is decided.",
+      },
+    },
+
+    ending_hunter: {
+      title: "The Hunter's Mercy",
+      chapter: "Ending",
+      art: "covers/endings/manananggal-e4_hunter.jpg",
+      artAlt:
+        "An old man wading into the sea at dawn, holding his bolo down at his side",
+      paragraphs: [
+        "Kardo confronts Clara on the beach, and she does not run. That is the first thing that tells him this is not going to be like the others. She stands there in the first grey light, wings folded, and looks at him with something he has not seen on a monster's face in thirty years. Tiredness.",
+        "*Pinatay mo rin ang nanay ko,* she says. You killed my mother too. Thirty years ago. Kardo freezes, because it is true, and because he never knew the woman he killed that night had daughters. *Pagod na ako,* Clara says. I am tired. Make it quick.",
+        "He does. It was mercy, and it will weigh on him every day until he dies, which is the only kind of mercy that is actually worth anything. He leaves Marta alive because a girl shows him the blessed sago and asks, and he cannot say no to a child who has already buried half her family.",
+        "He walks into the sea afterward and does not come back. The town calls him a hero. Liza, who knows better, says nothing. She knows what it cost to be kind to a monster.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - The Hunter's Mercy",
+        art: "covers/endings/manananggal-e4_hunter.jpg",
+        recap: "Kardo gave Clara the quick end she asked for, and it cost him more than a kill.",
+        hint: "On the Kardo road, if you see a flicker of the woman under the wings, offer her the quick mercy.",
+      },
+    },
+
+    ending_revelation: {
+      title: "The Revelation",
+      chapter: "Ending",
+      art: "covers/endings/manananggal-e5_revelation.jpg",
+      artAlt:
+        "A young woman standing in front of a crowd holding up a midwife's bag, sunlight breaking over the town",
+      paragraphs: [
+        "You walk into the prayer brigade carrying your mother's midwife bag, the old lola's camera left behind in the house where it belongs, and you tell the town everything. You name Clara as the killer. You name Marta as cursed but innocent, the woman who delivered half of them, who ate pig's blood and buried placentas so she would never have to hurt them.",
+        "You bring Kardo as the witness, the old hunter who has carried the truth for thirty years. You produce the blessed sago. You hold it up in the torchlight and you let them see exactly how small and ordinary the whole impossible thing is.",
+        "The town is shaken, but they have known Marta their whole lives. They have trusted her with their wives, their daughters, their own bodies on the worst nights of their lives. They believe you. Clara is caught trying to flee at dawn, and she is dealt with the old way, and there is not a person in the square who will say what was done, and there is not a person who will deny it either.",
+        "Marta is exiled but allowed to live. A year later you receive a postcard from Mindanao with no signature, just a small drawing of a kamansi leaf. The curse may or may not be truly broken. You keep it anyway, and you let yourself hope.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - The Revelation",
+        art: "covers/endings/manananggal-e5_revelation.jpg",
+        recap: "You named Clara and cleared Marta, and the whole town chose to believe you.",
+        hint: "The town will forgive a woman they owe their children. Tell them the truth, with a witness, at the brigade.",
+      },
+    },
+
+    ending_run: {
+      title: "The Run",
+      chapter: "Ending",
+      art: "covers/endings/manananggal-e6_run.jpg",
+      artAlt:
+        "A mother, a teenage daughter, and a baby on the deck of a pump boat at golden hour, islands in the distance",
+      paragraphs: [
+        "You go before the third night is done. Marta, you, and the baby, with a bag of clothes and the blessed sago and a change of shoes, down the spur road before the town is awake, onto a bus to Mindanao, then a pump boat to an island where no one has ever heard of your family.",
+        "Marta still has the hunger. You can hear her leave the house some nights, and you lie in the dark and wait for her to come back, and she always does, smelling of goat and salt water and the sea. There are no pregnant women on the island for her to want. There are only goats and the occasional wild pig.",
+        "You grow old there. You never marry, and you never have children, and you decide, in the end, that that is a kindness - that you will be the one who lets the line die out in you rather than hand it on. It is the only way you can think of to win.",
+        "The baby grows up and never knows what his mother is, and what his sister chose not to become, and he is happy, in the uncomplicated way of people who have never had to learn fear.",
+      ],
+      ending: {
+        tone: "hopeful",
+        label: "Ending - The Run",
+        art: "covers/endings/manananggal-e6_run.jpg",
+        recap: "You ran before the third night, and built a life so the line could die in you.",
+        hint: "You do not have to be there for the third night. The bus leaves before dawn.",
+      },
+    },
+
+    ending_inheritance: {
+      title: "The Inheritance",
+      chapter: "Ending",
+      art: "covers/endings/manananggal-e7_inheritance.jpg",
+      artAlt:
+        "A young girl's hands being anointed with dark oil by an older woman's shaking hands, candlelight, both crying",
+      paragraphs: [
+        "The sago does not work the way Nana Tansing said. It never had a chance to, because the curse has not been sleeping in the line waiting to be handed over. It has been in you for months - since your sixteenth birthday, three weeks before the story began.",
+        "The wings you have been feeling under your skin are not metaphor. Marta was too ashamed to tell you, and Clara was going to use it, and your mother has been carrying the truth of it the way she carries everything, alone, with her hands over her mouth.",
+        "You look at her, and you understand that this is not a curse that can be ended tonight. It is a birthright, and it is yours now, whether you want it or not. *Turo mo sa akin,* you say. Teach me.",
+        "The final image is the two of you in the yard under the kamansi tree, Marta anointing your arms with oil, both of you crying, the baby crying inside, the town torches coming closer across the plaza. You are fourteen years older than you were three nights ago, and you are going to be a mother who is also a thing that flies, and you are going to be better at it than the line that made you, because you are going to choose it.",
+      ],
+      ending: {
+        tone: "mysterious",
+        label: "Ending - The Inheritance",
+        art: "covers/endings/manananggal-e7_inheritance.jpg",
+        recap: "The curse was already in you. You chose to learn it, and to make the line your own.",
+        hint: "Ask the old woman whether your mother has ever tasted. Some inheritances arrive before you receive them.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_spilled_salt: {
+      title: "Spilled Salt",
+      chapter: "FAIL",
+      paragraphs: [
+        "You sit beside your mother's lower half, the salt shaker in your hand, trying to work up the nerve. It is the hardest quiet you have ever sat inside. And then your little brother Kiko, seven years old, sleepwalks out of the house for a glass of water, sees you in the yard, and screams.",
+        "You jump. The salt shaker leaps from your hand. It empties straight into a puddle from the kitchen sink that has been there since the tap dripped in the afternoon, all of it, every grain, disappearing into water.",
+        "By the time you scrape it up with a spoon and your fingers it is wet and useless, a grey paste that will not salt anything but a soup you are not cooking. Marta's upper half returns early, sees the mess, and gives you a look that could curdle milk.",
+        "The morning conversation - the one where your mother pretends nothing happened and you pretend nothing happened - is very awkward. Neither of you mentions the salt. Both of you know it was the closest either of you came to a decision.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Spilled Salt",
+        art: "covers/endings/manananggal-f1_spilled_salt.jpg",
+        recap: "Kiko screamed, you jumped, and the salt went into a puddle.",
+        hint: "Do not sit and wait with the salt. Move. Get it where it belongs before the house wakes.",
+        retry: "liza_night1",
+      },
+    },
+
+    fail_vhs: {
+      title: "The VHS of Father Sevilla",
+      chapter: "FAIL",
+      paragraphs: [
+        "You run to the church and bang on the convent door until Father Sevilla wakes up. He is seventy-two, and he listens to you, and he does not laugh, which is more than you expected. He nods gravely and says he has heard of such things and there is a perfectly good way to deal with them.",
+        "He goes to a cupboard and hands you a VHS copy of *The Exorcist* and a pamphlet titled *Is That Demon REALLY In Your House?* He tells you, sincerely, to watch the tape and that you will find the scene just past the half-hour most instructive. You hold the cassette in your hand and realize you have never been more alone in your life.",
+        "By the time you walk him through what you actually saw - the splitting, the wings, Tita Clara - the sky has started to lighten, and the third night is essentially gone, and you have learned precisely nothing. He pats your shoulder and tells you the tape will explain everything.",
+        "Clara walks you home through the grey morning. She is very polite about it, which is the worst part. She asks after your mother, and she is smiling, and you hold the pamphlet a little tighter.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The VHS of Father Sevilla",
+        art: "covers/endings/manananggal-f2_vhs.jpg",
+        recap: "The priest gave you a VHS and a pamphlet instead of answers, and the night slipped away.",
+        hint: "The parish will not help. Asking the church for aid on a manananggal night wastes the only night you have.",
+        retry: "kardo_night1",
+      },
+    },
+
+    fail_kodak: {
+      title: "Kodak Flash",
+      chapter: "FAIL",
+      paragraphs: [
+        "You grab your lola's old Kodak camera from the cabinet - the 1982 one, brown and heavy and full of film you have been saving for the fiesta. You think: *I'll take a photo, I'll show them, nobody can deny a photograph.*",
+        "You step into the yard, raise the camera, and aim it at the sky where your mother is coming in. There is exactly one problem with your plan, and it is that the flash lives on the front of the camera and the night is dark and the flash is bright.",
+        "The flash fires - directly into the face of your returning mother mid-flight. Marta veers, shrieking, loses her balance, and crashes through the barangay hall roof, taking the barangay captain's favorite rooster with her in a chaos of feathers and broken roofing.",
+        "The next day's headline in the town hand-written bulletin: *MULTONG KIDLAT SA BUBUNGAN!* Lightning victim on the roof! You are grounded for a month. The photographs in the roll come back with nothing but the inside of the barangay hall's roof and one blurry red thing you decide is a flower.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Kodak Flash",
+        art: "covers/endings/manananggal-f3_kodak.jpg",
+        recap: "The flash went off in your mother's face. The rooster did not make it.",
+        hint: "A photograph needs the thing to sit still and the room to be dark. Neither is true on the third night.",
+        retry: "night_three",
+      },
+    },
+
+    fail_wrong_lola: {
+      title: "The Wrong Lola",
+      chapter: "FAIL",
+      paragraphs: [
+        "At three in the morning, with the prayer brigade singing less and less helpfully in the plaza, you decide you need somebody who actually knows something. You run for help and bang on the first old lady's house you can think of.",
+        "Aling Puring answers, and she is not an albularyo. She is an eighty-two-year-old retired teacher with excellent aim and a walis tingting, and she has lived alone for thirty years and is not afraid to defend her house from what she assumes is a drunk teenager at three in the morning.",
+        "You are beaten back down the steps and accused of being a thief. By the time the tanods come, awakened by the noise, you are being marched home with a broom-shaped bruise forming on your shoulder and a lecture about disturbing the elderly.",
+        "The sky lightens as you are escorted past the plaza. The third night is not over and it is not over, but the crew of the old woman, the tanods, the prayer brigade - the whole town is awake and looking at you, and the moment, like the night, is bleeding away.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Wrong Lola",
+        art: "covers/endings/manananggal-f4_wrong_lola.jpg",
+        recap: "You knocked on the wrong old lady's door. Her broom was faster than you.",
+        hint: "Help will not come at 3 AM, and it will not come from a stranger's house. The albularyo is the only one.",
+        retry: "night_three",
+      },
+    },
+
+    fail_vengeance: {
+      title: "Vengeance, Interrupted",
+      chapter: "FAIL",
+      paragraphs: [
+        "You go over the fence into Marta's yard with your bolo raised and your heart pounding and thirty years of hurt sitting in your chest. It is the night you have been moving toward for three decades. You take one step and your foot lands directly on a small plastic toy car.",
+        "It skids. You go down hard. The bolo clatters across the dirt and slides under the house where nobody is ever getting it back without crawling.",
+        "The family askal, Blackie, who has hated you since 1987 - you do not know why, you have never done anything to Blackie - comes tearing around the corner and chases you for twenty minutes through three backyards, biting at your heels, while every dog in the neighborhood joins in.",
+        "By the time you get back to the boat, the moment is gone. So are your dignity, your bolo, and your trousers, which the thornbush claimed on the way through the third yard. The third night is still coming. You are not ready, and you are out of salt, and you have made this night about everything except the thing it was about.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Vengeance, Interrupted",
+        art: "covers/endings/manananggal-f5_vengeance.jpg",
+        recap: "You stepped on a toy car, lost the bolo, and got chased by Blackie for twenty minutes.",
+        hint: "A hunter does not go to the monster's own yard on a wet impulse. Watch the house, not the rage.",
+        retry: "kardo_night1",
+      },
+    },
+  },
+};
+
+/* ==========================================================================
    Registry
    ========================================================================== */
 
-const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN];
+const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL];
 
 // Expose for app.js
 window.STORIES = STORIES;

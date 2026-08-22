@@ -2,7 +2,7 @@
 
 A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later. A quiet, synthesized soundscape is available from the speaker button (muted by default).
 
-Four stories ship today:
+Five stories ship today:
 
 | Story | Setting | Endings |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Four stories ship today:
 | **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 7 (5 serious, 2 FAIL) |
 | **The Datu's Refusal** | Mactan, April 1521. Three ships on the horizon and a datu who will not kneel | 8 (5 serious, 3 FAIL) |
 | **The Babaylan's Omen** | Mactan, April 1521. A babaylan reads an impossible omen three days before the ships arrive | 8 (5 serious, 3 FAIL) |
+| **Ang Nanay Kong Manananggal** | A small Quezon town, September 1994. Four points of view, one family, one hunger | 12 (7 serious, 5 FAIL) |
 
 Everything runs on **local content**. No external AI API is wired up, no backend, no secrets committed.
 
@@ -18,8 +19,8 @@ Everything runs on **local content**. No external AI API is wired up, no backend
 ## Features
 
 - 📚 Story library with cover art, taglines, and per-story theming
-- 🌏 Three Filipino tales set on the Visayan sea (plus the original gothic mystery), retelling the same three days around Mactan from different points of view
-- 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX. No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
+- 🌏 A growing library of Filipino tales - the four-POV Mactan saga plus a standalone Quezon horror
+- 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX (including a wingbeat for the horror story). No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
 - 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
 - 🖼️ **Key scene art** on the major turning points of each story
 - 😅 **FAIL endings** - short joke endings with a one-tap Retry that drops you back at the choice that doomed you. They still count as collected
@@ -55,7 +56,8 @@ StoryRealm/
 │   ├── mangroves.jpg   # Cover art - The Mangroves Remember
 │   ├── lapulapu.jpg    # Cover art - The Datu's Refusal
 │   ├── babaylan.jpg    # Cover art - The Babaylan's Omen
-│   ├── scenes/         # Key scene illustrations (5 per story)
+│   ├── manananggal.jpg # Cover art - Ang Nanay Kong Manananggal
+│   ├── scenes/         # Key scene illustrations
 │   └── endings/        # One illustration per ending
 ├── HANDOFF.md          # Current project state and next steps
 ├── PROMPTS.md          # Prompts and writing notes used to build the content
@@ -152,13 +154,17 @@ art is never required to ship a story.
 
 Choices may grant an `item`, and may be gated behind `requires`, which hides the
 choice entirely unless the player already holds that item. A leading `!` inverts
-the gate: the choice is hidden while the player *does* hold the item. This is
-used for "call on the wrong spirit" style routes:
+the gate: the choice is hidden while the player *does* hold the item. Within a
+`requires`, `,` means AND and `|` means OR. A choice may grant several items at
+once by separating them with commas or spaces. Examples:
 
 ```js
 { text: "Take the ember and run", next: "lighthouse_door", item: "ember" }
 { text: "Bind the light to the tower", next: "climax_destroy", requires: "ember" }
 { text: "Call on whatever spirit answers", next: "fail_spirit", requires: "!diwata_bond" }
+{ text: "Offer her the blessed sago", next: "ending", item: "sago_blessed, marta_tasted" }
+{ text: "Offer her the blessed sago", next: "ending", requires: "sago_blessed, !marta_tasted" }
+{ text: "Expose Clara publicly", next: "ending", requires: "clara_knows_albularyo | clara_saw_liza" }
 ```
 
 To add a story: define the object, add it to the `STORIES` array at the bottom of
@@ -229,7 +235,7 @@ remember your place.
 
 ## Credits
 
-Cover art for all four stories was AI-generated for this project. All Ambient
+Cover art for all five stories was AI-generated for this project. All ambient
 sound is synthesized in the browser by `audio.js`; no files or external services
 are used.
 
@@ -245,6 +251,11 @@ the language. Sources broadly follow Pigafetta's account of the battle.
 phrase *tabi-tabi po*, santelmo lights, engkanto of the balete, and the idea of
 land that is borrowed rather than owned. It is a work of fiction and not a
 record of any specific community's beliefs or of any real barangay.
+
+*Ang Nanay Kong Manananggal* is a standalone horror story set in 1994. It draws
+on the manananggal of Philippine folklore but centres it on a family rather than
+a monster, and it is a work of fiction. There are no cell phones, no internet
+and no modern slang - it is deliberately period-appropriate.
 
 ---
 
