@@ -851,6 +851,10 @@
       if (state.history[state.history.length - 1] !== id) state.history.push(id);
     }
 
+    // Tell the ambient bed which scene mood is active (optional node field).
+    // Beds that do not care about moods simply ignore it.
+    if (SRAUDIO) SRAUDIO.setMood(node.mood || "");
+
     const isEnding = Boolean(node.ending);
     const isFail = isEnding && node.ending.tone === "fail";
     const totalNodes = Object.keys(story.nodes).length;
