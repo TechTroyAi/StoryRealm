@@ -551,12 +551,13 @@ Rough priority order:
 
 ### Art status
 
-The six stories that predate *Ang Isla* resolve 86 / 86 on disk. *Ang Isla* adds
-19 references (cover, 6 key scenes, 7 endings, 5 FAIL vignettes). The cover, all
-six key scenes, and e1-e3 are in; the remaining 9 (e4-e7 and the 5 FAILs) render
-the CSS gradient placeholder until generated. The image tool caps at ten
-generations per turn, so future art batches should be split across turns as
-needed.
+Every referenced image across all seven stories is now in. **Every referenced
+image resolves on disk (105 / 105).** The cover, all key scenes, and all endings
+for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
+*Ang Babaeng Nakaputi*, and *Ang Isla: Gabi ng mga Aswang* are complete. No
+runtime gradient placeholders are needed for any ending or scene. The image tool
+caps at ten generations per turn, so future art batches should be split across
+turns as needed.
 
 ## Ground rules carried forward
 
