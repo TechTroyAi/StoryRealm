@@ -15,7 +15,7 @@
  *   playAmbient(id)- start/switch the looping bed for a story id
  *   stopAmbient()  - fade the bed out (e.g. returning to the picker)
  *   playSfx(name)  - "choice" | "unlock" | "fail" | "secret" | "page" |
- *                    "wingbeat" | "ghost"
+ *                    "wingbeat" | "ghost" | "splash"
  *   setTheme(name) - alias for playAmbient, kept for the spec
  *
  * No-emo-dash rule applies: comments use hyphens only.
@@ -761,6 +761,108 @@
     };
   }
 
+  function islaBed() {
+    var nodes = [];
+    var timers = [];
+    var bedGain = ctx.createGain();
+    bedGain.gain.value = 0;
+    bedGain.connect(ambientGain);
+
+    // Distant ocean: brown noise through a slow lowpass LFO, less dense than
+    // the whitelady rain so it reads as a far-off sea behind the jungle.
+    var sea = noiseLoop("brown", 380, 0.7);
+    var seaGain = ctx.createGain();
+    seaGain.gain.value = 0.4;
+    sea.filter.connect(seaGain);
+    seaGain.connect(bedGain);
+    nodes.push(sea.src);
+    var seaLfo = slowLFO(0.05, REDUCED_MOTION ? 40 : 90, sea.filter.frequency);
+    nodes.push(seaLfo.osc);
+    var seaGainLfo = slowLFO(0.08, REDUCED_MOTION ? 0.04 : 0.09, seaGain.gain);
+    nodes.push(seaGainLfo.osc);
+
+    // Low sub-bass drone ~45 Hz that slowly swells every 30-45 seconds.
+    var drone = ctx.createOscillator();
+    drone.type = "sine";
+    drone.frequency.value = 45;
+    var droneGain = ctx.createGain();
+    droneGain.gain.value = 0.06;
+    drone.connect(droneGain);
+    droneGain.connect(bedGain);
+    nodes.push(drone);
+    var droneLfo = slowLFO(0.03, REDUCED_MOTION ? 0.012 : 0.03, droneGain.gain);
+    nodes.push(droneLfo.osc);
+
+    // Night jungle insects: scattered high chirps, quiet.
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "isla") return;
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        osc.type = "sine";
+        var base = 3800 + Math.random() * 1800;
+        osc.frequency.setValueAtTime(base, t + 0.02);
+        osc.frequency.linearRampToValueAtTime(base * 1.12, t + 0.04);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t + 0.01);
+        g.gain.linearRampToValueAtTime(0.012, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        osc.connect(g);
+        g.connect(bedGain);
+        osc.start(t + 0.01);
+        osc.stop(t + 0.06);
+      }, REDUCED_MOTION ? 1800 : 700 + Math.floor(Math.random() * 1200))
+    );
+
+    // A single wooden percussion tick every 12-20 seconds (hollow log/bamboo).
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "isla") return;
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220 + Math.random() * 90, t);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.03, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        var filt = ctx.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.value = 700;
+        filt.Q.value = 4;
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        osc.start(t);
+        osc.stop(t + 0.2);
+      }, REDUCED_MOTION ? 20000 : 12000 + Math.floor(Math.random() * 8000))
+    );
+
+    return {
+      start: function () {
+        fadeTarget(bedGain.gain, ctx.currentTime, 0.85, 1.4);
+        sea.src.start();
+        drone.start();
+      },
+      stop: function () {
+        var t = ctx.currentTime;
+        fadeTarget(bedGain.gain, t, 0, FADE_TIME);
+        timers.forEach(function (tm) {
+          window.clearInterval(tm);
+        });
+        try {
+          sea.src.stop(t + FADE_TIME + 0.2);
+          drone.stop(t + FADE_TIME + 0.2);
+          seaLfo.osc.stop(t + FADE_TIME + 0.2);
+          seaGainLfo.osc.stop(t + FADE_TIME + 0.2);
+          droneLfo.osc.stop(t + FADE_TIME + 0.2);
+        } catch (err) {
+          /* already stopped */
+        }
+      },
+    };
+  }
+
   var THEMES = {
     eldermist: eldermistBed,
     mangroves: mangrovesBed,
@@ -768,6 +870,7 @@
     babaylan: babaylanBed,
     manananggal: manananggalBed,
     whitelady: whiteladyBed,
+    isla: islaBed,
   };
 
   /* ======================================================================
@@ -972,6 +1075,27 @@
     src.stop(t + 2.1);
   }
 
+  function sfxSplash() {
+    var t = ctx.currentTime;
+    // A short filtered-noise burst with a quick decay - water, not a wave.
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer("white");
+    var filt = ctx.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.setValueAtTime(1200, t);
+    filt.frequency.exponentialRampToValueAtTime(400, t + 0.3);
+    filt.Q.value = 0.8;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(sfxGain);
+    src.start(t);
+    src.stop(t + 0.45);
+  }
+
   var SFX = {
     choice: sfxChoice,
     unlock: sfxUnlock,
@@ -980,6 +1104,7 @@
     page: sfxPage,
     wingbeat: sfxWingbeat,
     ghost: sfxGhost,
+    splash: sfxSplash,
   };
 
   function playSfx(name) {
