@@ -42,6 +42,65 @@ clause, and keep the palette aligned with the story's `accent` value in
 
 ---
 
+## Phase 1.5 art
+
+19 further images were generated: 5 key scene illustrations per story, one
+illustration per serious ending, and small comic vignettes for the FAIL
+endings. All were resized to a maximum of 1100 to 1200px on the long edge and
+recompressed to sit under 200 KB each.
+
+**Serious art** uses the same recipe as the covers, with this shared suffix:
+
+> ...oil painting texture, cinematic, no text, no letters, no words.
+
+Landscape framing rather than the portrait used for covers, since scene art is
+rendered full-width at a 3:2 ratio above the scene title.
+
+**FAIL vignettes** deliberately break style so a joke reads as a joke at a
+glance:
+
+> Playful cartoony vignette illustration, loose comic sketch style with soft
+> watercolor washes, simple pale parchment background, centered composition:
+> [subject]. Humorous, lighthearted, whimsical, no text, no letters, no words.
+
+They are also rendered smaller, at 4:3, with a dashed border.
+
+### Still to generate
+
+Two FAIL vignettes were not produced because the image tool hit a per-turn
+generation cap. Both currently fall back to the gradient placeholder:
+
+- `covers/endings/mangroves-fail_dinner.jpg` - a banquet plate of glistening
+  food on a tree root over dark water, tiny fork and folded napkin, faint green
+  wisps hovering.
+- `covers/endings/mangroves-fail_paperwork.jpg` - a wobbling tower of stamped
+  land titles and folders bound in red tape, tipping into muddy water.
+
+---
+
+## Writing brief - the FAIL endings
+
+FAIL endings are Henry Stickmin style: a short comic beat, a distinct vignette,
+and a Retry button that returns to the exact choice that caused it. They are
+recorded in the journal like any other ending.
+
+The two Eldermist fails use the owner's text verbatim. The two Mangroves fails
+were rewritten to fit the engkanto land-debt setting rather than the aswang
+premise they were originally written for, and were kept dry and observational
+rather than meme-referential, because the host story is contemporary but not
+internet-flavoured:
+
+- **The Dinner Guest** (`balete`) - the engkanto's first line in the existing
+  scene is already "Have you eaten?", and Lola Ising's parting instruction four
+  scenes earlier is already "do not eat". Accepting the meal makes you
+  household staff. The joke was sitting in the story waiting to be used.
+- **The Paper Trail** (`lola`) - you treat a spiritual debt as a documentation
+  problem and win, completely, on paper. This one deliberately rhymes with the
+  serious `end_refuse` ending, where the same legalistic instinct plays as
+  tragedy instead of farce.
+
+---
+
 ## Writing brief - *The Mangroves Remember*
 
 The brief the second story was written against.

@@ -4,15 +4,17 @@ Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
 **Branch:** `arena/01a026b2-storyrealm`
-**Phase:** 1 complete
+**Phase:** 1.5 complete
 
 ---
 
 ## Where the project stands
 
 StoryRealm is a static, dependency-free interactive-fiction site. Phase 0 (the
-MVP) shipped a single story. Phase 1 turns it into a small **library** with a
-second story, persistent progress, and cover art.
+MVP) shipped a single story. Phase 1 turned it into a small **library** with a
+second story, persistent progress, and cover art. Phase 1.5 adds a collectible
+**endings journal**, illustrated key scenes, and four joke **FAIL endings**
+with instant retry.
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -38,6 +40,57 @@ the repo. Open `index.html` or serve the folder and it runs.
 
 ---
 
+## What Phase 1.5 added
+
+1. **Endings journal.** Every ending reached is recorded in `localStorage`
+   under `storyrealm:endings:v1`. The journal is styled as a leather book with
+   a parchment page, opened either from the trophy icon in the game top bar or
+   from the "Endings: X / Y" link on each library card.
+2. **Locked vs found entries.** Found entries show art, a tone badge, a
+   one-line recap, and the date first unlocked. Locked entries show a dark
+   silhouette card, `???`, and a single cryptic hint that points at the path
+   without naming the ending or showing its art.
+3. **Recap only, never the full text.** Tapping a found entry shows art plus
+   recap and tells the player to replay to read it in full. This is
+   deliberate: the journal is a trophy case, not a spoiler archive.
+4. **Unlock toast.** A non-blocking toast ("New ending unlocked") appears for
+   about 3 seconds. It is `pointer-events: none` so it can never intercept a
+   tap or cover the text being read.
+5. **Unread indicator.** The trophy shows a glowing green dot while any ending
+   is unlocked but not yet viewed in the journal. Opening the journal marks
+   that story's entries as seen.
+6. **Key scene art.** Five turning-point scenes per story now render a
+   full-width illustration above the title, with a fade-in. Ending nodes reuse
+   their ending art as key art. Art is lazy-loaded and uses `aspect-ratio` to
+   avoid layout shift.
+7. **Four FAIL endings.** Two per story, written as jokes. A FAIL shows a
+   smaller playful vignette, a dashed FAIL badge, a big **Retry** button that
+   jumps straight back to the scene that offered the failing choice, and a
+   **Back to Stories** button. FAILs still count as collected.
+8. **Art fallback.** Any illustration that is missing or fails to load is
+   replaced at runtime by a CSS gradient placeholder carrying the ending or
+   scene title. Wired with an event listener rather than an inline `onerror`
+   attribute, so it survives a strict Content-Security-Policy.
+
+### Tone badges
+
+Ordered by emotional weight; this is the grouping order in the journal.
+
+| Tone id | Badge | Colour |
+| --- | --- | --- |
+| `hopeful` | Hopeful | green |
+| `triumphant` | Triumphant | gold |
+| `bittersweet` | Bittersweet | violet |
+| `mysterious` | Mysterious | blue |
+| `sorrowful` / `tragic` | Tragic | deep red |
+| `bleak` | Bleak | desaturated slate |
+| `fail` | FAIL | orange, dashed comic outline, tilted |
+
+`mysterious` has no content using it yet; it is defined so new stories can use
+it without touching CSS.
+
+---
+
 ## Architecture
 
 ```
@@ -46,6 +99,8 @@ story.js     Pure data. Exports window.STORIES + window.STORY_BY_ID.
 app.js       One IIFE. Library render, scene render, state, persistence.
 styles.css   Design tokens in :root; --accent is overridden per story at runtime.
 covers/      Cover art, referenced by story.cover.
+covers/scenes/    Key scene art, referenced by node.art.
+covers/endings/   Ending art, referenced by node.ending.art.
 ```
 
 **State** lives in a single `state` object in `app.js`:
@@ -87,6 +142,38 @@ If you change the shape of the save object itself, bump `SAVE_VERSION`.
 `history` is recorded but not yet used. It exists so a "go back one scene"
 feature can be added without a save migration.
 
+### Endings journal format
+
+Separate key, so clearing story progress never clears the trophy case:
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "eldermist:climax_destroy": { "at": 1755800000000, "seen": true },
+    "mangroves:fail_dinner":    { "at": 1755800500000, "seen": false }
+  }
+}
+```
+
+Keys are `<storyId>:<nodeId>`. `at` is the first-unlock timestamp, shown in the
+entry. `seen` drives the unread dot on the trophy. Reads are defensive in the
+same way as saves: bad JSON or a `version` other than `1` is discarded and
+treated as an empty journal.
+
+Ending nodes now carry extra metadata:
+
+```js
+ending: {
+  tone: "bleak",                       // drives the badge
+  label: "Ending - Legally Sound",
+  art: "covers/endings/...jpg",        // also used as key art on the scene
+  recap: "One line shown in the journal.",
+  hint: "Cryptic nudge shown while locked.",
+  retry: "lola",                       // FAIL only: scene to bounce back to
+}
+```
+
 ---
 
 ## Content notes on *The Mangroves Remember*
@@ -118,8 +205,8 @@ real barangay's beliefs. Keep that if the content grows.
 
 ## Verification done
 
-A throwaway jsdom harness (not committed - it lived in `/tmp`) exercised 53
-assertions, all passing:
+A throwaway jsdom harness (not committed - it lived in `/tmp`) exercised 97
+assertions across Phase 1 and Phase 1.5, all passing:
 
 - Library renders both cards; cover files resolve on disk
 - Full playthrough of both stories to an ending
@@ -130,6 +217,16 @@ assertions, all passing:
 - Number keys and Escape work
 - Injected HTML in story text is escaped while `*italic*` / `**bold**` still render
 - Corrupt JSON, wrong `version`, and missing-node saves are all discarded safely
+- Reaching an ending writes `storyrealm:endings:v1`, fires the toast, and lights
+  the trophy dot; opening the journal clears the dot
+- Locked entries never leak a title or art, and always show a hint
+- Detail view shows recap only and never the full ending prose
+- FAIL retry returns to the exact scene that offered the failing choice, and the
+  FAIL is still recorded
+- Library cards report the correct "Endings: X / Y" per story
+- Badges group in the specified weight order with every ending unlocked
+- A 404 illustration is replaced by the gradient placeholder
+- Corrupt or wrong-version journal data resets to an empty journal
 
 A static graph validator also confirmed: no dangling `next` targets, no
 unreachable nodes, no dead ends, no ending node carrying choices, and no
@@ -142,19 +239,28 @@ check whenever the story graph is edited.
 
 Rough priority order:
 
-1. **No automated tests in the repo.** The jsdom harness was throwaway. If
+1. **Two FAIL illustrations are missing.** `covers/endings/mangroves-fail_dinner.jpg`
+   and `covers/endings/mangroves-fail_paperwork.jpg` were not generated (the
+   image tool hit a per-turn cap). Both currently render the gradient
+   placeholder, which looks intentional rather than broken. Generating them is
+   the single highest-value follow-up.
+2. **No automated tests in the repo.** The jsdom harness was throwaway. If
    testing matters, add `tests/` plus a dev-only `package.json`; keep the
    runtime itself dependency-free.
-2. **No back button in-story.** `history` is already persisted for this.
-3. **Cover art is heavy.** `mangroves.jpg` is ~390 KB. Convert to WebP with a
-   JPEG fallback if load time on mobile data becomes a concern.
-4. **`color-mix()` is used in CSS** for accent tinting. Fine in current
+3. **No back button in-story.** `history` is already persisted for this.
+4. **Art is JPEG only.** All 21 images were resized and recompressed to sit
+   under 200 KB each (about 3.5 MB total). WebP with a JPEG fallback would cut
+   that roughly in half.
+5. **No swipe gesture in the journal.** It is a vertical scroll list with a tap
+   through to detail, which was the simplest thing that works well on mobile.
+6. **`color-mix()` is used in CSS** for accent tinting. Fine in current
    browsers; add static fallbacks if you need older browser support.
-5. **Library will not scale past a handful of stories** without filter or
+7. **Library will not scale past a handful of stories** without filter or
    search.
-6. **Accessibility.** Keyboard play and `aria-live` are in place, but there has
-   been no real screen-reader pass.
-7. **Fonts are loaded from Google Fonts.** Self-host if you want the app fully
+8. **Accessibility.** Keyboard play and `aria-live` are in place, and the
+   journal is a labelled modal dialog closed by Escape, but there has been no
+   real screen-reader pass.
+9. **Fonts are loaded from Google Fonts.** Self-host if you want the app fully
    offline and request-free.
 
 ---

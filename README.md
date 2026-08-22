@@ -6,8 +6,8 @@ Two stories ship today:
 
 | Story | Setting | Endings |
 | --- | --- | --- |
-| **The Lantern of Eldermist** | A fog-bound northern fishing village and a keeper who never came home | 3 |
-| **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 5 |
+| **The Lantern of Eldermist** | A fog-bound northern fishing village and a keeper who never came home | 5 (3 serious, 2 FAIL) |
+| **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 7 (5 serious, 2 FAIL) |
 
 Everything runs on **local content**. No external AI API is wired up, no backend, no secrets committed.
 
@@ -17,11 +17,14 @@ Everything runs on **local content**. No external AI API is wired up, no backend
 
 - 📚 Story library with cover art, taglines, and per-story theming
 - 🌏 A Filipino folklore tale set on the Davao Gulf, alongside the original gothic mystery
+- 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
+- 🖼️ **Key scene art** on the major turning points of each story
+- 😅 **FAIL endings** - short joke endings with a one-tap Retry that drops you back at the choice that doomed you. They still count as collected
 - 💾 Save and resume per story via `localStorage`, with Resume / Start over / Play again
 - 🕯️ Inventory system - some items unlock choices that are otherwise hidden
-- ⌨️ Keyboard play - number keys pick a choice, Escape returns to the library
+- ⌨️ Keyboard play - number keys pick a choice, Escape closes the journal or returns to the library
 - 📈 Progress bar and scene counter
-- 📱 Responsive, reduced-motion aware, no framework and no build step
+- 📱 Mobile-first and responsive, reduced-motion aware, no framework and no build step
 
 ---
 
@@ -45,7 +48,9 @@ StoryRealm/
 ├── app.js              # Logic: library, rendering, choices, inventory, save/resume
 ├── covers/
 │   ├── eldermist.jpg   # Cover art - The Lantern of Eldermist
-│   └── mangroves.jpg   # Cover art - The Mangroves Remember
+│   ├── mangroves.jpg   # Cover art - The Mangroves Remember
+│   ├── scenes/         # Key scene illustrations (5 per story)
+│   └── endings/        # One illustration per ending
 ├── HANDOFF.md          # Current project state and next steps
 ├── PROMPTS.md          # Prompts and writing notes used to build the content
 └── README.md
@@ -102,11 +107,42 @@ const MYSTORY = {
 };
 ```
 
+Add `art` to any node to show a full-width illustration above its title:
+
+```js
+art: "covers/scenes/eldermist-fog.jpg",
+artAlt: "Description for screen readers",
+```
+
 Ending nodes have no `choices` and carry an `ending` block instead:
 
 ```js
-ending: { tone: "hopeful", label: "Ending - The Ordinary Flame" }
+ending: {
+  tone: "hopeful",                                  // drives the journal badge
+  label: "Ending - The Ordinary Flame",
+  art: "covers/endings/eldermist-climax_bargain.jpg",
+  recap: "One line shown in the endings journal.",
+  hint: "Cryptic nudge shown while the ending is still locked.",
+}
 ```
+
+A FAIL ending is just an ending with `tone: "fail"` plus a `retry` pointing at
+the scene to bounce back to:
+
+```js
+ending: {
+  tone: "fail",
+  label: "FAIL - The Bureaucrat",
+  recap: "You filed a complaint with an ocean.",
+  hint: "There is a strictly correct and entirely useless way to handle this.",
+  retry: "lighthouse_door",
+}
+```
+
+Available tones, in journal order: `hopeful`, `triumphant`, `bittersweet`,
+`mysterious`, `sorrowful` or `tragic`, `bleak`, and `fail`. Any illustration
+that is missing or fails to load falls back to a CSS gradient placeholder, so
+art is never required to ship a story.
 
 Choices may grant an `item`, and may be gated behind `requires`, which hides the
 choice entirely unless the player already holds that item:
@@ -124,7 +160,8 @@ to `ITEM_LABELS` in `app.js`. No changes to the rendering code are needed.
 
 ## Save data
 
-Progress is stored per story under `storyrealm:save:<storyId>`:
+Two independent keys are used. Progress is stored per story under
+`storyrealm:save:<storyId>`:
 
 ```json
 {
@@ -136,6 +173,18 @@ Progress is stored per story under `storyrealm:save:<storyId>`:
   "sceneTitle": "The Tree in the Middle Water",
   "finished": false,
   "updatedAt": 1755800000000
+}
+```
+
+Discovered endings live separately under `storyrealm:endings:v1`, so starting a
+story over never empties your trophy case:
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "eldermist:climax_destroy": { "at": 1755800000000, "seen": true }
+  }
 }
 ```
 
@@ -151,6 +200,7 @@ remember your place.
 
 - More stories, and a filter or search once the library grows
 - An in-story back button using the recorded `history` array
+- WebP art with JPEG fallback to halve the image payload
 - Ambient audio per story
 - Optional AI-generated scenes behind a **server-side** proxy, so API keys never ship to the browser
 - Deeper accessibility pass (screen-reader testing, focus order audit)
