@@ -15,7 +15,7 @@
  *   playAmbient(id)- start/switch the looping bed for a story id
  *   stopAmbient()  - fade the bed out (e.g. returning to the picker)
  *   playSfx(name)  - "choice" | "unlock" | "fail" | "secret" | "page" |
- *                    "wingbeat" | "ghost" | "splash"
+ *                    "wingbeat" | "ghost" | "splash" | "quill"
  *   setTheme(name) - alias for playAmbient, kept for the spec
  *
  * No-emo-dash rule applies: comments use hyphens only.
@@ -971,6 +971,105 @@
     };
   }
 
+  function pigafettaBed() {
+    var nodes = [];
+    var timers = [];
+    var bedGain = ctx.createGain();
+    bedGain.gain.value = 0;
+    bedGain.connect(ambientGain);
+
+    // Distant ocean, calmer and further away than other sea beds.
+    var sea = noiseLoop("brown", 280, 0.7);
+    var seaGain = ctx.createGain();
+    seaGain.gain.value = 0.34;
+    sea.filter.connect(seaGain);
+    seaGain.connect(bedGain);
+    nodes.push(sea.src);
+    var seaLfo = slowLFO(0.04, REDUCED_MOTION ? 30 : 70, sea.filter.frequency);
+    nodes.push(seaLfo.osc);
+    var seaGainLfo = slowLFO(0.07, REDUCED_MOTION ? 0.03 : 0.07, seaGain.gain);
+    nodes.push(seaGainLfo.osc);
+
+    // Ship creaks: a slow low oscillator bend every 10-20 seconds.
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "pigafetta") return;
+        var t = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(70 + Math.random() * 40, t);
+        osc.frequency.linearRampToValueAtTime(55, t + 0.35);
+        var filt = ctx.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.value = 320;
+        filt.Q.value = 6;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.018, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        osc.start(t);
+        osc.stop(t + 1.0);
+      }, REDUCED_MOTION ? 20000 : 10000 + Math.floor(Math.random() * 10000))
+    );
+
+    // Quill on parchment: a short filtered noise scratch, very quiet.
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "pigafetta") return;
+        var t = ctx.currentTime;
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuffer("white");
+        var filt = ctx.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.value = 2600;
+        filt.Q.value = 8;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.04, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(bedGain);
+        src.start(t);
+        src.stop(t + 0.25);
+      }, REDUCED_MOTION ? 6000 : 3500 + Math.floor(Math.random() * 3500))
+    );
+
+    // A single church-bell-like tone every 30-40 seconds (two sine partials).
+    timers.push(
+      scheduleRecurring(function () {
+        if (!currentBed || currentBedId !== "pigafetta") return;
+        var t = ctx.currentTime;
+        chime(523.25, t + 0.02, 0.035, 2.8, "sine", bedGain);
+        chime(784.0, t + 0.05, 0.02, 2.4, "sine", bedGain);
+      }, REDUCED_MOTION ? 40000 : 30000 + Math.floor(Math.random() * 10000))
+    );
+
+    return {
+      start: function () {
+        fadeTarget(bedGain.gain, ctx.currentTime, 0.75, 1.4);
+        sea.src.start();
+      },
+      stop: function () {
+        var t = ctx.currentTime;
+        fadeTarget(bedGain.gain, t, 0, FADE_TIME);
+        timers.forEach(function (tm) {
+          window.clearInterval(tm);
+        });
+        try {
+          sea.src.stop(t + FADE_TIME + 0.2);
+          seaLfo.osc.stop(t + FADE_TIME + 0.2);
+          seaGainLfo.osc.stop(t + FADE_TIME + 0.2);
+        } catch (err) {
+          /* already stopped */
+        }
+      },
+    };
+  }
+
   var THEMES = {
     eldermist: eldermistBed,
     mangroves: mangrovesBed,
@@ -980,6 +1079,7 @@
     whitelady: whiteladyBed,
     isla: islaBed,
     humabon: humabonBed,
+    pigafetta: pigafettaBed,
   };
 
   /* ======================================================================
@@ -1205,6 +1305,27 @@
     src.stop(t + 0.45);
   }
 
+  function sfxQuill() {
+    var t = ctx.currentTime;
+    // A short scratch of a quill on parchment.
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer("white");
+    var filt = ctx.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.setValueAtTime(2600, t);
+    filt.frequency.exponentialRampToValueAtTime(1800, t + 0.12);
+    filt.Q.value = 8;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(sfxGain);
+    src.start(t);
+    src.stop(t + 0.22);
+  }
+
   var SFX = {
     choice: sfxChoice,
     unlock: sfxUnlock,
@@ -1214,6 +1335,7 @@
     wingbeat: sfxWingbeat,
     ghost: sfxGhost,
     splash: sfxSplash,
+    quill: sfxQuill,
   };
 
   function playSfx(name) {
