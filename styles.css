@@ -349,6 +349,16 @@ body {
   color: var(--ink-faint);
   letter-spacing: 0.04em;
 }
+/* Loop safety net: shown instead of a choice list that only loops back. */
+.scene__loopnote {
+  margin: 1.6rem 0 0.4rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px dashed color-mix(in srgb, var(--danger) 55%, transparent);
+  border-radius: 10px;
+  color: var(--danger);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
 .scene__inventory span {
   display: inline-block;
   border: 1px solid var(--border);
@@ -1030,7 +1040,21 @@ body {
 
 /* Top-bar hamburger, hidden unless the current story belongs to a series. */
 .sagabtn { display: none; }
-.sagabtn.is-visible { display: grid; }
+/*
+ * Visible on every viewport (phones included) and always a comfortable
+ * 40x40px (2.5rem) tap target, per the mobile-access fix. The higher
+ * specificity of .sagabtn.is-visible also overrides the smaller
+ * .iconbtn sizing inside the max-width: 560px media query.
+ */
+.sagabtn.is-visible {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  flex: 0 0 auto;
+}
+.sagabtn .iconbtn__glyph { font-size: 1.15rem; }
 
 /* First-time pulse - only runs once (dismissed to localStorage). */
 .sagabtn.is-pulsing { animation: sagaPulse 0.9s ease-in-out 2; }

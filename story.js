@@ -22,6 +22,11 @@
  *   chapter?:   optional chapter label shown as the kicker
  *   choices?:   array of { text, next, item?, requires? }
  *   ending?:    { tone, label } marks a terminal node
+ *   sfx?:       optional event sound name (see audio.js SFX map) played
+ *               once when this scene renders; at most one per scene
+ *   mood?:      optional ambient mood tag (e.g. "battle", "drive",
+ *               "feast", "decision", "tense") that retunes the running
+ *               story bed; beds that do not use moods ignore it
  *
  * Choices may grant an `item`, and may be gated behind `requires`, which
  * hides the choice unless the player already holds that item.
@@ -98,6 +103,7 @@ const ELDERMIST = {
     },
 
     harbor: {
+      sfx: "waves",
       title: "The Last Fisherman",
       chapter: "Two - The Climb",
       paragraphs: [
@@ -167,6 +173,7 @@ const ELDERMIST = {
     },
 
     ship_aldric: {
+      sfx: "bell",
       title: "The Keeper Unlit",
       chapter: "Two - The Climb",
       paragraphs: [
@@ -181,6 +188,7 @@ const ELDERMIST = {
     /* ================ ACT THREE - THE LIGHTHOUSE ================ */
 
     lighthouse_door: {
+      sfx: "door",
       title: "The Door at the Top",
       chapter: "Three - The Light",
       art: "covers/scenes/eldermist-lighthouse_door.jpg",
@@ -332,6 +340,7 @@ const MANGROVES = {
     },
 
     santelmo: {
+      sfx: "rustle",
       title: "The Lights Between the Roots",
       chapter: "Two - Bakawan",
       paragraphs: [
@@ -394,7 +403,7 @@ const MANGROVES = {
       ],
       choices: [
         { text: "Take the beads into the mangroves", next: "santelmo", item: "kwintas" },
-        { text: "Ask Lola Ising about the beads first", next: "lola", item: "kwintas" },
+        { text: "Carry the beads in and ask the lights themselves", next: "santelmo", item: "kwintas" },
       ],
     },
 
@@ -415,6 +424,7 @@ const MANGROVES = {
     },
 
     balete: {
+      sfx: "splash",
       title: "The Tree in the Middle Water",
       chapter: "Three - The Ledger",
       art: "covers/scenes/mangroves-balete.jpg",
@@ -436,6 +446,7 @@ const MANGROVES = {
     },
 
     engkanto_talk: {
+      sfx: "whisper",
       title: "The Courtesy of the Engkanto",
       chapter: "Three - The Ledger",
       paragraphs: [
@@ -715,6 +726,8 @@ const DATU = {
     },
 
     council: {
+      sfx: "gong",
+      mood: "council",
       title: "The Voices of Mactan",
       chapter: "One - Three Sails",
       art: "covers/scenes/lapulapu-council.jpg",
@@ -737,6 +750,7 @@ const DATU = {
     /* ===================== ACT TWO - THE FOUR ROADS ===================== */
 
     refuse: {
+      mood: "tense",
       title: "The Answer",
       chapter: "Two - The Four Roads",
       paragraphs: [
@@ -752,6 +766,7 @@ const DATU = {
     },
 
     feint: {
+      mood: "council",
       title: "The Open Hand",
       chapter: "Two - The Four Roads",
       paragraphs: [
@@ -768,6 +783,7 @@ const DATU = {
     },
 
     longplan: {
+      mood: "tense",
       title: "The Long Submission",
       chapter: "Two - The Four Roads",
       paragraphs: [
@@ -821,6 +837,7 @@ const DATU = {
     },
 
     friar: {
+      mood: "tense",
       title: "The Argument",
       chapter: "Two - The Four Roads",
       paragraphs: [
@@ -838,6 +855,7 @@ const DATU = {
     /* ===================== ACT THREE - THE TIGHTENING ===================== */
 
     ultimatum: {
+      mood: "tense",
       title: "The Ultimatum",
       chapter: "Three - The Tightening",
       paragraphs: [
@@ -853,6 +871,7 @@ const DATU = {
     },
 
     unite: {
+      mood: "council",
       title: "The Other Chiefs",
       chapter: "Three - The Tightening",
       paragraphs: [
@@ -867,6 +886,8 @@ const DATU = {
     },
 
     night: {
+      sfx: "drum",
+      mood: "tense",
       title: "The Night Before",
       chapter: "Three - The Tightening",
       art: "covers/scenes/lapulapu-night.jpg",
@@ -892,6 +913,8 @@ const DATU = {
     /* ===================== ACT FOUR - THE BATTLE ===================== */
 
     battle: {
+      sfx: "drum",
+      mood: "battle",
       title: "Low Tide, the Twenty-Seventh of April",
       chapter: "Four - Mactan",
       art: "covers/scenes/lapulapu-battle.jpg",
@@ -916,6 +939,8 @@ const DATU = {
     },
 
     shallows: {
+      sfx: "sword",
+      mood: "battle",
       title: "Where the Water Fights",
       chapter: "Four - Mactan",
       paragraphs: [
@@ -931,6 +956,8 @@ const DATU = {
     },
 
     inland: {
+      sfx: "arrow",
+      mood: "battle",
       title: "Among the Roots",
       chapter: "Four - Mactan",
       paragraphs: [
@@ -1161,6 +1188,7 @@ const BABAYLAN = {
     /* ===================== ACT ONE - THE OMEN ===================== */
 
     omen: {
+      sfx: "chant",
       title: "The Omen in the Blood",
       chapter: "One - The Omen",
       art: "covers/scenes/babaylan-omen.jpg",
@@ -1220,7 +1248,7 @@ const BABAYLAN = {
         { text: "Argue the old gods are stronger than their single one", next: "night_before" },
         { text: "Ask him what the foreigners really want", next: "meet_friar" },
         { text: "Accept the invitation to meet their friar", next: "meet_friar" },
-        { text: "Leave in disgust, before the arithmetic swallows you", next: "wait_shore" },
+        { text: "Leave in disgust, before the arithmetic swallows you", next: "night_before" },
       ],
     },
 
@@ -1245,6 +1273,7 @@ const BABAYLAN = {
     },
 
     deeper_ritual: {
+      sfx: "gong",
       title: "The Sea Diwata",
       chapter: "Two - The Deeper Ritual",
       art: "covers/scenes/babaylan-deeper_ritual.jpg",
@@ -1298,6 +1327,7 @@ const BABAYLAN = {
     },
 
     night_before: {
+      sfx: "wind",
       title: "Night Visions",
       chapter: "Three - Night Visions",
       paragraphs: [
@@ -1325,6 +1355,7 @@ const BABAYLAN = {
     /* ===================== ACT FOUR - MACRAN ===================== */
 
     battle_healer: {
+      sfx: "thunder",
       title: "The Battle From The Shore",
       chapter: "Four - Mactan",
       art: "covers/scenes/babaylan-battle_healer.jpg",
@@ -1569,6 +1600,7 @@ const MANANANGGAL = {
     /* ===================== THE OPENING ===================== */
 
     the_split: {
+      sfx: "heartbeat",
       title: "What the Kamansi Tree Saw",
       chapter: "One - The Split",
       art: "covers/scenes/manananggal-the_split.jpg",
@@ -1591,6 +1623,7 @@ const MANANANGGAL = {
     /* ===================== POV A: LIZA ===================== */
 
     liza_night1: {
+      sfx: "tsinelas",
       title: "Liza: The Lower Half",
       chapter: "Two - The Lower Half",
       paragraphs: [
@@ -1632,6 +1665,7 @@ const MANANANGGAL = {
     /* ===================== POV B: MARTA ===================== */
 
     marta_night1: {
+      sfx: "wingbeat",
       title: "Marta: The Hunger",
       chapter: "Two - The Hunger",
       art: "covers/scenes/manananggal-marta_night1.jpg",
@@ -1704,6 +1738,7 @@ const MANANANGGAL = {
     },
 
     clara_taunt: {
+      sfx: "creak",
       title: "Clara: Through the Window",
       chapter: "Three - Through the Window",
       paragraphs: [
@@ -1784,6 +1819,7 @@ const MANANANGGAL = {
     },
 
     kardo_interrupt: {
+      sfx: "wingbeat",
       title: "Kardo: The Interruption",
       chapter: "Three - The Interruption",
       paragraphs: [
@@ -2128,6 +2164,7 @@ const WHITELADY = {
     /* ===================== OPENING ===================== */
 
     last_trip: {
+      mood: "drive",
       title: "Ang Huling Biyahe",
       chapter: "One - The Last Trip",
       art: "covers/scenes/whitelady-last_trip.jpg",
@@ -2151,6 +2188,8 @@ const WHITELADY = {
     /* ===================== BEBONG ROUTE (present, 1995) ===================== */
 
     bebong_drive: {
+      sfx: "jeepney",
+      mood: "drive",
       title: "Bebong: The Ride",
       chapter: "Two - The Ride",
       paragraphs: [
@@ -2168,6 +2207,7 @@ const WHITELADY = {
     },
 
     bebong_ask: {
+      mood: "drive",
       title: "Bebong: The Answers",
       chapter: "Two - The Answers",
       paragraphs: [
@@ -2184,6 +2224,7 @@ const WHITELADY = {
     },
 
     bebong_refuse: {
+      mood: "drive",
       title: "Bebong: The Refusal",
       chapter: "Two - The Refusal",
       paragraphs: [
@@ -2198,6 +2239,8 @@ const WHITELADY = {
     },
 
     bebong_curve: {
+      sfx: "rain-heavy",
+      mood: "drive",
       title: "Bebong: The Curve",
       chapter: "Three - The Curve",
       paragraphs: [
@@ -2233,6 +2276,7 @@ const WHITELADY = {
     },
 
     carmela_2: {
+      sfx: "thunder",
       title: "Carmela: The Headlights",
       chapter: "Flashback - 1972",
       art: "covers/scenes/whitelady-carmela_2.jpg",
@@ -2291,6 +2335,7 @@ const WHITELADY = {
     /* ===================== CONVERGENCE ===================== */
 
     plaza_convergence: {
+      sfx: "churchbell",
       title: "The Plaza",
       chapter: "Five - The Plaza",
       art: "covers/scenes/whitelady-plaza_convergence.jpg",
@@ -2367,6 +2412,7 @@ const WHITELADY = {
     },
 
     ending_lihim: {
+      mood: "drive",
       title: "Ang Lihim",
       chapter: "Ending",
       art: "covers/endings/whitelady-e3_lihim.jpg",
@@ -2458,6 +2504,7 @@ const WHITELADY = {
     /* ===================== FAIL ENDINGS ===================== */
 
     fail_tricycle: {
+      mood: "drive",
       title: "The Tricycle Race",
       chapter: "FAIL",
       paragraphs: [
@@ -2559,6 +2606,7 @@ const ISLA = {
     /* ===================== OPENING ===================== */
 
     stranded: {
+      sfx: "jungle-night",
       title: "Ang Isla Itom",
       chapter: "One - The Island",
       art: "covers/scenes/isla-stranded.jpg",
@@ -2581,6 +2629,7 @@ const ISLA = {
     /* ===================== ACT 1 - THE WARNINGS ===================== */
 
     act1_hut: {
+      sfx: "bone",
       title: "The Hut",
       chapter: "Two - The Warnings",
       art: "covers/scenes/isla-act1_hut.jpg",
@@ -2729,6 +2778,7 @@ const ISLA = {
     },
 
     act2_beach: {
+      sfx: "outrigger",
       title: "The Shore",
       chapter: "Three - Night Falls",
       paragraphs: [
@@ -2746,6 +2796,7 @@ const ISLA = {
     },
 
     act2_lighthouse: {
+      sfx: "whisper",
       title: "The Lighthouse",
       chapter: "Four - The Seal",
       paragraphs: [
@@ -3054,6 +3105,7 @@ const HUMABON = {
     /* ===================== OPENING ===================== */
 
     the_ships: {
+      sfx: "waves",
       title: "Tulo Ka Barko",
       chapter: "One - The Ships",
       art: "covers/scenes/humabon-the_ships.jpg",
@@ -3076,6 +3128,8 @@ const HUMABON = {
     /* ===================== KEY SCENES ===================== */
 
     sandugo: {
+      sfx: "crowd",
+      mood: "feast",
       title: "Ang Blood Compact",
       chapter: "Two - The Compact",
       art: "covers/scenes/humabon-sandugo.jpg",
@@ -3110,6 +3164,7 @@ const HUMABON = {
     },
 
     refuse: {
+      mood: "decision",
       title: "The Refusal",
       chapter: "Two - The Refusal",
       paragraphs: [
@@ -3124,6 +3179,7 @@ const HUMABON = {
     },
 
     sinag: {
+      mood: "decision",
       title: "Sinag",
       chapter: "Two - The Babaylan",
       paragraphs: [
@@ -3139,6 +3195,8 @@ const HUMABON = {
     },
 
     the_baptism: {
+      sfx: "gong",
+      mood: "feast",
       title: "Ang Pagbunyag",
       chapter: "Three - The Baptism",
       art: "covers/scenes/humabon-the_baptism.jpg",
@@ -3158,6 +3216,7 @@ const HUMABON = {
     },
 
     juana_night: {
+      mood: "decision",
       title: "Juana: The Night",
       chapter: "Juana - The Night",
       art: "covers/scenes/humabon-juana_night.jpg",
@@ -3192,6 +3251,7 @@ const HUMABON = {
     },
 
     the_ultimatum: {
+      mood: "tense",
       title: "Ang Ultimatum",
       chapter: "Four - The Ultimatum",
       paragraphs: [
@@ -3209,6 +3269,7 @@ const HUMABON = {
     },
 
     warn_lapu: {
+      mood: "decision",
       title: "The Warning",
       chapter: "Four - The Warning",
       paragraphs: [
@@ -3223,6 +3284,8 @@ const HUMABON = {
     },
 
     the_night_before: {
+      sfx: "crowd",
+      mood: "feast",
       title: "Ang Gabii Sa Wala Pa",
       chapter: "Five - The Night Before",
       art: "covers/scenes/humabon-the_night_before.jpg",
@@ -3242,6 +3305,8 @@ const HUMABON = {
     },
 
     the_battle: {
+      sfx: "arrow",
+      mood: "battle",
       title: "April 27, 1521",
       chapter: "Six - The Battle",
       art: "covers/scenes/humabon-the_battle.jpg",
@@ -3432,6 +3497,7 @@ const HUMABON = {
     /* ===================== FAIL ENDINGS ===================== */
 
     fail_cannon: {
+      sfx: "cannon",
       title: "Ang Cannon Salute",
       chapter: "FAIL",
       paragraphs: [
@@ -3539,6 +3605,7 @@ const PIGAFETTA = {
     /* ===================== OPENING ===================== */
 
     landfall: {
+      sfx: "quill",
       title: "The Known World's Edge",
       chapter: "One - The Edge",
       art: "covers/scenes/pigafetta-landfall.jpg",
@@ -3649,6 +3716,7 @@ const PIGAFETTA = {
     },
 
     journal_night: {
+      sfx: "page",
       title: "The Journal, by Lantern",
       chapter: "Four - The Chronicler",
       paragraphs: [
@@ -3699,6 +3767,7 @@ const PIGAFETTA = {
     },
 
     the_night_before: {
+      sfx: "ship-creak",
       title: "The Night Before",
       chapter: "Six - The Night Before",
       art: "covers/scenes/pigafetta-the_night_before.jpg",
@@ -3719,6 +3788,8 @@ const PIGAFETTA = {
     },
 
     the_battle: {
+      sfx: "cannon",
+      mood: "battle",
       title: "April 27, 1521",
       chapter: "Seven - The Battle",
       art: "covers/scenes/pigafetta-the_battle.jpg",
@@ -3757,6 +3828,7 @@ const PIGAFETTA = {
     },
 
     the_return: {
+      sfx: "ship-bell",
       title: "The Return",
       chapter: "Nine - The Return",
       paragraphs: [

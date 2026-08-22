@@ -758,6 +758,18 @@
     }
   }
 
+  /**
+   * Keep the hamburger's accessible name in sync with the drawer state:
+   * "Open story menu" when closed, "Close story menu" when open.
+   */
+  function reflectSagaAria() {
+    if (!sagaBtn) return;
+    const open = Boolean(sagaDrawer && sagaDrawer.classList.contains("is-open"));
+    sagaBtn.setAttribute("aria-label", open ? "Close story menu" : "Open story menu");
+    sagaBtn.setAttribute("title", open ? "Close story menu" : "Open story menu");
+    sagaBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
   function openSagaDrawer() {
     if (!sagaDrawer || !state.story || !state.story.series) return;
     const series = state.story.series;
@@ -803,6 +815,7 @@
 
     sagaDrawer.classList.add("is-open");
     sagaDrawer.setAttribute("aria-hidden", "false");
+    reflectSagaAria();
     if (sagaPanel) sagaPanel.focus({ preventScroll: true });
 
     // Wire entry clicks.
@@ -819,6 +832,7 @@
     if (!sagaDrawer) return;
     sagaDrawer.classList.remove("is-open");
     sagaDrawer.setAttribute("aria-hidden", "true");
+    reflectSagaAria();
   }
 
   function renderScene(id, opts) {
@@ -836,6 +850,10 @@
       state.visited += 1;
       if (state.history[state.history.length - 1] !== id) state.history.push(id);
     }
+
+    // Tell the ambient bed which scene mood is active (optional node field).
+    // Beds that do not care about moods simply ignore it.
+    if (SRAUDIO) SRAUDIO.setMood(node.mood || "");
 
     const isEnding = Boolean(node.ending);
     const isFail = isEnding && node.ending.tone === "fail";
@@ -871,13 +889,50 @@
       .join("");
 
     let choicesHTML = "";
-    if (node.choices && node.choices.length) {
-      const visible = node.choices.filter(function (c) {
-        return gateMatches(c.requires);
-      });
+    const visibleChoices = node.choices
+      ? node.choices.filter(function (c) {
+          return gateMatches(c.requires);
+        })
+      : [];
+
+    /*
+     * Loop safety net: if this is a non-ending scene and EVERY available
+     * choice (after requires-filtering) would send the player back to a
+     * scene already on their current path, the graph data has trapped them
+     * in a cycle. Do not render the trap; offer a way out instead. The
+     * shipped graphs should never hit this (the validation harness checks
+     * for cycles), so a warning here means new story data has regressed.
+     */
+    if (
+      !isEnding &&
+      visibleChoices.length &&
+      visibleChoices.every(function (c) {
+        return state.history.indexOf(c.next) !== -1;
+      })
+    ) {
+      const loopNext = visibleChoices[0].next;
+      const loopFrom = state.history.indexOf(loopNext);
+      const cyclePath = state.history.slice(loopFrom).concat([loopNext]);
+      console.warn(
+        "[StoryRealm] scene loop trap at " +
+          story.id +
+          "/" +
+          id +
+          ": " +
+          cyclePath.join(" -> ")
+      );
+      choicesHTML =
+        '<p class="scene__loopnote" role="alert">' +
+        "This path loops back - try a different direction." +
+        "</p>" +
+        '<div class="ending__actions">' +
+        '<button id="loopRestartBtn" class="btn btn--primary">Restart story</button>' +
+        '<button id="loopLibraryBtn" class="btn btn--ghost">Back to stories</button>' +
+        "</div>";
+    } else if (node.choices && node.choices.length) {
       choicesHTML =
         '<ul class="scene__choices" role="list">' +
-        visible
+        visibleChoices
           .map(function (c, i) {
             return (
               "<li>" +
@@ -1005,6 +1060,18 @@
       });
       retryBtn.focus({ preventScroll: true });
     }
+
+    // Loop safety net: the fallback buttons shown instead of a trapped
+    // choice list (see the loop check above).
+    const loopRestartBtn = document.getElementById("loopRestartBtn");
+    if (loopRestartBtn) {
+      loopRestartBtn.addEventListener("click", function () {
+        startStory(story.id, { fresh: true });
+      });
+      loopRestartBtn.focus({ preventScroll: true });
+    }
+    const loopLibraryBtn = document.getElementById("loopLibraryBtn");
+    if (loopLibraryBtn) loopLibraryBtn.addEventListener("click", goLibrary);
 
     const journalEnd = document.getElementById("journalBtnEnd");
     if (journalEnd) {
@@ -1245,9 +1312,96 @@
   if (audioBtnLib) audioBtnLib.addEventListener("click", toggleSound);
 
   // Saga sidebar.
-  if (sagaBtn) sagaBtn.addEventListener("click", openSagaDrawer);
+  if (sagaBtn) {
+    sagaBtn.addEventListener("click", function () {
+      if (sagaDrawer && sagaDrawer.classList.contains("is-open")) {
+        closeSagaDrawer();
+      } else {
+        openSagaDrawer();
+      }
+    });
+  }
   if (sagaClose) sagaClose.addEventListener("click", closeSagaDrawer);
   if (sagaBackdrop) sagaBackdrop.addEventListener("click", closeSagaDrawer);
+
+  /*
+   * Saga sidebar - edge-swipe on touch devices (vanilla touch events).
+   * Swiping RIGHT from the left ~30px of the screen opens the drawer;
+   * swiping LEFT (or tapping the backdrop, handled above) closes it.
+   * The gesture needs ~60px of horizontal travel and under ~40px of
+   * vertical travel, so ordinary page scrolling never triggers it.
+   * Listeners stay passive: the page must keep scrolling normally.
+   */
+  const SWIPE_EDGE_PX = 30;
+  const SWIPE_MIN_DX = 60;
+  const SWIPE_MAX_DY = 40;
+  let sagaTouch = null;
+
+  function sagaSwipeAvailable() {
+    return Boolean(
+      state.story &&
+        state.story.series &&
+        gameScreen.classList.contains("is-active") &&
+        !journalEl.classList.contains("is-open")
+    );
+  }
+
+  document.addEventListener(
+    "touchstart",
+    function (e) {
+      sagaTouch = null;
+      if (!sagaSwipeAvailable()) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      sagaTouch = {
+        x: t.clientX,
+        y: t.clientY,
+        open: sagaDrawer.classList.contains("is-open"),
+      };
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchmove",
+    function (e) {
+      if (!sagaTouch) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - sagaTouch.x;
+      const dy = t.clientY - sagaTouch.y;
+      // Vertical-first movement is a scroll attempt: give up on the gesture.
+      if (Math.abs(dy) > SWIPE_MAX_DY && Math.abs(dx) < SWIPE_MIN_DX) {
+        sagaTouch = null;
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchend",
+    function (e) {
+      if (!sagaTouch) return;
+      const start = sagaTouch;
+      sagaTouch = null;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dy) > SWIPE_MAX_DY) return; // this was a scroll
+      if (!start.open) {
+        // Open only from a swipe that began at the left screen edge.
+        if (start.x <= SWIPE_EDGE_PX && dx >= SWIPE_MIN_DX) openSagaDrawer();
+      } else if (dx <= -SWIPE_MIN_DX) {
+        closeSagaDrawer();
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener("touchcancel", function () {
+    sagaTouch = null;
+  }, { passive: true });
   if (sagaLocked) {
     sagaLocked.addEventListener("click", function () {
       if (!mactanSagaComplete()) {

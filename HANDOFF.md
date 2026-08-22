@@ -3,8 +3,8 @@
 Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
-**Branch:** `arena/01a0277b-storyrealm`
-**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla), Story eight (Humabon), Story nine (Pigafetta)
+**Branch:** `arena/01a02981-storyrealm`
+**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla), Story eight (Humabon), Story nine (Pigafetta). Latest pass: per-story audio identity (ambient moods + event SFX), mobile access to the saga sidebar, and the infinite scene-cycle fix (data reroutes + runtime loop guard).
 
 ---
 
@@ -183,46 +183,71 @@ no external services; if `AudioContext` is unavailable or throws, the game plays
 silently.
 
 - **init()** - called on the first user gesture (mobile autoplay rule). Creates
-  the `AudioContext`, a master gain (mute bus), an ambient gain (~0.25) and an
-  SFX gain (~0.15).
+  the `AudioContext`, a master gain (mute bus), an ambient gain (~0.2), an
+  event SFX gain (~0.15), and a UI gain (~0.1).
 - **setMuted(bool) / isMuted()** - mute/unmute, persisted to `localStorage` under
   `storyrealm:audio:v1` as `{ muted: bool }`. Defaults to **muted on first visit**.
 - **playAmbient(storyId)** - starts a looping bed for the story id and crossfades
-  between beds when the player switches stories. **stopAmbient()** fades out when
-  the player returns to the picker.
-- **playSfx(name)** - one of `choice`, `unlock`, `fail`, `secret`, `page`,
-  `wingbeat`, `ghost`.
+  between beds (about 1.4 s) when the player switches stories. **stopAmbient()**
+  fades out when the player returns to the picker.
+- **setMood(mood)** - tells the running bed which scene mood is active. app.js
+  calls it on every scene render with the optional node `mood` field from
+  story.js (default `""`). Only some beds listen (see the table below).
+- **playSfx(name)** - one of the UI cues (`choice`, `unlock`, `fail`, `secret`,
+  routed through the quiet UI bus) or the event one-shots listed below
+  (routed through the event bus).
 - **setTheme(name)** - alias for `playAmbient`, kept for the spec.
 
 Each story defines its own bed in `audio.js` (the `THEMES` map) from simple
 oscillators, filtered brown/pink noise buffers, and slow LFOs so nothing sounds
-robotic:
+robotic. Every one-shot uses a short attack/release envelope and beds crossfade
+over about 1.4 seconds. `prefers-reduced-motion` skips the pulsing drum and
+heartbeat trains entirely (a steady quiet layer remains) and shallows the LFOs.
 
-| story id | bed |
-| --- | --- |
-| `eldermist` | low wind (filtered brown noise), a soft slow ~60 Hz pulse, a distant fog-bell every ~18 s |
-| `mangroves` | cricket-like high chirps, water lapping (pink noise + slow LFO), one soft gong on start |
-| `datu` | low drum heartbeat ~50-70 BPM, ocean waves (brown noise + slow LFO), a bamboo click on stronger beats |
-| `babaylan` | a detuned pad/drone (three detuned sines through a lowpass), a swelling gong every ~20-30 s, a whispered attack/decay chime |
-| `manananggal` | low night wind (filtered brown noise), a slow ~50 Hz heartbeat, an occasional creak/wood squeak, a soft distant dog howl every ~20-30 s |
-| `whitelady` | rain on a tin roof (pink noise + slow LFO), a faint engine hum, distant thunder every ~25-40 s, a soft 3-note pentatonic kalimba motif every ~15-20 s |
-| `isla` | night jungle insects (scattered high chirps), distant ocean (brown noise + slow LFO), a low ~45 Hz sub-bass drone that swells every 30-45 s, a wooden percussion tick every 12-20 s |
-| `humabon` | low ocean waves (brown noise + slow LFO, calmer than the datu bed), a deep rhythmic gong pulse every ~8-12 s, bamboo-flute pentatonic tones with vibrato, distant crowd chatter (filtered white noise bandpass) |
-| `pigafetta` | a distant, calmer ocean (brown noise + slow LFO), ship creaks (low oscillator bends every 10-20 s), quill-on-parchment scratches, a church-bell-like tone every 30-40 s |
+| story id | bed | moods it listens to |
+| --- | --- | --- |
+| `eldermist` | low fog wind (filtered brown noise), pink-noise water laps at the cliff foot, a sub-60 Hz drone (54 Hz) that breathes, a distant lighthouse bell every 18-25 s | - |
+| `mangroves` | night-insect chirps, slow water lapping (pink noise + slow LFO), a soft gong every ~30 s, a sparse bamboo wind-chime cluster every 14-22 s, one gong on start | - |
+| `datu` | ocean waves (brown noise + slow LFO), a scheduled lub-dub war-drum heartbeat that starts at ~60 BPM, a bamboo click on stronger beats, low horn swells | `council` (~72 BPM), `tense` (~82), `battle` (~96 BPM, heavier, horns closer); heartbeat train skipped under reduced motion |
+| `babaylan` | a detuned pad/drone (three detuned sines through a lowpass), a low wind layer under it, a swelling gong every ~20-30 s, a whispered attack/decay chime | - |
+| `manananggal` | dry night wind (filtered brown noise, thinner than eldemist), an occasional creak/wood squeak, a distant dog howl every ~20-30 s, a slow heartbeat that drifts on its own between 50-70 BPM | - |
+| `whitelady` | rain on a tin roof (pink noise + slow LFO), distant thunder every ~25-40 s, a soft 3-note pentatonic kalimba motif every ~15-20 s, a faint engine hum | `drive` - the engine hum fades up only in vehicle scenes, silent on foot |
+| `isla` | night jungle insects (scattered high chirps), distant ocean (brown noise + slow LFO), a ~45 Hz sub-bass drone that swells every 30-45 s, off-rhythm wooden ticks every 12-20 s, an occasional two-note night bird | - |
+| `humabon` | low calm ocean waves, a continuous distant crowd-chatter layer, a rhythmic gong pulse (sine + triangle, long decay), sparse bamboo-flute pentatonic tones with vibrato | `feast` - crowd swells (sandugo, baptism, night-before feast); `decision` - one flute tone on entry; `tense` - gong tightens to 5-7 s; `battle` - gong 3-4.5 s + one low horn swell |
+| `pigafetta` | a distant calm ocean (brown noise + slow LFO), ship creaks every 10-20 s, quill-on-parchment scratches, a church-bell FM tone (carrier + inharmonic modulator) every 30-40 s | `battle` - a battle layer fades in over ~8 s: a quiet timpani pulse (skipped under reduced motion) plus a slowly rising dissonant pad (detuned saws a semitone apart) |
 
-The SFX set also gains a `wingbeat` (a pair of soft low breathy thumps) used by
-the horror story, a `ghost` (a soft upward whole-tone shimmer) used when the
-White Lady appears, a `splash` (a filtered-noise burst with quick decay) used on
-the isla water endings, and a `quill` (a short scratch) for journal-entry
-transitions. A node may carry a `sfx: "name"` cue to override the default ending
-sound for a specific beat (e.g. `sfx: "ghost"` on the appearance and on the E5
-ending, `sfx: "splash"` on E7 and the outrigger FAIL). The humabon story reuses
-the existing `choice`, `unlock`, `fail`, and `ghost` SFX without adding a new
-one.
+**Event SFX per scene.** A node in story.js may declare an optional `sfx`
+field (one event sound, played when the scene renders; silence is valid and
+most scenes stay silent). A node may also declare an optional `mood` field
+that drives `setMood` above. The event sounds registered in `audio.js`:
 
-Beds honour `prefers-reduced-motion` by cutting LFO depth and retriggering. All
-sounds are quiet by design. Choice clicks fire `playSfx("choice")`; a new ending
-fires `unlock` (or `fail` / `secret` for FAIL / mythic endings).
+- shared: `bell`, `waves`, `door`, `rustle`, `whisper`, `splash`, `drum`,
+  `gong`, `sword`, `arrow`, `chant`, `thunder`, `wind`, `wingbeat`,
+  `heartbeat`, `creak`, `tsinelas`, `cannon`, `quill`, `page`
+- whitelady: `rain-heavy`, `jeepney`, `churchbell`
+- isla: `outrigger`, `jungle-night`, `bone`
+- humabon: `crowd`
+- pigafetta: `ship-creak`, `ship-bell`
+
+Current wiring (grep `sfx:` in story.js for the truth): eldemist - harbor
+`waves`, lighthouse_door `door`, ship_aldric `bell`; mangroves - santelmo
+`rustle`, balete `splash`, engkanto_talk `whisper`; datu - council `gong`,
+night + battle `drum`, shallows `sword`, inland `arrow`; babaylan - omen
+`chant`, deeper_ritual `gong`, night_before `wind`, battle_healer `thunder`;
+manananggal - the_split `heartbeat`, marta_night1 + kardo_interrupt
+`wingbeat`, liza_night1 `tsinelas`, clara_taunt `creak`; whitelady -
+last_trip + ending_kapalit `ghost`, bebong_drive `jeepney`, bebong_curve
+`rain-heavy`, carmela_2 `thunder`, plaza_convergence `churchbell`; isla -
+stranded `jungle-night`, act1_hut `bone`, act2_beach `outrigger`,
+act2_lighthouse `whisper`, ending_e7 + fail_outrigger `splash`; humabon -
+the_ships `waves`, sandugo + the_night_before `crowd`, the_baptism `gong`,
+the_battle `arrow`, fail_cannon `cannon`; pigafetta - landfall `quill`,
+journal_night `page`, the_night_before `ship-creak`, the_battle `cannon`,
+the_return `ship-bell`.
+
+Choice clicks fire `playSfx("choice")`; a new ending fires `unlock` (or
+`fail` / `secret` for FAIL / mythic endings), unless the node carries its
+own `sfx` cue, which overrides the default ending sound.
 
 **Speaker UI.** A speaker icon button (`🔊`/`🔇`) appears in the game top bar and
 floating top-right on the picker. It toggles `setMuted`, reflects state, shows a
@@ -520,6 +545,19 @@ currently-playing story is highlighted. Tapping an entry closes the drawer and
 starts that story (resuming its save if present). Clicking the backdrop,
 pressing Escape, or tapping the close button closes it.
 
+**Mobile access (three ways to open).** The hamburger is visible on every
+viewport and keeps a 40x40px (2.5rem) tap target even inside the 560px
+media query, with `aria-label` / `aria-expanded` toggling between "Open
+story menu" and "Close story menu"; the button toggles the drawer. On touch
+devices an edge-swipe also works: swiping right from the left ~30px of the
+screen opens the drawer, and swiping left (or tapping the backdrop) closes
+it. The gesture is vanilla `touchstart` / `touchmove` / `touchend` on
+passive listeners and needs ~60px of horizontal travel with under ~40px of
+vertical travel, so ordinary scrolling never triggers it. Escape closes the
+drawer on desktop. The first-time pulse hint plays on the hamburger on
+mobile too (still disabled under `prefers-reduced-motion`). Standalone
+stories show no hamburger at all.
+
 **Locked fifth frame.** Below a divider sits the saga finale lock: a dark oval
 silhouette with a `?` and "Walk all four roads." Before the player has completed
 the other three Mactan POVs it stays locked (tapping it does a tiny shake); once
@@ -536,11 +574,47 @@ series grouping appears, per the spec.
 
 **Files touched.** `index.html` (the hamburger button + `#sagaDrawer` markup),
 `styles.css` (the `.sagadrawer*` / `.sagaentry*` block), `app.js` (DOM refs,
-`seriesStories`, `updateSagaButton`, `openSagaDrawer`, `closeSagaDrawer`, the
-saga hint key, and the event wiring), and `story.js` (the four `seriesOrder` /
-`sagaName` / `portrait` / `sagaInitials` fields plus the four portrait images
-in `covers/portraits/`). Should future stories need this, they only add the
+`seriesStories`, `updateSagaButton`, `openSagaDrawer`, `closeSagaDrawer`,
+`reflectSagaAria`, the passive edge-swipe listeners, the saga hint key, and
+the event wiring), and `story.js` (the four `seriesOrder` / `sagaName` /
+`portrait` / `sagaInitials` fields plus the four portrait images in
+`covers/portraits/`). Should future stories need this, they only add the
 `series` + `seriesOrder` + `sagaName` + `portrait` fields.
+
+## Scene-graph loop guard
+
+Two stories shipped with a soft cycle: a choice could return the player to a
+scene already on their current path (mangroves had a lola -> lola_story ->
+pens -> lola triangle, babaylan a warn_lapu -> warn_humabon -> wait_shore ->
+warn_lapu triangle), so a player could loop forever. Both were fixed in the
+data by rerouting one backward edge per triangle so every path moves forward:
+
+- mangroves: the pens scene's "Ask Lola Ising about the beads first" (back to
+  lola) became "Carry the beads in and ask the lights themselves" (forward to
+  santelmo). Trade-off, noted in PR #5: the pens-first route no longer picks
+  up the salt item, so the salt-and-ginger ending is reached from the Lola
+  route or a replay instead.
+- babaylan: warn_humabon's "Leave in disgust, before the arithmetic swallows
+  you" now goes to night_before instead of wait_shore (text unchanged). Every
+  route keeps full ending access; the shore scene is still reachable from
+  omen and deeper_ritual.
+
+**Runtime safety net (app.js).** While rendering a non-ending scene, if every
+available choice (after `requires` filtering) points at a node already in the
+current playthrough `history`, the trap is not rendered. Instead the scene
+shows a small notice, "This path loops back - try a different direction.",
+with "Restart story" and "Back to stories" fallback buttons, and a
+`console.warn` logs the exact cycle (easy to catch in devtools if future
+story data regresses). Endings, FAIL retries, and item gates are unaffected;
+the shipped graphs should never trip the net (the validation harness checks
+for cycles structurally).
+
+**Validation.** The graph validator now includes a path-tracked DFS cycle
+check (a non-ending choice edge back onto the current path is a cycle) and a
+gate-aware playthrough explorer (item states included, `saga_complete` seeded
+as a possible pigafetta entry state) that also asserts no reachable state has
+zero visible choices. Current state: 0 cycles found across 9 stories, 0 dead
+ends, all endings playable on every story.
 
 ## Architecture
 
@@ -591,8 +665,9 @@ exists in the story graph. **If you change node ids in `story.js`, existing
 saves for that story self-invalidate rather than crashing** - that is deliberate.
 If you change the shape of the save object itself, bump `SAVE_VERSION`.
 
-`history` is recorded but not yet used. It exists so a "go back one scene"
-feature can be added without a save migration.
+`history` is recorded and is read by the scene-graph loop guard (see the
+"Scene-graph loop guard" section below). It also still exists so a "go back
+one scene" feature can be added without a save migration.
 
 ### Endings journal format
 
@@ -684,7 +759,10 @@ assertions across Phase 1 and Phase 1.5, all passing:
 A static graph validator also confirmed: no dangling `next` targets, no
 unreachable nodes, no dead ends, no ending node carrying choices, and no
 `requires` referencing an item that is never granted. Worth re-running that
-check whenever the story graph is edited.
+check whenever the story graph is edited. It now also includes the
+path-tracked cycle check and the gate-aware playthrough explorer described
+in the "Scene-graph loop guard" section (current output: 0 cycles found
+across 9 stories).
 
 ---
 
