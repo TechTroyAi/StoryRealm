@@ -2,12 +2,13 @@
 
 A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later.
 
-Two stories ship today:
+Three stories ship today:
 
 | Story | Setting | Endings |
 | --- | --- | --- |
 | **The Lantern of Eldermist** | A fog-bound northern fishing village and a keeper who never came home | 5 (3 serious, 2 FAIL) |
 | **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 7 (5 serious, 2 FAIL) |
+| **The Datu's Refusal** | Mactan, April 1521. Three ships on the horizon and a datu who will not kneel | 8 (5 serious, 3 FAIL) |
 
 Everything runs on **local content**. No external AI API is wired up, no backend, no secrets committed.
 
@@ -49,6 +50,7 @@ StoryRealm/
 ├── covers/
 │   ├── eldermist.jpg   # Cover art - The Lantern of Eldermist
 │   ├── mangroves.jpg   # Cover art - The Mangroves Remember
+│   ├── lapulapu.jpg    # Cover art - The Datu's Refusal
 │   ├── scenes/         # Key scene illustrations (5 per story)
 │   └── endings/        # One illustration per ending
 ├── HANDOFF.md          # Current project state and next steps
@@ -199,6 +201,7 @@ remember your place.
 ## Roadmap ideas (not yet built)
 
 - More stories, and a filter or search once the library grows
+- The rest of the Mactan saga: Humabon, Pigafetta and the babaylan as separate POV stories
 - An in-story back button using the recorded `history` array
 - WebP art with JPEG fallback to halve the image payload
 - Ambient audio per story
@@ -220,7 +223,14 @@ remember your place.
 
 ## Credits
 
-Cover art for both stories was AI-generated for this project.
+Cover art for all three stories was AI-generated for this project.
+
+*The Datu's Refusal* is the first entry in the Mactan saga and follows Lapu-Lapu
+through the days around 27 April 1521. It stays close to the historical record on
+most routes, with one optional path into folklore. It is a dramatization, not a
+textbook: dialogue, the council scene and the babaylan are invented, and the
+Cebuano lines are written to sit naturally beside the English rather than to
+teach the language. Sources broadly follow Pigafetta's account of the battle.
 
 *The Mangroves Remember* draws on Philippine coastal folklore - the courtesy
 phrase *tabi-tabi po*, santelmo lights, engkanto of the balete, and the idea of

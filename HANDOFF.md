@@ -12,9 +12,9 @@ Current project state, decisions, and what to pick up next.
 
 StoryRealm is a static, dependency-free interactive-fiction site. Phase 0 (the
 MVP) shipped a single story. Phase 1 turned it into a small **library** with a
-second story, persistent progress, and cover art. Phase 1.5 adds a collectible
+second story, persistent progress, and cover art. Phase 1.5 added a collectible
 **endings journal**, illustrated key scenes, and four joke **FAIL endings**
-with instant retry.
+with instant retry. A third story, *The Datu's Refusal*, opens the Mactan saga.
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -90,6 +90,73 @@ Ordered by emotional weight; this is the grouping order in the journal.
 it without touching CSS.
 
 ---
+
+## Story three - *The Datu's Refusal* (the Mactan saga)
+
+Added after Phase 1.5. Mactan, April 1521, played as Lapu-Lapu. 22 nodes,
+8 endings, roughly 8 to 10 minutes per route. Accent `#a83232`, a deep
+royal red chosen to read as pre-colonial nobility and to stay distinct
+from Eldermist gold and Mangroves green.
+
+It is the first entry in a planned four-POV saga, so the story object
+carries two new optional metadata fields:
+
+```js
+saga:   "The Battle of Mactan, 1521",
+series: "The Battle of Mactan, 1521",
+```
+
+Both hold the same string. `saga` is the intended name; `series` is a
+duplicate alias so that whichever one a future picker groups on, it works
+without touching the story files. Nothing reads these fields yet - the
+picker is deliberately unchanged. They are metadata waiting for a UI.
+
+**Endings.** Five serious, three FAIL:
+
+| id | tone | ending |
+|---|---|---|
+| `end_victor` | triumphant | The Victor of Mactan (canon) |
+| `end_pride` | tragic | The Price of Pride |
+| `end_longgame` | bittersweet | The Long Game |
+| `end_diwata` | mysterious | The Diwata's Bargain (secret) |
+| `end_burned` | bleak | Mactan Burned |
+| `fail_feast` | fail | The Feast of Friendship (retry -> `feint`) |
+| `fail_arnis` | fail | Arnis vs Cannon (retry -> `battle`) |
+| `fail_carlos` | fail | Don Carlos (retry -> `friar`) |
+
+**The secret route.** `end_diwata` is gated with the existing item system
+rather than any new mechanic. The babaylan at the balete shrine offers a
+gourd (`item: "handog"`). Carrying it reveals a rite choice on `night` and
+the offering choice on `battle`; without it neither option renders at all,
+so the ending cannot be stumbled into. `handog` is the story's only item.
+
+**History and licence taken.** The spine is faithful: Humabon's blood
+compact and conversion, the ultimatum, the boats anchoring too far out,
+armored men wading a reef at low tide, the attack on the legs, Magellan
+covering the retreat. Invented: all dialogue, the council scene, the
+babaylan, and every non-canon route. `end_diwata` is openly folkloric.
+Cebuano and Spanish or Latin lines are short and always glossed by
+surrounding English, so a reader who speaks neither never loses the
+thread.
+
+### Saga design note - adding the other POVs
+
+Future POVs (Humabon, Pigafetta, the babaylan) should each be a **separate
+story object** in `story.js`, not extra branches inside this one. Each one:
+
+- gets its own `id`, cover, accent and node graph
+- repeats the identical `saga` / `series` string so they group later
+- keeps its own endings, journalled the same way with the same tone badges
+- retells the same three days from a different angle, so the same events
+  should stay factually consistent between stories even when the
+  characters read them differently
+
+The intended payoff is a fifth "true" ending unlocked only when all four
+POVs have been completed. That unlock does not exist yet. When it is
+built, the natural place is a check over the existing
+`storyrealm:endings:v1` store, since it already records completion per
+story and per ending, and a saga-level entry can be written into the same
+structure without a schema bump.
 
 ## Architecture
 
@@ -244,8 +311,8 @@ Rough priority order:
    testing matters, add `tests/` plus a dev-only `package.json`; keep the
    runtime itself dependency-free.
 2. **No back button in-story.** `history` is already persisted for this.
-3. **Art is JPEG only.** All 23 images were resized and recompressed to sit
-   under 200 KB each (about 3.8 MB total). WebP with a JPEG fallback would cut
+3. **Art is JPEG only.** All 33 images were resized and recompressed to sit
+   under 200 KB each (about 5.4 MB total). WebP with a JPEG fallback would cut
    that roughly in half.
 4. **No swipe gesture in the journal.** It is a vertical scroll list with a tap
    through to detail, which was the simplest thing that works well on mobile.
@@ -260,6 +327,21 @@ Rough priority order:
    offline and request-free.
 
 ---
+
+### Outstanding art
+
+Four illustrations for *The Datu's Refusal* are not in the repo yet, because the
+image tool is capped at ten generations per turn and this story needs fourteen:
+
+- `covers/endings/lapulapu-end_burned.jpg`
+- `covers/endings/lapulapu-fail_feast.jpg`
+- `covers/endings/lapulapu-fail_arnis.jpg`
+- `covers/endings/lapulapu-fail_carlos.jpg`
+
+`story.js` already points at all four paths. Until the files land, those four
+endings render the gradient placeholder with the ending title, which is the same
+fallback that covers any broken image. This is verified by test, not assumed.
+Dropping the files in at those exact paths is the only step needed.
 
 ## Ground rules carried forward
 
