@@ -451,35 +451,13 @@ Rough priority order:
 
 ---
 
-### Outstanding art
+### Art status
 
-The image tool is capped at ten generations per turn.
-
-Four illustrations for *The Datu's Refusal* remain outstanding (unchanged):
-
-- `covers/endings/lapulapu-end_burned.jpg`
-- `covers/endings/lapulapu-fail_feast.jpg`
-- `covers/endings/lapulapu-fail_arnis.jpg`
-- `covers/endings/lapulapu-fail_carlos.jpg`
-
-All six *The Babaylan's Omen* ending illustrations are now in (E1 through E5 plus
-the three FAIL). The cover and all five key scenes for that story are also in.
-
-For *Ang Nanay Kong Manananggal*, the cover, all four key scenes, and six of the
-seven serious endings are in. Still outstanding (they render the gradient
-placeholder until they land):
-
-- `covers/endings/manananggal-e7_inheritance.jpg`
-- `covers/endings/manananggal-f1_spilled_salt.jpg`
-- `covers/endings/manananggal-f2_vhs.jpg`
-- `covers/endings/manananggal-f3_kodak.jpg`
-- `covers/endings/manananggal-f4_wrong_lola.jpg`
-- `covers/endings/manananggal-f5_vengeance.jpg`
-
-`story.js` already points at all of these paths. Until the files land, those
-endings render the gradient placeholder with the title, which is the same
-fallback that covers any broken image. This is verified by test, not assumed.
-Dropping the files in at those exact paths is the only step needed.
+All referenced illustrations are in. **Every referenced image across all five
+stories resolves on disk (70 / 70).** The cover, all key scenes, and all endings
+for *The Datu's Refusal*, *The Babaylan's Omen*, and *Ang Nanay Kong
+Manananggal* are complete. The image tool is capped at ten generations per turn,
+so future art batches should be split across turns as needed.
 
 ## Ground rules carried forward
 
