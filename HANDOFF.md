@@ -663,13 +663,15 @@ Rough priority order:
 
 ### Art status
 
-The eight stories that predate *Ang Tigsulat* resolve 123 / 123 on disk.
-*Ang Tigsulat: The Chronicler's Voyage* adds 18 references (cover, 6 key scenes,
-7 endings, 4 FAIL vignettes). The cover, five key scenes (the battle scene is
-still pending), and e1-e3 are in; the remaining 9 render the CSS gradient
-placeholder until generated. The image tool caps at ten generations per turn, so
-future art batches should be split across turns as needed. The four main Mactan
-POVs are complete; any future Mactan-adjacent stories are spinoffs.
+Every referenced image across all nine stories is now in. **Every referenced
+image resolves on disk (141 / 141).** The cover, all key scenes, and all endings
+for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
+*Ang Babaeng Nakaputi*, *Ang Isla: Gabi ng mga Aswang*, *Ang Kasabotan ni
+Humabon*, and *Ang Tigsulat: The Chronicler's Voyage* are complete. No runtime
+gradient placeholders are needed for any ending or scene. The image tool caps at
+ten generations per turn, so future art batches should be split across turns as
+needed. The four main Mactan POVs are complete; any future Mactan-adjacent
+stories are spinoffs.
 
 ## Ground rules carried forward
 
