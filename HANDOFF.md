@@ -465,22 +465,21 @@ Four illustrations for *The Datu's Refusal* remain outstanding (unchanged):
 All six *The Babaylan's Omen* ending illustrations are now in (E1 through E5 plus
 the three FAIL). The cover and all five key scenes for that story are also in.
 
-For *Ang Nanay Kong Manananggal*, the cover and three key scenes are in
-(`the_split`, `marta_night1`); `liza_albularyo` failed to render and the rest are
-still outstanding:
+For *Ang Nanay Kong Manananggal*, the cover, all four key scenes, and six of the
+seven serious endings are in. Still outstanding (they render the gradient
+placeholder until they land):
 
-- `covers/scenes/manananggal-liza_albularyo.jpg`
-- `covers/scenes/manananggal-clara_night1.jpg`
-- `covers/scenes/manananggal-kardo_night1.jpg`
-- `covers/scenes/manananggal-night_three.jpg`
-- 7 ending images (`manananggal-e1_salt` ... `manananggal-e7_inheritance`)
-- 5 FAIL vignettes (`manananggal-f1_spilled_salt` ... `manananggal-f5_vengeance`)
+- `covers/endings/manananggal-e7_inheritance.jpg`
+- `covers/endings/manananggal-f1_spilled_salt.jpg`
+- `covers/endings/manananggal-f2_vhs.jpg`
+- `covers/endings/manananggal-f3_kodak.jpg`
+- `covers/endings/manananggal-f4_wrong_lola.jpg`
+- `covers/endings/manananggal-f5_vengeance.jpg`
 
 `story.js` already points at all of these paths. Until the files land, those
-scenes / endings render the gradient placeholder with the title, which is the same
+endings render the gradient placeholder with the title, which is the same
 fallback that covers any broken image. This is verified by test, not assumed.
-Dropping the files in at those exact paths is the only step needed (the
-`manananggal-liza_albularyo` scene should be retried next turn).
+Dropping the files in at those exact paths is the only step needed.
 
 ## Ground rules carried forward
 
