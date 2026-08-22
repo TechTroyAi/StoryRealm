@@ -1131,10 +1131,418 @@ const DATU = {
 };
 
 /* ==========================================================================
+   Story four - The Babaylan's Omen
+   Second entry in the Mactan saga, played as Babaylang Sinag. Historical
+   spine with one explicitly folkloric route into the sea.
+   ========================================================================== */
+
+const BABAYLAN = {
+  id: "babaylan",
+  title: "The Babaylan's Omen",
+  saga: "The Battle of Mactan, 1521",
+  series: "The Battle of Mactan, 1521",
+  tagline: "She saw fire walking on water.",
+  blurb:
+    "Three days before the ships arrive, Babaylang Sinag reads an impossible omen: fire walking on water, and a god nailed to a tree. No one listens. What she chooses to remember will outlive empires. Eight endings.",
+  cover: "covers/babaylan.jpg",
+  accent: "#6b5bd6",
+  tags: ["Historical", "Filipino", "Mactan Saga", "8 endings", "9 min read"],
+  start: "omen",
+
+  nodes: {
+    /* ===================== ACT ONE - THE OMEN ===================== */
+
+    omen: {
+      title: "The Omen in the Blood",
+      chapter: "One - The Omen",
+      art: "covers/scenes/babaylan-omen.jpg",
+      artAlt:
+        "A babaylan kneeling before a carved offering bowl at dusk, smoke rising straight, a distant fire on the horizon",
+      paragraphs: [
+        "On the third evening before the strange ships are due, Babaylang Sinag kneels in the sand at the edge of the village and lays out the offering bowl of carved coconut husk. The sun goes down behind the balete, and the smoke of the pagdiwata rises in a straight column, unbroken by wind, which is the first sign that something has already made up its mind about her.",
+        "She has done this ritual so many times that her hands work without her. The rice, the betel, the ginger, a few drops of her own blood drawn from the heel of her palm. She reads what the entrails are not saying, which is the part of divination no one can be taught - and what she sees is impossible, twice over.",
+        "Fire walking on water. Flame that does not burn the sea but strides across it, carried on legs of iron. And beneath the flame, a god nailed to a tree, the face of it turned toward her with a patience older than any of her ancestors. She rises, shaken, and her hands are not steady for the first time in fifty years.",
+        "Her apprentice, a girl of about thirteen named Alon, touches her elbow. *Unsa?* she asks. What is it? *Nakita ba nimo ang dili...* Did you see the thing that cannot be? Sinag looks at the fire, then at the sea, and knows she cannot tell the girl the whole truth. She does not yet know it herself.",
+      ],
+      choices: [
+        { text: "Sail to Mactan. Warn Lapu-Lapu at once", next: "warn_lapu" },
+        { text: "Sail to Cebu. Warn Humabon - he has always listened", next: "warn_humabon" },
+        { text: "Go to the shore alone and wait for whatever comes", next: "wait_shore" },
+        {
+          text: "Perform the deeper ritual. Open the way to the sea diwata",
+          next: "deeper_ritual",
+        },
+      ],
+    },
+
+    warn_lapu: {
+      title: "The Refusal",
+      chapter: "Two - The Refusal",
+      art: "covers/scenes/babaylan-warn_lapu.jpg",
+      artAlt:
+        "An elderly babaylan speaking urgently to a datu sharpening a kampilan at a forge, lit by firelight",
+      paragraphs: [
+        "She finds Lapu-Lapu at the forge in the last light, sharpening his kampilan along the whole of its length with a whetstone and water, the way a man might polish something he intends to keep for a very long time. He does not look up when she arrives; he knows the weight of her step.",
+        "*Ngano mianhi ka, Nanay?* he says. Why have you come, Mother? He has called her that since she delivered him forty years ago, when his mother died in the birthing and there was nobody else to catch him. *Tatia,* she says. Listen. And she tells him what she saw: fire on the water, a god on a tree, ships that carry their own storm.",
+        "He sets the whetstone down. That is how much it matters, and she notes it. *Mga pari ug mga kasabotan,* he says, and the word for omens is not unkind, only distant. Omens are for the priests and the treaties are for the chiefs. What he has, he says, is a reef, a low tide, and an island full of people who will not kneel because they have never had to. *Bisan unsa ang makita sa babaylan, ang makig-away sa Mactan.* Whatever the babaylan sees, Mactan will fight.",
+        "He is respectful. That is what wounds her, more than if he had shouted. He was the baby she caught, and he will not mock her, and he will not believe her either. *Kon ang imong mga diwata makapugong sa ilang kanyon,* he says, *pugngi sila. Ako, ang baho sa asin akong kontra.* If your spirits can stop their cannon, stop them. Mine, I will fight in the salt.",
+      ],
+      choices: [
+        { text: "Urge him to prepare for war. Push him to see it coming", next: "night_before" },
+        { text: "Urge diplomacy - send an embassy, a treaty, anything", next: "night_before" },
+        {
+          text: "Give him an anting-anting",
+          next: "night_before",
+          item: "anting_anting",
+        },
+        { text: "Accept his decision. Let your feet carry you to Humabon", next: "warn_humabon" },
+      ],
+    },
+
+    warn_humabon: {
+      title: "The Curious Rajah",
+      chapter: "Two - The Curious Rajah",
+      paragraphs: [
+        "Cebu is already busy with welcome. Gifts are being carried to the waterfront in baskets, and the Rajah's own wife, Hara Humamay, is having the younger women taught a song in a language no one in the room yet understands. She has begun asking, Sinag is told, about the foreign god - three persons in one, a mother who is a virgin, a son who is both dead and alive.",
+        "Humabon receives her on the veranda with a small clay cup of tuba and the air of a man who has already done his arithmetic. He does not ask about the omen. He asks about the ships, about their cannons, about the distant king who cannot possibly count so far. *Unsa ang gusto nila?* he asks, and there is no fear in it. What do they want?",
+        "Sinag understands she has brought the warning to the wrong man. Not because he is stupid; because he sees power, and power is the only thing in this world he has ever trusted, and he has decided that the wise thing to do is to stand close enough to the fire to touch it before it grows.",
+        "Behind him, on the stairs, a thin friar in sandals waits with his hands folded - patient, correct, and glad of any interruption.",
+      ],
+      choices: [
+        { text: "Argue the old gods are stronger than their single one", next: "night_before" },
+        { text: "Ask him what the foreigners really want", next: "meet_friar" },
+        { text: "Accept the invitation to meet their friar", next: "meet_friar" },
+        { text: "Leave in disgust, before the arithmetic swallows you", next: "wait_shore" },
+      ],
+    },
+
+    meet_friar: {
+      title: "The Friar's Cross",
+      chapter: "Three - The Friar's Cross",
+      art: "covers/scenes/babaylan-meet_friar.jpg",
+      artAlt:
+        "A Spanish friar holding up a wooden crucifix before a babaylan in a forest clearing, two worlds facing each other",
+      paragraphs: [
+        "Father Valderrama sets the little wooden crucifix into the fork of a cut branch and folds his hands, and the clearing goes very quiet. It is a well-made thing, Sinag notices, and it has not been carved by a man who was bored. *La salvacion,* he says. Salvation. He speaks slowly, as he does to anyone he believes to be a soul unformed, and he is good at it, in the way a fisherman is good at reading water.",
+        "She looks at the small carved figure on the wood and the omen blooms behind her eyes again: a god nailed to a tree. Always the tree. The smoke had shown her this, and now here it is in a clearing, three fingers tall, and the friar is asking her what she believes happens to the dead.",
+        "She answers him plainly, in her own tongue and his, haltingly at the edges. The diwata of the sea, the anito of the balete, the dead who are not gone but only living in the other room. He listens, and nods, and then he offers the crucifix to her and says *amo,* and *sa Dios,* and she realizes they are both using the same word - and that the word means a different thing in each of their mouths.",
+        "It is the closest two faiths can come to understanding each other, which is also the furthest two faiths can be. She takes the cross in her hands. It is warm in a way that has surprised her, and she is not sure whether she is holding a truth or a very well-made story.",
+      ],
+      choices: [
+        { text: "Listen politely, and leave", next: "night_before" },
+        { text: "Challenge him to a theological contest, one cup at a time", next: "fail_tuba" },
+        { text: "Try to blend the teachings, to keep both alive", next: "aftermath_syncretist" },
+        { text: "Declare him a fraud and walk out", next: "night_before" },
+      ],
+    },
+
+    deeper_ritual: {
+      title: "The Sea Diwata",
+      chapter: "Two - The Deeper Ritual",
+      art: "covers/scenes/babaylan-deeper_ritual.jpg",
+      artAlt:
+        "A babaylan waist-deep in dark sea water at midnight as a glowing diwata rises in front of her",
+      paragraphs: [
+        "At midnight Sinag wades into the water alone, past where the fishermen say the bottom drops, until the sea is at her waist and the moon is a coin she could reach if she really wanted a thing she does not want. She carries no bowl tonight. The sea does not want a bowl. She has never been this far out in her own life, and she has lived by the sea for fifty years.",
+        "She speaks the older names, the ones that are not taught, the ones that have to be said with the mouth full of salt or not at all. The water around her goes from warm to cold to warm again, which is wrong, and the small waves stop moving in the particular way of a tide that is listening.",
+        "Then the diwata of the Visayas Sea rises in front of her - not a woman, not a fish, not anything she could name for certain - and Sinag understands that she is being seen the way a person is seen by the ocean, and that she is terribly small, and that the ocean is being patient. She is shown a vision: a hundred years of crosses, churches, prayers in a tongue that is not hers, and underneath it all, humming, the old ways surviving in chants, in food, in the way a grandmother blesses a child's forehead with salt water.",
+        "*Kini nga kanta dili mamatay,* the diwata says. This song will not die. *Panawag ka sa panahon sa gubat, ug ang dagat motubag.* Call me in the time of war, and the sea will answer. *Apan ang matag gasa sa dagat, ang dagat nagkolekta.* But every gift the sea gives, the sea collects. Sinag knows the bond is not a gift. It is a debt. *Akong dawaton,* she says. I will accept it.",
+      ],
+      choices: [
+        {
+          text: "Take the bond, and go warn Lapu-Lapu",
+          next: "warn_lapu",
+          item: "diwata_bond",
+        },
+        {
+          text: "Take the bond, and go to Humabon in Cebu",
+          next: "warn_humabon",
+          item: "diwata_bond",
+        },
+        {
+          text: "Take the bond, and wait on the shore",
+          next: "wait_shore",
+          item: "diwata_bond",
+        },
+        {
+          text: "Take the bond, and prepare alone for what is coming",
+          next: "night_before",
+          item: "diwata_bond",
+        },
+      ],
+    },
+
+    wait_shore: {
+      title: "The Shore",
+      chapter: "Two - The Shore",
+      paragraphs: [
+        "Sinag waits on the Mactan shore for three days, and the sea, which has been her whole life, teaches her what waiting is. The island does not know it is about to enter a story. The children fish. The women pound rice. Nobody looks at the horizon the way she does.",
+        "On the third morning the ships come over the lip of the world. They are closer now, and she can see the square shape of them, the color of them, the way they do not sail so much as advance. She waits to see the smaller boats, and then the men wading ashore through the shallows with a cross raised in front of them.",
+        "A young Spanish sailor wades up the beach ahead of the others, boots full of water, and stops a respectful distance away. She has seen fear in enough men to know he is trying to hide it. He digs in his pouch and holds out a hard biscuit, and says something that might be an offer and might be a question, and looks at her as if she is the strangest thing he has met in nine thousand leagues.",
+        "The bread is white. It is the color of the churches she has seen in her vision. She watches the sailor's hand, and the sea around her, and the future she has been promised.",
+      ],
+      choices: [
+        { text: "Take the bread, and speak with him", next: "night_before" },
+        { text: "Refuse, and walk away", next: "night_before" },
+        { text: "Return to Lapu-Lapu, and tell him what has landed", next: "warn_lapu" },
+        { text: "Throw the bread into the sea, as a gift to the water", next: "night_before" },
+      ],
+    },
+
+    night_before: {
+      title: "Night Visions",
+      chapter: "Three - Night Visions",
+      paragraphs: [
+        "The night before the fighting, the island does not sleep. Fires burn along the beach, and the men are too loud and the women are too quiet, and someone is sharpening something over and over in the dark. Sinag sits apart, where the sand is cold and the waves are slow.",
+        "She does not close her eyes. When she does, she sees them - the young men of Mactan, the ones who will not see the next sun, standing behind her like a line of her own grandchildren, patient, waiting. There is no fear in their faces. That is the worst part. They have already made their peace, and left her behind to carry it.",
+        "Twice, she sees something move in the water just beyond the firelight - the glint of a coin, or the face of a woman, or only the moon on the tide. She cannot tell whether it is the sea diwata answering her, or only the sea being the sea, but she stands a little straighter all the same.",
+        "And once, late, she feels a presence at her fire that is not a warrior: a shape she knew as a baby, sitting hunched and heavy with the weight of what he has chosen, not asking her for anything, only letting her see that he is afraid and will go forward anyway.",
+      ],
+      choices: [
+        { text: "Sleep, and be ready in the dark", next: "battle_healer" },
+        {
+          text: "Call on the sea diwata one last time",
+          next: "battle_healer",
+          requires: "diwata_bond",
+        },
+        {
+          text: "Let Lapu-Lapu find you at the fire",
+          next: "battle_healer",
+          requires: "anting_anting",
+        },
+        { text: "Whisper the friar's words as a curse", next: "fail_pronunciation" },
+      ],
+    },
+
+    /* ===================== ACT FOUR - MACRAN ===================== */
+
+    battle_healer: {
+      title: "The Battle From The Shore",
+      chapter: "Four - Mactan",
+      art: "covers/scenes/babaylan-battle_healer.jpg",
+      artAlt:
+        "A babaylan kneeling over a wounded warrior at the edge of the shallows as battle rages in the background",
+      paragraphs: [
+        "It begins at dawn, in the shallows, and it is worse than her vision and stranger than her hope. Sinag works at the edge of the water where the wounded are carried, binding spear wounds with clean cloth, singing the old chants over the boys whose eyes have gone far away. The chants are not magic. They are only what a grandmother does when there is nothing else to do.",
+        "She sees Lapu-Lapu go in with the first line, and she watches him the way she has watched him all his life. He goes toward the man in the armor who is still walking straight in the dragging water, and for a while she cannot tell which of them will fall.",
+        "The battle moves in a kind of terrible weather. The noise of it is mostly the water and the men, not the iron. And there at the shore, with a dying warrior's head in her lap and the sea coming to her knees, she understands that she is holding a choice, and that it is the last one she will get to make for herself.",
+        "Behind her, the sacred balete stands where it has always stood. Ahead of her, the sea waits, with a debt still owed. And over the ridge she cannot see, the mountains keep their old silence.",
+      ],
+      choices: [
+        { text: "Keep tending the wounded. Sing the old chants over them", next: "aftermath_witness" },
+        { text: "Take up a spear and wade into the fight", next: "aftermath_last" },
+        {
+          text: "Call on the sea diwata",
+          next: "aftermath_diwata",
+          requires: "diwata_bond",
+        },
+        {
+          text: "Call on whatever spirit answers",
+          next: "fail_tikbalang",
+          requires: "!diwata_bond",
+        },
+        { text: "Flee to the mountains before the killing reaches you", next: "aftermath_exile" },
+      ],
+    },
+
+    /* ===================== SERIOUS ENDINGS ===================== */
+
+    aftermath_witness: {
+      title: "The Witness",
+      chapter: "Ending",
+      art: "covers/endings/babaylan-e1_witness.jpg",
+      artAlt:
+        "An old woman whispering to a child at dusk, a church visible far in the background",
+      paragraphs: [
+        "It is not that she does not grieve. She grieves the whole of it, in the years that follow, in the way of a person who has outlived her own village. But Babaylang Sinag understands, at the edge of the shallows, that the conquest is coming and that she cannot fight it by fighting. So she chooses to remember.",
+        "For the rest of her life she teaches the old chants, and they come out sounding like lullabies, because that is the safest way to carry something that must not be overheard. The genealogies, the prayers, the true names of the diwata - all of it folded into songs a mother sings to a child who is almost asleep.",
+        "Three hundred and thirty-three years later, in a Catholic school that has never heard of Mactan, a girl named Maria hums one of the old songs under her breath while her teacher's back is turned. She does not know what the words mean, not precisely. She only knows that when she hums them, the sea in her bones feels a little less far away.",
+        "The diwata's promise was kept, in the only way a promise can be kept by a people who were told to stop being themselves. *Kini nga kanta dili mamatay.* This song will not die.",
+      ],
+      ending: {
+        tone: "mysterious",
+        label: "Ending - The Witness",
+        art: "covers/endings/babaylan-e1_witness.jpg",
+        recap:
+          "She chose to remember, and for three centuries the old names survived in lullabies.",
+        hint:
+          "Some people survive a war by being able to remember everything. The tending, the singing, the shore.",
+      },
+    },
+
+    aftermath_last: {
+      title: "The Last Babaylan",
+      chapter: "Ending",
+      art: "covers/endings/babaylan-e2_last.jpg",
+      artAlt:
+        "A babaylan's body at the foot of a burning balete tree at dawn",
+      paragraphs: [
+        "They come inland from the beach, the soldiers in their iron, and they reach the sacred balete where Sinag stands alone, because the wounded have been moved and the last of the boys have run and someone had to make the tree a stand. She has no weapon. She does not need one.",
+        "She fights the only way she has ever fought: by continuing to sing. The old chant goes up into the branches, and it is not loud, and it does not threaten anyone, and it is the most dangerous thing on the island that morning, because it is the thing they came nine thousand leagues to end and it is still here.",
+        "A soldier raises his arquebus. Everyone knows what happens next, except perhaps the soldier, who will spend the rest of his years trying to remember the pitch of the voice that went silent in the middle of a word.",
+        "Her two youngest apprentices, hiding in the mangroves, carry every word of the chant up into the mountains, and they teach it, and their children's children teach it, and the song that took a woman's life outlives the powder that stopped it.",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - The Last Babaylan",
+        art: "covers/endings/babaylan-e2_last.jpg",
+        recap:
+          "She never stopped singing. Her apprentices carried the words into the mountains.",
+        hint:
+          "What can be carried in a voice cannot be taken by a sword. Choose the spear to see what a voice can do.",
+      },
+    },
+
+    aftermath_syncretist: {
+      title: "The Syncretist",
+      chapter: "Ending",
+      art: "covers/endings/babaylan-e3_syncretist.jpg",
+      artAlt:
+        "An old woman placing flowers at a Catholic altar while a small anito figure sits hidden behind a saint",
+      paragraphs: [
+        "Sinag survives. That is the strange, quiet victory of it, though in the years that follow she will wonder whether it was a victory or a longer kind of disappearance. She watches her neighbors be baptized in the river, and she watches the sacred trees come down for the churches, and she says nothing, because saying something is easier when it will not cost you the people you still love.",
+        "She teaches her grandchildren another way. Leave rice at the door for the saints, she tells them, and the anito will find it, because the saints are only the old gods with new uniforms. Bless the sea as Mary once blessed it, and no one will ask you who else was there in the water with you. Keep the old feast days under new names, and the calendar will not know it is keeping them.",
+        "They build a church on the ground where the balete stood, and the priest is kind, and the kneelers are worn smooth by the women who kneel there and whisper, in the same breath, a prayer to the saint and a greeting to the tree that used to be.",
+        "The old ways do not die. Stories do not die like that, no matter who tells us they have. They dress in borrowed clothes and they live, and a grandmother watches from the door as her granddaughter crosses herself with salt water, and sees the whole sea in the gesture.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - The Syncretist",
+        art: "covers/endings/babaylan-e3_syncretist.jpg",
+        recap:
+          "The old ways did not die. They dressed in borrowed clothes and lived.",
+        hint:
+          "A faith can change its clothes and keep its heart. Blend the two teachings and walk away alive.",
+      },
+    },
+
+    aftermath_diwata: {
+      title: "The Diwata's Voice",
+      chapter: "Ending",
+      art: "covers/endings/babaylan-e4_diwata.jpg",
+      artAlt:
+        "A woman standing on stormy sea water under a crescent moon, glowing, Spanish ships dashed on reefs behind her",
+      paragraphs: [
+        "She walks into the sea singing, and the men who will live to tell it will argue about that for the rest of their lives, because it should not have worked, and it did. The water comes to her knees. To her waist. She is not a warrior. She is a woman calling in a debt she never meant to owe.",
+        "The sky turns. It is not a storm anyone forecast - there are no clouds in the east, and the ships are riding on a calm sea - but the weather hears her, and the air goes thick, and the reef the captains did not chart rises under the hulls of the landing boats, and the shallows become deep and then shallow and then deep again, rearranging the world beneath their feet.",
+        "Magellan's landing party is split now, confused, out of position, wading into water that will not hold still long enough to stand in. And from the sand, Lapu-Lapu's warriors charge the gap the sea has made, and the armored men who have come to conquer a little island discover that the island has allies.",
+        "Some who survive will swear they saw a woman standing on the water, lit from below, not walking so much as being held by it. Sinag never speaks of what the sea took as payment, because a debt paid by the sea is collected by the sea, and she knows the bill is not finished. But it is not today's bill. *Ang utang sa dagat, sa dagat gibayran.* Today, Mactan stood, and the sea stood with it.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - The Diwata's Voice",
+        art: "covers/endings/babaylan-e4_diwata.jpg",
+        recap:
+          "She called the sea, and the sea answered, and the landing fell apart.",
+        hint:
+          "The sea keeps what it owes. Make the offering at midnight, and carry the bond into the water on the day of the battle.",
+      },
+    },
+
+    aftermath_exile: {
+      title: "The Exile",
+      chapter: "Ending",
+      art: "covers/endings/babaylan-e5_exile.jpg",
+      artAlt:
+        "An old woman alone on a mountain ridge at sunrise looking down at distant smoke on the coast",
+      paragraphs: [
+        "She flees to the mountains before the battle, and for the rest of her life she will tell herself she was not a coward, only a woman who chose to be the one who survived to remember. It is almost true. It is the kind of almost that keeps a person awake at night.",
+        "From the ridge she watches Mactan burn, a long orange line along the coast, and the smoke goes up in a pillar exactly the way the smoke of her pagdiwata went up, except this one is not a sign. It is only a fire.",
+        "She lives alone for decades. Three times she tries to take apprentices, and three times they leave - for the lowlands, for the churches, for the new world that does not need an old woman's gods. She is not angry at them. She is old enough to know that the world is heavier than any one person.",
+        "She dies old, and the chants she memorized die with her, because that is the one thing you cannot pass on to someone who will not stay. A century later a scholar finds a single line of one written in a convent record as *an old woman's nonsense,* and files it away, and never knows that in another world, in another telling, that line kept the sea in the bones of a whole people.",
+      ],
+      ending: {
+        tone: "bleak",
+        label: "Ending - The Exile",
+        art: "covers/endings/babaylan-e5_exile.jpg",
+        recap:
+          "She watched the island burn from the ridge. The chants she carried died with her.",
+        hint:
+          "There is a road that keeps you alive and out of the story. It is not the one you want, but it is open.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_pronunciation: {
+      title: "The Wrong Pronunciation",
+      chapter: "FAIL",
+      art: "covers/endings/babaylan-f1_pronunciation.jpg",
+      artAlt:
+        "A confused friar sneezing as sparkles swirl around him",
+      paragraphs: [
+        "Sinag, having spent a little too long listening to Father Valderrama, decides that the most efficient way to end this is to curse the ships in the friar's own language. She has heard enough of it. She is a woman of great natural confidence. These are both true statements, and one of them is about to have consequences.",
+        "She stands on the shore at dawn, raises her arms to the horizon, and delivers what she is certain is a devastating Latin malediction. She has, in fact, mispronounced every single word, and what she has actually done is bless the fleet, bless its voyage, bless its men, bless its cannons, and specifically ask for excellent weather all the way to Mactan.",
+        "The landing goes shockingly well. The tide is kind. The sky is blue. The men are in high spirits, and even Magellan, who is not a man given to looking surprised, looks surprised, as if he had not expected the island to be this cooperative.",
+        "Sinag watches the well-rested, beautifully blessed soldiers wade ashore, and says something in her own tongue that rhymes with a word for the sea, and for the first time in fifty years she cannot remember any of the proper words.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Wrong Pronunciation",
+        art: "covers/endings/babaylan-f1_pronunciation.jpg",
+        recap:
+          "She tried to curse him in Latin. She blessed his voyage, his men, and the weather.",
+        hint:
+          "The friar's tongue is a trap for the uninitiated. If you insist on using it, say it very carefully.",
+        retry: "night_before",
+      },
+    },
+
+    fail_tuba: {
+      title: "The Tuba Debate",
+      chapter: "FAIL",
+      art: "covers/endings/babaylan-f2_tuba.jpg",
+      artAlt:
+        "Two empty clay jars and a tuba cup lying on the ground",
+      paragraphs: [
+        "Sinag challenges Father Valderrama to a theological debate, and being a practical woman in a hot country, she suggests each speaker take a cup of tuba after each point, so that neither side, they agree, will be tempted to become too attached to its own cleverness. It is a terrible ruleset. Both of them will admit this later, poorly.",
+        "By noon they have settled the nature of the soul. By mid-afternoon they have unsettled it, and then settled it again differently. By sundown neither of them remembers what they were arguing about, and both of them are very fond of each other, and the clearing smells like a good time.",
+        "They hug. It is the only unambiguous decision of the entire debate. The friar is found the next morning asleep against the balete, one arm wrapped around a root, muttering in his sleep that the anito have *a strangely persuasive case.*",
+        "The ships leave without converting anyone. The anito do not convert anyone either. But two perfectly good clay jars and a cup lie on the ground, and the cupped memory of the whole thing is so pleasant that on both sides, nobody is in a hurry to go to war about it.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Tuba Debate",
+        art: "covers/endings/babaylan-f2_tuba.jpg",
+        recap:
+          "Two faiths, one cup of tuba, a great deal of hugging, no conclusions.",
+        hint:
+          "Theological contests are best held without refreshment. If there is a cup involved, the whole thing is already lost.",
+        retry: "meet_friar",
+      },
+    },
+
+    fail_tikbalang: {
+      title: "The Mischievous Spirit",
+      chapter: "FAIL",
+      art: "covers/endings/babaylan-f3_tikbalang.jpg",
+      artAlt:
+        "A horse-headed tikbalang wearing a Spanish helmet upside down",
+      paragraphs: [
+        "During the battle, Sinag, watching matters go badly, decides to call on the sea diwata - the one she never actually met, because she never did the deeper ritual, because she had been busy - and she calls loudly and with great confidence, as one does when one is right on the edge of a battle and a little afraid.",
+        "The sea does not answer. Something else does. It is enormous, horse-headed, and deeply, profoundly uninterested in the war, because the tikbalang is a forest creature and this is, in its opinion, entirely a water problem, and it has never once been consulted.",
+        "It spends the entire battle stealing hats from the Spanish soldiers and hiding them in the mangroves. The soldiers, who have come nine thousand leagues to conquer an island, cannot charge in a disciplined fashion while their helmets keep vanishing, and both sides stop fighting to watch the horse-headed spirit of the jungle personally dismantle the military discipline of an armored empire.",
+        "The battle ends in a draw, which is the strangest outcome in the history of the island, and Sinag is banished from her own tribe for embarrassment. She accepts this with grace, because a woman whose credibility has been eaten by a hat-stealing tikbalang has no real choice in the matter, and she walks off into the trees, which is where she should have been all along if she wanted to talk to a tikbalang.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Mischievous Spirit",
+        art: "covers/endings/babaylan-f3_tikbalang.jpg",
+        recap:
+          "She got a tikbalang instead of a diwata. It stole the hats. The battle was a draw.",
+        hint:
+          "Do not call on powers you never properly introduced yourself to. The sea keeps strict books.",
+        retry: "battle_healer",
+      },
+    },
+  },
+};
+
+/* ==========================================================================
    Registry
    ========================================================================== */
 
-const STORIES = [ELDERMIST, MANGROVES, DATU];
+const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN];
 
 // Expose for app.js
 window.STORIES = STORIES;

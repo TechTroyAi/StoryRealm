@@ -3,8 +3,8 @@
 Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
-**Branch:** `arena/01a026b2-storyrealm`
-**Phase:** 1.5 complete
+**Branch:** `arena/01a0277b-storyrealm`
+**Phase:** 1.6 in progress - Web Audio system + Story four (Babaylan)
 
 ---
 
@@ -15,6 +15,8 @@ MVP) shipped a single story. Phase 1 turned it into a small **library** with a
 second story, persistent progress, and cover art. Phase 1.5 added a collectible
 **endings journal**, illustrated key scenes, and four joke **FAIL endings**
 with instant retry. A third story, *The Datu's Refusal*, opens the Mactan saga.
+Phase 1.6 adds a Web Audio **ambient/SFX system** and a fourth story, *The
+Babaylan's Omen* (second in the Mactan saga).
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -86,8 +88,8 @@ Ordered by emotional weight; this is the grouping order in the journal.
 | `bleak` | Bleak | desaturated slate |
 | `fail` | FAIL | orange, dashed comic outline, tilted |
 
-`mysterious` has no content using it yet; it is defined so new stories can use
-it without touching CSS.
+`mysterious` is now used by both Mactan stories (the diwata secret endings); it
+was defined ahead of time so new stories can use it without touching CSS.
 
 ---
 
@@ -141,8 +143,10 @@ thread.
 
 ### Saga design note - adding the other POVs
 
-Future POVs (Humabon, Pigafetta, the babaylan) should each be a **separate
-story object** in `story.js`, not extra branches inside this one. Each one:
+Two of the four POVs now exist: Lapu-Lapu (*The Datu's Refusal*) and the
+babaylan (*The Babaylan's Omen*). The remaining Mactan POVs are **planned**:
+**Humabon** and **Pigafetta**. They should each be a **separate story object**
+in `story.js`, not extra branches inside this one. Each one:
 
 - gets its own `id`, cover, accent and node graph
 - repeats the identical `saga` / `series` string so they group later
@@ -158,11 +162,76 @@ built, the natural place is a check over the existing
 story and per ending, and a saga-level entry can be written into the same
 structure without a schema bump.
 
+## Audio system (Phase 1.6)
+
+A brand-new `audio.js` (loaded before `app.js`) exposes `window.SRAudio` and
+synthesizes everything in-browser through the Web Audio API. No audio files and
+no external services; if `AudioContext` is unavailable or throws, the game plays
+silently.
+
+- **init()** - called on the first user gesture (mobile autoplay rule). Creates
+  the `AudioContext`, a master gain (mute bus), an ambient gain (~0.25) and an
+  SFX gain (~0.15).
+- **setMuted(bool) / isMuted()** - mute/unmute, persisted to `localStorage` under
+  `storyrealm:audio:v1` as `{ muted: bool }`. Defaults to **muted on first visit**.
+- **playAmbient(storyId)** - starts a looping bed for the story id and crossfades
+  between beds when the player switches stories. **stopAmbient()** fades out when
+  the player returns to the picker.
+- **playSfx(name)** - one of `choice`, `unlock`, `fail`, `secret`, `page`.
+- **setTheme(name)** - alias for `playAmbient`, kept for the spec.
+
+Each story defines its own bed in `audio.js` (the `THEMES` map) from simple
+oscillators, filtered brown/pink noise buffers, and slow LFOs so nothing sounds
+robotic:
+
+| story id | bed |
+| --- | --- |
+| `eldermist` | low wind (filtered brown noise), a soft slow ~60 Hz pulse, a distant fog-bell every ~18 s |
+| `mangroves` | cricket-like high chirps, water lapping (pink noise + slow LFO), one soft gong on start |
+| `datu` | low drum heartbeat ~50-70 BPM, ocean waves (brown noise + slow LFO), a bamboo click on stronger beats |
+| `babaylan` | a detuned pad/drone (three detuned sines through a lowpass), a swelling gong every ~20-30 s, a whispered attack/decay chime |
+
+Beds honour `prefers-reduced-motion` by cutting LFO depth and retriggering. All
+sounds are quiet by design. Choice clicks fire `playSfx("choice")`; a new ending
+fires `unlock` (or `fail` / `secret` for FAIL / mythic endings).
+
+**Speaker UI.** A speaker icon button (`🔊`/`🔇`) appears in the game top bar and
+floating top-right on the picker. It toggles `setMuted`, reflects state, shows a
+tiny one-time "Sound on" / "Sound off" toast, and starts ambient when a story is
+unmuted (it fades to 0 on return to the picker).
+
+## Story four - *The Babaylan's Omen* (Mactan saga, second POV)
+
+The second entry in the Mactan saga, played as **Babaylang Sinag**. It reuse the
+same `saga` / `series` string (`"The Battle of Mactan, 1521"`) as *The Datu's
+Refusal* so they group together; nothing reads the field yet, but the metadata is
+in place. 16 nodes, 8 endings (5 serious, 3 FAIL). Accent `#6b5bd6`, a deep
+spiritual indigo/violet chosen to stay distinct from the other stories.
+
+| id | tone | ending |
+|---|---|---|
+| `aftermath_witness` | mysterious | Ending - The Witness |
+| `aftermath_last` | tragic | Ending - The Last Babaylan |
+| `aftermath_syncretist` | bittersweet | Ending - The Syncretist |
+| `aftermath_diwata` | triumphant | Ending - The Diwata's Voice (secret) |
+| `aftermath_exile` | bleak | Ending - The Exile |
+| `fail_pronunciation` | fail | FAIL - The Wrong Pronunciation (retry -> `night_before`) |
+| `fail_tuba` | fail | FAIL - The Tuba Debate (retry -> `meet_friar`) |
+| `fail_tikbalang` | fail | FAIL - The Mischievous Spirit (retry -> `battle_healer`) |
+
+**Items.** Two, both granted by choices: `diwata_bond` (granted on every exit of
+`deeper_ritual`) and `anting_anting` (granted at `warn_lapu`). `aftermath_diwata`
+requires `diwata_bond`; `fail_tikbalang` uses the new **negated gate** syntax
+`requires: "!diwata_bond"`, which renders the choice only when the player does
+NOT hold the item. `app.js` was extended to treat a leading `!` as "must not
+have", a backwards-compatible change.
+
 ## Architecture
 
 ```
 index.html   Two screens: #library and #game. Only one has .is-active.
 story.js     Pure data. Exports window.STORIES + window.STORY_BY_ID.
+audio.js     Web Audio ambient + SFX synth. Exposes window.SRAudio.
 app.js       One IIFE. Library render, scene render, state, persistence.
 styles.css   Design tokens in :root; --accent is overridden per story at runtime.
 covers/      Cover art, referenced by story.cover.
@@ -330,15 +399,26 @@ Rough priority order:
 
 ### Outstanding art
 
-Four illustrations for *The Datu's Refusal* are not in the repo yet, because the
-image tool is capped at ten generations per turn and this story needs fourteen:
+The image tool is capped at ten generations per turn.
+
+Four illustrations for *The Datu's Refusal* remain outstanding:
 
 - `covers/endings/lapulapu-end_burned.jpg`
 - `covers/endings/lapulapu-fail_feast.jpg`
 - `covers/endings/lapulapu-fail_arnis.jpg`
 - `covers/endings/lapulapu-fail_carlos.jpg`
 
-`story.js` already points at all four paths. Until the files land, those four
+And six for *The Babaylan's Omen* (the cover, all five key scenes, and the
+E1 / E2 endings are already in):
+
+- `covers/endings/babaylan-e3_syncretist.jpg`
+- `covers/endings/babaylan-e4_diwata.jpg`
+- `covers/endings/babaylan-e5_exile.jpg`
+- `covers/endings/babaylan-f1_pronunciation.jpg`
+- `covers/endings/babaylan-f2_tuba.jpg`
+- `covers/endings/babaylan-f3_tikbalang.jpg`
+
+`story.js` already points at all of these paths. Until the files land, those
 endings render the gradient placeholder with the ending title, which is the same
 fallback that covers any broken image. This is verified by test, not assumed.
 Dropping the files in at those exact paths is the only step needed.

@@ -1,14 +1,15 @@
 # StoryRealm
 
-A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later.
+A small, playable **interactive-fiction library**. Pick a tale, make a choice at every scene, and find one of several endings. Your place is saved automatically, so you can close the tab and pick it up later. A quiet, synthesized soundscape is available from the speaker button (muted by default).
 
-Three stories ship today:
+Four stories ship today:
 
 | Story | Setting | Endings |
 | --- | --- | --- |
 | **The Lantern of Eldermist** | A fog-bound northern fishing village and a keeper who never came home | 5 (3 serious, 2 FAIL) |
 | **The Mangroves Remember** | Barangay Talikod on the Davao Gulf, where the tide has not come back in nine days | 7 (5 serious, 2 FAIL) |
 | **The Datu's Refusal** | Mactan, April 1521. Three ships on the horizon and a datu who will not kneel | 8 (5 serious, 3 FAIL) |
+| **The Babaylan's Omen** | Mactan, April 1521. A babaylan reads an impossible omen three days before the ships arrive | 8 (5 serious, 3 FAIL) |
 
 Everything runs on **local content**. No external AI API is wired up, no backend, no secrets committed.
 
@@ -17,7 +18,8 @@ Everything runs on **local content**. No external AI API is wired up, no backend
 ## Features
 
 - 📚 Story library with cover art, taglines, and per-story theming
-- 🌏 A Filipino folklore tale set on the Davao Gulf, alongside the original gothic mystery
+- 🌏 Three Filipino tales set on the Visayan sea (plus the original gothic mystery), retelling the same three days around Mactan from different points of view
+- 🔊 **Web Audio soundscape** - a gentle, synthesized ambient bed per story plus subtle choice / ending SFX. No audio files, no external requests, and it is muted by default. The speaker button in the top bar and on the picker toggles it, and your choice is remembered
 - 🏆 **Endings journal** - a collectible leather-and-parchment trophy case. Found endings show art, a tone badge, a one-line recap, and the date you unlocked them. Undiscovered ones show only a silhouette and a cryptic hint
 - 🖼️ **Key scene art** on the major turning points of each story
 - 😅 **FAIL endings** - short joke endings with a one-tap Retry that drops you back at the choice that doomed you. They still count as collected
@@ -45,12 +47,14 @@ No `npm install`, no bundler.
 StoryRealm/
 ├── index.html          # Library screen + game screen markup
 ├── styles.css          # All styling (responsive, no CSS framework)
-├── story.js            # Story library: both story graphs + registry
+├── story.js            # Story library: all story graphs + registry
+├── audio.js            # Web Audio ambient beds + SFX (window.SRAudio)
 ├── app.js              # Logic: library, rendering, choices, inventory, save/resume
 ├── covers/
 │   ├── eldermist.jpg   # Cover art - The Lantern of Eldermist
 │   ├── mangroves.jpg   # Cover art - The Mangroves Remember
 │   ├── lapulapu.jpg    # Cover art - The Datu's Refusal
+│   ├── babaylan.jpg    # Cover art - The Babaylan's Omen
 │   ├── scenes/         # Key scene illustrations (5 per story)
 │   └── endings/        # One illustration per ending
 ├── HANDOFF.md          # Current project state and next steps
@@ -147,11 +151,14 @@ that is missing or fails to load falls back to a CSS gradient placeholder, so
 art is never required to ship a story.
 
 Choices may grant an `item`, and may be gated behind `requires`, which hides the
-choice entirely unless the player already holds that item:
+choice entirely unless the player already holds that item. A leading `!` inverts
+the gate: the choice is hidden while the player *does* hold the item. This is
+used for "call on the wrong spirit" style routes:
 
 ```js
 { text: "Take the ember and run", next: "lighthouse_door", item: "ember" }
 { text: "Bind the light to the tower", next: "climax_destroy", requires: "ember" }
+{ text: "Call on whatever spirit answers", next: "fail_spirit", requires: "!diwata_bond" }
 ```
 
 To add a story: define the object, add it to the `STORIES` array at the bottom of
@@ -201,10 +208,9 @@ remember your place.
 ## Roadmap ideas (not yet built)
 
 - More stories, and a filter or search once the library grows
-- The rest of the Mactan saga: Humabon, Pigafetta and the babaylan as separate POV stories
+- The rest of the Mactan saga: Humabon and Pigafetta as separate POV stories (Lapu-Lapu and the babaylan are in)
 - An in-story back button using the recorded `history` array
 - WebP art with JPEG fallback to halve the image payload
-- Ambient audio per story
 - Optional AI-generated scenes behind a **server-side** proxy, so API keys never ship to the browser
 - Deeper accessibility pass (screen-reader testing, focus order audit)
 
@@ -223,14 +229,17 @@ remember your place.
 
 ## Credits
 
-Cover art for all three stories was AI-generated for this project.
+Cover art for all four stories was AI-generated for this project. All Ambient
+sound is synthesized in the browser by `audio.js`; no files or external services
+are used.
 
-*The Datu's Refusal* is the first entry in the Mactan saga and follows Lapu-Lapu
-through the days around 27 April 1521. It stays close to the historical record on
-most routes, with one optional path into folklore. It is a dramatization, not a
-textbook: dialogue, the council scene and the babaylan are invented, and the
-Cebuano lines are written to sit naturally beside the English rather than to
-teach the language. Sources broadly follow Pigafetta's account of the battle.
+*The Datu's Refusal* and *The Babaylan's Omen* are the two completed entries in
+the Mactan saga, following the same three days around 27 April 1521 from two
+points of view. They stay close to the historical record on most routes, with
+optional paths into folklore. They are dramatizations, not textbooks: dialogue,
+the council scene and the babaylan are invented, and the Cebuano and Spanish /
+Latin lines are written to sit naturally beside the English rather than to teach
+the language. Sources broadly follow Pigafetta's account of the battle.
 
 *The Mangroves Remember* draws on Philippine coastal folklore - the courtesy
 phrase *tabi-tabi po*, santelmo lights, engkanto of the balete, and the idea of
