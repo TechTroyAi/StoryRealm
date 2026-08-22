@@ -12,6 +12,7 @@
 
   const STORIES = window.STORIES || [];
   const STORY_BY_ID = window.STORY_BY_ID || {};
+  const SRAUDIO = window.SRAudio || null;
 
   const SAVE_PREFIX = "storyrealm:save:";
   const SAVE_VERSION = 1;
@@ -64,9 +65,13 @@
   const journalEl = document.getElementById("journal");
   const journalBody = document.getElementById("journalBody");
   const journalClose = document.getElementById("journalClose");
+  const audioBtn = document.getElementById("audioBtn");
+  const audioBtnLib = document.getElementById("audioBtnLib");
+  const soundToast = document.getElementById("soundToast");
 
   let journalStory = null;
   let unlockTimer = null;
+  let soundToastTimer = null;
 
   // ---------- State ----------
   const state = {
@@ -615,6 +620,7 @@
       journalStory = null;
     }
     state.story = null;
+    if (SRAUDIO) SRAUDIO.stopAmbient();
     document.documentElement.style.removeProperty("--accent");
     renderLibrary();
     showScreen("library");
@@ -642,6 +648,7 @@
       state.history = save.history || [];
       showScreen("game");
       renderScene(state.currentId, { resumed: true, countVisit: false });
+      if (SRAUDIO && !SRAUDIO.isMuted()) SRAUDIO.playAmbient(story.id);
       return;
     }
 
@@ -652,6 +659,7 @@
     clearSave(storyId);
     showScreen("game");
     renderScene(story.start, { countVisit: true });
+    if (SRAUDIO && !SRAUDIO.isMuted()) SRAUDIO.playAmbient(story.id);
   }
 
   function renderScene(id, opts) {
@@ -678,6 +686,16 @@
     if (isEnding) {
       const fresh = unlockEnding(story.id, id);
       if (fresh) flashUnlock(node.ending.label);
+      // Ambient SFX per ending type. One subtle sound, never spammy.
+      if (SRAUDIO) {
+        if (isFail) {
+          SRAUDIO.playSfx("fail");
+        } else if (node.ending.tone === "mysterious") {
+          SRAUDIO.playSfx("secret");
+        } else if (fresh) {
+          SRAUDIO.playSfx("unlock");
+        }
+      }
       updateTrophy();
     }
 
@@ -690,7 +708,11 @@
     let choicesHTML = "";
     if (node.choices && node.choices.length) {
       const visible = node.choices.filter(function (c) {
-        return !c.requires || state.inventory.has(c.requires);
+        if (!c.requires) return true;
+        if (c.requires.charAt(0) === "!") {
+          return !state.inventory.has(c.requires.slice(1));
+        }
+        return state.inventory.has(c.requires);
       });
       choicesHTML =
         '<ul class="scene__choices" role="list">' +
@@ -797,6 +819,7 @@
 
     sceneEl.querySelectorAll(".choice").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if (SRAUDIO) SRAUDIO.playSfx("choice");
         const next = btn.getAttribute("data-next");
         const item = btn.getAttribute("data-item");
         if (item) state.inventory.add(item);
@@ -877,6 +900,48 @@
   }
 
   /* ======================================================================
+     Audio UI: speaker buttons, mute toggle, tiny toast
+     ====================================================================== */
+
+  function reflectSoundButtons() {
+    if (!SRAUDIO) return;
+    const m = SRAUDIO.isMuted();
+    const glyph = m ? "\uD83D\uDD07" : "\uD83D\uDD0A"; // muted / unmuted speaker
+    [audioBtn, audioBtnLib].forEach(function (btn) {
+      if (!btn) return;
+      const el = btn.querySelector(".iconbtn__glyph");
+      if (el) el.textContent = glyph;
+      btn.setAttribute("aria-pressed", m ? "false" : "true");
+      btn.setAttribute("title", m ? "Unmute sound" : "Mute sound");
+      btn.setAttribute("aria-label", m ? "Unmute sound" : "Mute sound");
+    });
+  }
+
+  function showSoundToast(msg) {
+    if (!soundToast) return;
+    soundToast.textContent = msg;
+    soundToast.classList.add("is-visible");
+    window.clearTimeout(soundToastTimer);
+    soundToastTimer = window.setTimeout(function () {
+      soundToast.classList.remove("is-visible");
+    }, 1500);
+  }
+
+  function toggleSound() {
+    if (!SRAUDIO) return;
+    SRAUDIO.init();
+    const nextMuted = !SRAUDIO.isMuted();
+    SRAUDIO.setMuted(nextMuted);
+    reflectSoundButtons();
+    showSoundToast(nextMuted ? "Sound off" : "Sound on");
+    if (nextMuted) {
+      SRAUDIO.stopAmbient();
+    } else if (state.story) {
+      SRAUDIO.playAmbient(state.story.id);
+    }
+  }
+
+  /* ======================================================================
      Helpers
      ====================================================================== */
 
@@ -886,6 +951,8 @@
     asin: "Salt and ginger",
     kwintas: "String of green beads",
     galang: "Given respect",
+    diwata_bond: "The sea diwata's bond",
+    anting_anting: "An anting-anting",
   };
 
   function itemLabel(id) {
@@ -931,6 +998,9 @@
 
   journalClose.addEventListener("click", closeJournal);
 
+  if (audioBtn) audioBtn.addEventListener("click", toggleSound);
+  if (audioBtnLib) audioBtnLib.addEventListener("click", toggleSound);
+
   // Click the backdrop to dismiss.
   journalEl.addEventListener("click", function (e) {
     if (e.target === journalEl) closeJournal();
@@ -971,4 +1041,5 @@
   // ---------- Boot ----------
   renderLibrary();
   showScreen("library");
+  reflectSoundButtons();
 })();

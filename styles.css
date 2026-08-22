@@ -48,6 +48,7 @@ body {
 
 /* ---------- Library ---------- */
 .screen--library {
+  position: relative;
   align-items: flex-start;
   justify-content: center;
   padding: 3.5rem 1.25rem 4rem;
@@ -267,6 +268,7 @@ body {
   color: var(--accent);
   text-align: center;
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -466,6 +468,7 @@ body {
 /* ---------- Responsive ---------- */
 @media (max-width: 560px) {
   .screen--library { padding: 2.25rem 1rem 3rem; }
+  .soundbtn { top: 0.85rem; right: 0.85rem; }
   .story-grid { grid-template-columns: 1fr; gap: 1.25rem; }
   .game__topbar { padding: 0.85rem 1rem; }
   .game__brand { font-size: 0.8rem; letter-spacing: 0.08em; }
@@ -973,10 +976,50 @@ body {
   .entry__thumb, .entry__seal { width: 64px; height: 50px; }
   .entry { gap: 0.55rem; padding: 0.5rem; }
   .badge { font-size: 0.58rem; letter-spacing: 0.12em; }
+  .libraryBtn__label { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scene__art, .journal__book { animation: none; }
   .iconbtn__dot.is-visible { animation: none; }
   .entry:hover { transform: none; }
+}
+
+/* ==========================================================================
+   Audio system - speaker toggle, sound toast, picker speaker button
+   ========================================================================== */
+
+/* Picker (library) speaker button, floating top-right */
+.soundbtn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+/* Sound state toast - tiny, top center, never blocks a tap or the text */
+.sound-toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  z-index: 30;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(11, 15, 26, 0.85);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  backdrop-filter: blur(6px);
+}
+.sound-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-toast { transition: none; }
 }
