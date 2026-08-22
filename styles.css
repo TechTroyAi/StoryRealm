@@ -1030,7 +1030,21 @@ body {
 
 /* Top-bar hamburger, hidden unless the current story belongs to a series. */
 .sagabtn { display: none; }
-.sagabtn.is-visible { display: grid; }
+/*
+ * Visible on every viewport (phones included) and always a comfortable
+ * 40x40px (2.5rem) tap target, per the mobile-access fix. The higher
+ * specificity of .sagabtn.is-visible also overrides the smaller
+ * .iconbtn sizing inside the max-width: 560px media query.
+ */
+.sagabtn.is-visible {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  flex: 0 0 auto;
+}
+.sagabtn .iconbtn__glyph { font-size: 1.15rem; }
 
 /* First-time pulse - only runs once (dismissed to localStorage). */
 .sagabtn.is-pulsing { animation: sagaPulse 0.9s ease-in-out 2; }
