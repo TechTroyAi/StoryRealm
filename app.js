@@ -183,6 +183,21 @@
     }
   }
 
+  /**
+   * True if the player has unlocked at least one ending in each of the three
+   * Mactan saga POVs before Pigafetta (datu, babaylan, humabon). Used to grant
+   * the saga_complete flag that unlocks the E7 saga-finale ending.
+   */
+  function mactanSagaComplete() {
+    const data = readEndings();
+    const sagaIds = ["datu", "babaylan", "humabon"];
+    return sagaIds.every(function (id) {
+      return Object.keys(data.entries).some(function (key) {
+        return key.indexOf(id + ":") === 0;
+      });
+    });
+  }
+
   function endingKey(storyId, nodeId) {
     return storyId + ":" + nodeId;
   }
@@ -646,6 +661,7 @@
       state.visited = save.visited || 0;
       state.inventory = new Set(save.inventory || []);
       state.history = save.history || [];
+      grantSagaFlag(story, state.inventory);
       showScreen("game");
       renderScene(state.currentId, { resumed: true, countVisit: false });
       if (SRAUDIO && !SRAUDIO.isMuted()) SRAUDIO.playAmbient(story.id);
@@ -656,10 +672,21 @@
     state.visited = 0;
     state.inventory = new Set();
     state.history = [];
+    grantSagaFlag(story, state.inventory);
     clearSave(storyId);
     showScreen("game");
     renderScene(story.start, { countVisit: true });
     if (SRAUDIO && !SRAUDIO.isMuted()) SRAUDIO.playAmbient(story.id);
+  }
+
+  /**
+   * For the Pigafetta saga finale, grant the saga_complete flag at start if the
+   * player has already finished the three earlier Mactan POVs. The E7 choice on
+   * the_battle requires this flag. No-op for every other story.
+   */
+  function grantSagaFlag(story, inventory) {
+    if (!story || story.id !== "pigafetta") return;
+    if (mactanSagaComplete()) inventory.add("saga_complete");
   }
 
   function renderScene(id, opts) {
@@ -980,6 +1007,16 @@
     humabon_helps: "Humabon will send warriors",
     humabon_helped_landing: "Humabon sent warriors to the rescue",
     humabon_held: "Humabon held position",
+    journal: "A leather journal",
+    anito_charm: "A small carved anito",
+    sinag_words: "The babaylan's untranslated words",
+    cartographer_eye: "A cartographer's eye",
+    warned_mactan: "Mactan was warned",
+    chronicle_crown: "Faithful to the Crown",
+    chronicle_truth: "Faithful to the truth",
+    chronicle_people: "Faithful to the people",
+    chronicle_god: "Faithful to God",
+    saga_complete: "Every road walked",
   };
 
   function itemLabel(id) {

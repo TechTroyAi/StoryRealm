@@ -4,7 +4,7 @@ Current project state, decisions, and what to pick up next.
 
 **Last updated:** 2026-08-22 (Asia/Manila)
 **Branch:** `arena/01a0277b-storyrealm`
-**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla), Story eight (Humabon)
+**Phase:** 1.6 in progress - Web Audio system, Story four (Babaylan), Story five (Manananggal), Story six (White Lady), Story seven (Isla), Story eight (Humabon), Story nine (Pigafetta)
 
 ---
 
@@ -22,7 +22,9 @@ view. A sixth story, *Ang Babaeng Nakaputi* (the White Lady), is a second
 standalone horror, set in 1995 with 1972 flashbacks. A seventh story, *Ang Isla:
 Gabi ng mga Aswang*, is a present-day Capiz aswang survival horror with five
 friends and an Eldermist crossover. An eighth story, *Ang Kasabotan ni Humabon*,
-completes the third Mactan POV (Rajah Humabon of Cebu).
+is the third Mactan POV (Rajah Humabon of Cebu). A ninth story, *Ang Tigsulat:
+The Chronicler's Voyage*, is the fourth and final Mactan POV (the chronicler
+Antonio Pigafetta) and carries the saga's secret finale ending.
 
 There is no build step, no package.json, no backend, and no API key anywhere in
 the repo. Open `index.html` or serve the folder and it runs.
@@ -147,13 +149,13 @@ Cebuano and Spanish or Latin lines are short and always glossed by
 surrounding English, so a reader who speaks neither never loses the
 thread.
 
-### Saga design note - adding the other POVs
+### Saga design note - POVs and the saga finale
 
-Three of the four POVs now exist: Lapu-Lapu (*The Datu's Refusal*), the
-babaylan (*The Babaylan's Omen*), and Rajah Humabon (*Ang Kasabotan ni Humabon*).
-The remaining Mactan POV is **planned**: **Pigafetta**. It should be a
-**separate story object** in `story.js`, not extra branches inside this one.
-Each one:
+All four POVs now exist: Lapu-Lapu (*The Datu's Refusal*), the babaylan (*The
+Babaylan's Omen*), Rajah Humabon (*Ang Kasabotan ni Humabon*), and the chronicler
+Antonio Pigafetta (*Ang Tigsulat: The Chronicler's Voyage*). Each is a
+**separate story object** in `story.js`, carrying the identical `saga` / `series`
+string so they group together. Each one:
 
 - gets its own `id`, cover, accent and node graph
 - repeats the identical `saga` / `series` string so they group later
@@ -162,12 +164,16 @@ Each one:
   should stay factually consistent between stories even when the
   characters read them differently
 
-The intended payoff is a fifth "true" ending unlocked only when all four
-POVs have been completed. That unlock does not exist yet. When it is
-built, the natural place is a check over the existing
-`storyrealm:endings:v1` store, since it already records completion per
-story and per ending, and a saga-level entry can be written into the same
-structure without a schema bump.
+The saga-completion payoff now exists as Pigafetta's secret E7 ending ("Ang
+Nakakita" / The One Who Saw). `app.js` reads the existing `storyrealm:endings:v1`
+store via `mactanSagaComplete()`, which returns true when the journal contains at
+least one ending from each of `datu`, `babaylan`, and `humabon`. When a player
+starts the Pigafetta story with that flag, `grantSagaFlag()` adds `saga_complete`
+to the inventory, which reveals the E7 choice on `the_battle`. The unlock is a
+read of existing journal data - no schema bump needed.
+
+Mactan-adjacent stories (e.g. Enrique's route, Hara Humamay's route, the 1566
+Legazpi return) can be spinoffs set in the same world without being main POVs.
 
 ## Audio system (Phase 1.6)
 
@@ -202,15 +208,17 @@ robotic:
 | `whitelady` | rain on a tin roof (pink noise + slow LFO), a faint engine hum, distant thunder every ~25-40 s, a soft 3-note pentatonic kalimba motif every ~15-20 s |
 | `isla` | night jungle insects (scattered high chirps), distant ocean (brown noise + slow LFO), a low ~45 Hz sub-bass drone that swells every 30-45 s, a wooden percussion tick every 12-20 s |
 | `humabon` | low ocean waves (brown noise + slow LFO, calmer than the datu bed), a deep rhythmic gong pulse every ~8-12 s, bamboo-flute pentatonic tones with vibrato, distant crowd chatter (filtered white noise bandpass) |
+| `pigafetta` | a distant, calmer ocean (brown noise + slow LFO), ship creaks (low oscillator bends every 10-20 s), quill-on-parchment scratches, a church-bell-like tone every 30-40 s |
 
 The SFX set also gains a `wingbeat` (a pair of soft low breathy thumps) used by
 the horror story, a `ghost` (a soft upward whole-tone shimmer) used when the
-White Lady appears, and a `splash` (a filtered-noise burst with quick decay)
-used on the isla water endings. A node may carry a `sfx: "name"` cue to override
-the default ending sound for a specific beat (e.g. `sfx: "ghost"` on the
-appearance and on the E5 ending, `sfx: "splash"` on E7 and the outrigger FAIL).
-The humabon story reuses the existing `choice`, `unlock`, `fail`, and `ghost`
-SFX without adding a new one.
+White Lady appears, a `splash` (a filtered-noise burst with quick decay) used on
+the isla water endings, and a `quill` (a short scratch) for journal-entry
+transitions. A node may carry a `sfx: "name"` cue to override the default ending
+sound for a specific beat (e.g. `sfx: "ghost"` on the appearance and on the E5
+ending, `sfx: "splash"` on E7 and the outrigger FAIL). The humabon story reuses
+the existing `choice`, `unlock`, `fail`, and `ghost` SFX without adding a new
+one.
 
 Beds honour `prefers-reduced-motion` by cutting LFO depth and retriggering. All
 sounds are quiet by design. Choice clicks fire `playSfx("choice")`; a new ending
@@ -431,6 +439,57 @@ rewards, not required reading.
 **Audio.** A new `humabon` ambient bed (registered in `audio.js`); reuses the
 existing `choice`, `unlock`, `fail`, and `ghost` SFX.
 
+## Story nine - *Ang Tigsulat: The Chronicler's Voyage* (Mactan saga, 4th and final POV)
+
+The fourth and final POV in the Mactan saga, played as **Antonio Pigafetta**, the
+Venetian scholar who wrote it all down. Uses the same `saga` / `series` string
+so it groups with the other three. 24 nodes, 11 endings (7 serious, 4 FAIL).
+Accent `#c9a876` (aged-parchment sepia with ink-blue). A young scholar, not a
+fighter, keeping a journal at the edge of the known world.
+
+**Structure.** One opening (`landfall`) branching to `first_contact`, `wander`,
+or `sketch` (plus a `sinag_meeting` crossover), then the baptism, the journal
+decision (`journal_night`), the ultimatum, a secret `warn_mactan` path, the
+night before, the battle, `aftermath`, and `the_return`.
+
+**Endings.** Seven serious, four FAIL:
+
+| id | tone | ending |
+| --- | --- | --- |
+| `ending_chronicler` | triumphant | Ang Tigsulat (The Chronicler - canon) |
+| `ending_true_writing` | bittersweet | Ang Tinuod Nga Gisulat (The True Writing) |
+| `ending_intervention` | tragic | Ang Interbensyon (The Intervention) |
+| `ending_survivor` | bleak | Ang Nakalahutay (The Survivor) |
+| `ending_letter` | mysterious | Ang Sulat Sa Hari (The Letter to the King) |
+| `ending_cartographer` | hopeful | Ang Kartograpo (The Cartographer - requires `cartographer_eye`) |
+| `ending_saw` | triumphant | Ang Nakakita (The One Who Saw - saga finale, requires `saga_complete`) |
+| `fail_phrasebook` | fail | Ang Phrasebook (retry -> `first_contact`) |
+| `fail_sketch_banana` | fail | Ang Sketch Sa Saging (retry -> `sketch`) |
+| `fail_venetian` | fail | Ang Venetian (retry -> `journal_night`) |
+| `fail_astrology` | fail | Ang Astrolohiya (retry -> `aftermath`) |
+
+**Items.** `journal`, `anito_charm`, `sinag_words` (at the Sinag crossover),
+`cartographer_eye` (at wander / sketch), `warned_mactan` (at the warning),
+`chronicle_crown` / `chronicle_truth` / `chronicle_people` / `chronicle_god`,
+and `saga_complete` (granted at start by `app.js` when the other three Mactan
+POVs are complete). `ending_cartographer` requires `cartographer_eye`;
+`ending_saw` requires `saga_complete`.
+
+**The saga finale (E7).** `mactanSagaComplete()` in app.js returns true when the
+`storyrealm:endings:v1` journal contains at least one ending from each of `datu`,
+`babaylan`, and `humabon`. `grantSagaFlag()` adds `saga_complete` to the Pigafetta
+inventory at start, revealing the E7 choice on `the_battle`. The E7 ending
+"Ang Nakakita" shows Pigafetta seeing every POV at once and writing the whole
+truth - the saga's true ending.
+
+**Crossover / connectivity.** The babaylan Sinag appears in `sinag_meeting`
+(the exact voice from her own route), the Visayan reply reuses the callback line,
+and `ending_saw` is the culmination of all four POVs. Enrique of Malacca is
+treated with dignity and intelligence.
+
+**Audio.** A new `pigafetta` ambient bed plus a `quill` SFX (registered in
+`audio.js`).
+
 ## Architecture
 
 ```
@@ -604,14 +663,13 @@ Rough priority order:
 
 ### Art status
 
-Every referenced image across all eight stories is now in. **Every referenced
-image resolves on disk (123 / 123).** The cover, all key scenes, and all endings
-for *The Datu's Refusal*, *The Babaylan's Omen*, *Ang Nanay Kong Manananggal*,
-*Ang Babaeng Nakaputi*, *Ang Isla: Gabi ng mga Aswang*, and *Ang Kasabotan ni
-Humabon* are complete. No runtime gradient placeholders are needed for any
-ending or scene. The image tool caps at ten generations per turn, so future art
-batches should be split across turns as needed. The last planned Mactan POV is
-Pigafetta.
+The eight stories that predate *Ang Tigsulat* resolve 123 / 123 on disk.
+*Ang Tigsulat: The Chronicler's Voyage* adds 18 references (cover, 6 key scenes,
+7 endings, 4 FAIL vignettes). The cover, five key scenes (the battle scene is
+still pending), and e1-e3 are in; the remaining 9 render the CSS gradient
+placeholder until generated. The image tool caps at ten generations per turn, so
+future art batches should be split across turns as needed. The four main Mactan
+POVs are complete; any future Mactan-adjacent stories are spinoffs.
 
 ## Ground rules carried forward
 

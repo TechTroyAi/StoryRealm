@@ -3498,10 +3498,499 @@ const HUMABON = {
 };
 
 /* ==========================================================================
+   Story nine - Ang Tigsulat: The Chronicler's Voyage
+   Fourth and final POV of the Mactan saga, played as Antonio Pigafetta, the
+   Venetian scholar who wrote it all down. 1521, aboard the armada and on the
+   beach at Mactan. Uses the same saga / series string so it groups with the
+   other three Mactan stories. Carries a secret saga-finale ending (E7).
+   ========================================================================== */
+
+const PIGAFETTA = {
+  id: "pigafetta",
+  title: "Ang Tigsulat: The Chronicler's Voyage",
+  saga: "The Battle of Mactan, 1521",
+  series: "The Battle of Mactan, 1521",
+  tagline: "He was the only one who wrote it all down.",
+  blurb:
+    "Antonio Pigafetta, a young Venetian scholar, sails with Magellan to the edge of the known world. He watches a battle he cannot stop and writes the story that will outlive every king, datu, and captain on the beach.",
+  cover: "covers/pigafetta.jpg",
+  accent: "#c9a876",
+  estimatedMinutes: 12,
+  tags: ["Historical", "Filipino", "Mactan Saga", "11 endings", "12 min read"],
+  start: "landfall",
+
+  nodes: {
+    /* ===================== OPENING ===================== */
+
+    landfall: {
+      title: "The Known World's Edge",
+      chapter: "One - The Edge",
+      art: "covers/scenes/pigafetta-landfall.jpg",
+      artAlt:
+        "Three carracks at anchor off a green tropical coast at dawn, small boats approaching the shore",
+      paragraphs: [
+        "Pigafetta stands on the deck of the Trinidad and writes, because that is what he does, that is what he is: *After so many months of water, mountains. Men the color of our own Venetian sun.* The Pacific has been crossed. The world has not ended, and that is the strangest thing of all, because everyone aboard was certain it would.",
+        "They sighted Samar, then Limasawa, then Cebu, and now the ships ride at anchor off a green coast that smells of fruit and woodsmoke and a warmth he had forgotten the sea could hide. It is the first land in months that is not the deck under his feet.",
+        "Enrique, the interpreter, finds him at the rail. The captain wants Pigafetta present at the first meeting with the local rajah - because, Enrique says, with a flicker of a smile, *the man who writes everything should see everything.* Enrique is from these regions, Pigafetta has come to suspect, though he was taken young and will not speak of it.",
+        "Pigafetta fingers his journal. He has a choice, and he has been at sea long enough to know that the small choices are the ones that shape what you become.",
+      ],
+      choices: [
+        { text: "Attend the meeting in your finest clothes", next: "first_contact" },
+        { text: "Bring your journal - write everything", next: "first_contact", item: "journal" },
+        { text: "Walk among the local people first, alone", next: "wander" },
+        { text: "Stay aboard and sketch the coast", next: "sketch" },
+      ],
+    },
+
+    /* ===================== KEY SCENES ===================== */
+
+    first_contact: {
+      title: "The Sandugo",
+      chapter: "Two - First Contact",
+      art: "covers/scenes/pigafetta-first_contact.jpg",
+      artAlt:
+        "Two groups on a beach - Visayan datus in gold and Spanish soldiers in partial armor - facing each other with gifts laid out",
+      paragraphs: [
+        "The beach at Cebu is a stage, and everyone on it knows it. The Visayan datus are in gold and woven cloth, and their faces are not the faces of people who have never seen strangers. They have seen strangers. They are deciding what these ones are worth. Magellan, in polished armor that must be misery in this heat, presents himself with the gravity of a man who intends to be remembered.",
+        "Through Enrique, the meeting proceeds. Pigafetta watches Rajah Humabon - *a king who weighs every gift for its weight in power.* Magellan offers friendship and a god. Humabon offers an alliance and a harbor. Each of them is smiling with eyes that are not smiling, and Pigafetta writes all of it down. The two men cut their palms and drink from a single cup of wine, and the beach is silent, and Pigafetta thinks, *this is the hinge.*",
+        "At the edge of the crowd, separate from the court, stands an old woman in a dark robe. She is not looking at Magellan. She is looking at Pigafetta, and she has been looking at him the whole time.",
+        "The blood compact is done. The wine is passed. The next hours are his to spend.",
+      ],
+      choices: [
+        { text: "Drink the blood compact fully", next: "the_baptism" },
+        { text: "Hesitate, and let yourself be seen hesitating", next: "the_baptism" },
+        { text: "Ask to see the babaylan at the edge of the crowd", next: "sinag_meeting" },
+        { text: "Ask Enrique about Humabon, quietly", next: "the_baptism" },
+        { text: "Greet the court with your handwritten phrasebook", next: "fail_phrasebook" },
+      ],
+    },
+
+    sinag_meeting: {
+      title: "Sinag",
+      chapter: "Two - The Babaylan",
+      art: "covers/scenes/pigafetta-sinag_meeting.jpg",
+      artAlt:
+        "An elderly babaylan in a dark robe pressing a small carved figure into a young European scholar's hand under a balete tree at twilight",
+      paragraphs: [
+        "Pigafetta breaks away from the court and walks to the edge of the crowd, and the old woman in the dark robe does not move to meet him; she lets him come. She is older than anything he has language for, and she is watching him the way a person watches a bird that has flown to the wrong window.",
+        "She speaks in Visayan, and Enrique, summoned reluctantly, translates only part of it. *You are the only one here who will remember,* she says, and then, lower, *Write it true.* She presses a small carved figure - an anito, he will learn, a little guardian - into his palm. It is worn smooth and warm, and it is not a gift he knows how to hold.",
+        "She says more - a whole sentence, urgent - and Enrique does not translate it. *She will not say it,* Enrique says flatly. *It is not for me to say.* Pigafetta takes out his journal and writes the sounds down phonetically, the way you catch a bird in your hand, uncertain whether you have it.",
+        "She watches him write, and when he looks up she is gone, leaving only the cool carved figure and a sentence in his notebook in a language he cannot read, in a hand that is not his, and the certainty that he was meant to keep both.",
+      ],
+      choices: [
+        { text: "Keep the anito, and copy the words into the journal", next: "the_baptism", item: "anito_charm, sinag_words" },
+        { text: "Politely return the anito, but keep the words", next: "the_baptism", item: "sinag_words" },
+      ],
+    },
+
+    wander: {
+      title: "The Barangay",
+      chapter: "Two - The Walk",
+      paragraphs: [
+        "Pigafetta walks through the barangay alone, and it is the first time in months he has been a man rather than a member of an expedition. Children follow him, bold and laughing, tugging at his sleeve and his beard. He has been feared and studied and stared at; he has not, in a very long time, been *tugged.*",
+        "He sees a great balete tree at the heart of the village, its roots like ropes from a ship he cannot see. He sees a paraw being built, the frame curving in a way that would make a Venetian shipwright weep. He sees women weaving, their hands moving with a precision that makes him think, *there is a mathematics here, and no one has written it down.*",
+        "A girl asks him, in broken Spanish, why the men wear so much metal in such heat. He opens his mouth to answer - and finds he has no good answer. The armor is for a kind of war he cannot explain to a girl who lives in a place where the sea is the only wall.",
+        "He has been here an afternoon, and he knows, with a certainty that will not leave him, that he has never seen anything that good. It will not be the last time he thinks this.",
+      ],
+      choices: [
+        { text: "Sketch the balete and the paraw, to keep for always", next: "the_baptism", item: "cartographer_eye" },
+        { text: "Just sit and be a person among them for a while", next: "the_baptism" },
+      ],
+    },
+
+    sketch: {
+      title: "The Cartographer's Eye",
+      chapter: "Two - The Sketch",
+      paragraphs: [
+        "Pigafetta goes ashore to draw the coast, the boats, the plants, and for a few hours he is not a courtier or a chronicler or a frightened man on a ship he does not fully trust. He is a hand on paper, and the paper is the only country he has ever truly belonged to.",
+        "He draws the curve of the beach, the outriggers, the fronds he does not know the names of. He is so absorbed that a Spanish landing party comes looking for him and finds him crouched by a rock with a charcoal stick, and they assume he is lost. He is not lost. He has been found, which is worse.",
+        "They march him back to the beach. He ignores them. In his mind he is already labeling the leaves, the tides, the way the land lies against the water. It is the closest he will come all voyage to the thing he actually wanted, which is to understand the shape of the world.",
+        "The captain does not speak to him for a day, but the drawing survives, and it will survive longer than the captain.",
+      ],
+      choices: [
+        { text: "Keep drawing everything you can, and keep the sketches", next: "the_baptism", item: "cartographer_eye" },
+        { text: "Finish the sketch and rejoin the expedition properly", next: "the_baptism" },
+        { text: "Stay to sketch a new species of banana", next: "fail_sketch_banana" },
+      ],
+    },
+
+    the_baptism: {
+      title: "The Baptism",
+      chapter: "Three - The Baptism",
+      art: "covers/scenes/pigafetta-the_baptism.jpg",
+      artAlt:
+        "A friar holding up the Santo Nino before kneeling Humabon and Juana, candlelight, onlookers",
+      paragraphs: [
+        "The baptism of Humabon and Humamay - now Carlos and Juana - is held before the whole court, and Pigafetta is there with his journal, sketching the moment. The friar holds up a little dark image, the Santo Nino, and Juana receives it with what looks, to Pigafetta's eye, like genuine devotion. He has seen a hundred conversions. He has never seen a woman weep over a piece of painted wood and mean it.",
+        "Magellan weeps. It is a thing Pigafetta will write down and then cross out and then write again, because it is true and because no one will believe it. The captain who has sailed through a mutiny and a strait and a sea the size of a world is crying at a baptism.",
+        "But Humabon is not weeping. Pigafetta watches him through the candle smoke, and Humabon is not even pretending to weep. He is doing arithmetic. He is weighing, and there is no cruelty in it, only the habit of a man who has spent a lifetime counting.",
+        "Pigafetta has a pen in his hand and the whole day in front of him, and he must decide what to hold on to.",
+      ],
+      choices: [
+        { text: "Record it honestly - the weeping and the arithmetic both", next: "journal_night" },
+        { text: "Sketch the ceremony, and let the record be kind", next: "journal_night" },
+      ],
+    },
+
+    journal_night: {
+      title: "The Journal, by Lantern",
+      chapter: "Four - The Chronicler",
+      paragraphs: [
+        "Pigafetta sits alone in the cabin by lantern light, the ink-stained pages of his journal spread before him, and he reads back over everything he has written: the mutiny, the strait, the months of water, and now the beach, the blood compact, the weeping captain and the calculating rajah and the old woman in the dark robe who told him to write it true.",
+        "He has spent his whole life wanting to be the man who remembers. Now that he is here, at the edge of the world, he understands that remembering is not the same as choosing. Anyone can remember. The question is what you do with what you remember.",
+        "He sits in the rocking lantern light, a young man from Vicenza, a Knight of Rhodes, a Catholic who takes his faith seriously and who has, in the past few weeks, trembled to call it the only truth. He has a decision to make, and it will be the one the rest of his life is built on.",
+        "He dips the pen. He is ready to write.",
+      ],
+      choices: [
+        { text: "Be faithful to the Crown", next: "the_ultimatum", item: "chronicle_crown" },
+        { text: "Be faithful to the truth", next: "the_ultimatum", item: "chronicle_truth" },
+        { text: "Be faithful to the people you have met", next: "the_ultimatum", item: "chronicle_people" },
+        { text: "Be faithful to God", next: "the_ultimatum", item: "chronicle_god" },
+        { text: "Write the whole journal in Venetian dialect", next: "fail_venetian" },
+      ],
+    },
+
+    the_ultimatum: {
+      title: "The Ultimatum",
+      chapter: "Five - The Ultimatum",
+      paragraphs: [
+        "Magellan, emboldened by the conversion of Cebu, sends word to Lapu-Lapu of Mactan demanding submission. Pigafetta is present, the scribe and the witness, when the reply comes back across the water, and it is carried by a runner whose face gives nothing away.",
+        "*Dili ko moyukbo sa hari nga wala nako kaila, ni magsimba sa dios kansang mga mensahero moabot uban sa mga kanyon.* I will not bow to a king I have never met, nor worship a god whose messengers arrive with cannons. The line is read, and the room is quiet, and Magellan laughs. A short, dismissive laugh. The laugh of a man who has never been wrong about a horizon.",
+        "Pigafetta does not laugh. He has read the line twice in his head, and he understands that the man who wrote it has made the same calculation Magellan has, and arrived at the opposite answer. That is not defiance. That is a mirror.",
+        "The room waits. Pigafetta is only a scholar, and what he says next may cost him everything, or nothing, or the thing he cannot yet name.",
+      ],
+      choices: [
+        { text: "Say nothing. You are a scribe, not a voice", next: "the_night_before" },
+        { text: "Warn Magellan quietly, in private", next: "the_night_before" },
+        { text: "Speak against the expedition publicly", next: "the_night_before" },
+        { text: "Try to send a warning to Mactan over the water", next: "warn_mactan" },
+      ],
+    },
+
+    warn_mactan: {
+      title: "The Second Warning",
+      chapter: "Five - The Warning to Mactan",
+      paragraphs: [
+        "Pigafetta does what no member of the expedition will do: he finds a trusted Cebuano fisherman and asks him to row a message to Mactan. It is treason, or mercy, and he cannot tell which, and he does it anyway because the man who wrote the reply to Magellan deserves to know what is coming.",
+        "The message is simple: the captain will land by force at dawn. There will be sixty men. The boats will pound the shore. He writes it in the few words of Cebuano he has so painstakingly collected, and the fisherman reads it, and nods, and goes.",
+        "The fisherman returns before dawn with no reply, only a gesture - a flat hand, pressed down, palm to the sand, as if settling something. Pigafetta does not know what it means. He writes it down anyway. He writes down everything he does not understand.",
+        "Whatever happens tomorrow, it will not be a surprise now.",
+      ],
+      choices: [
+        { text: "Sleep uneasily. You have done what you could", next: "the_night_before", item: "warned_mactan" },
+        { text: "Go to the deck and watch the shore", next: "the_night_before", item: "warned_mactan" },
+      ],
+    },
+
+    the_night_before: {
+      title: "The Night Before",
+      chapter: "Six - The Night Before",
+      art: "covers/scenes/pigafetta-the_night_before.jpg",
+      artAlt:
+        "Magellan in armor kneeling in prayer on a ship's deck at night, lantern, Pigafetta watching from the shadows",
+      paragraphs: [
+        "The eve of the battle, and Pigafetta cannot sleep. He goes to the deck and finds Magellan alone, in armor, kneeling at the rail in the lantern light. The captain is not a man who prays publicly. That he is praying at all, and here, tells Pigafetta more than any report.",
+        "Magellan sees him and does not rise. *I have seen omens,* he says, quietly. He does not say what they were. Pigafetta does not ask. *Write well of me,* the captain says, and it is not a command. It is a request, and it is the first time Pigafetta has heard him make one.",
+        "Tomorrow the captain will take only sixty men, and the boats will barrage the shore with cannon, and Humabon's warriors will watch from their own boats and learn what happens to those who resist. It is a plan that depends on the tide, and the tide, Pigafetta has noticed, is not on the schedule.",
+        "The lantern rocks. The sea is black. Magellan waits for an answer, and Pigafetta has one to give.",
+      ],
+      choices: [
+        { text: "Promise to write well of him", next: "the_battle" },
+        { text: "Say nothing", next: "the_battle" },
+        { text: "Ask him not to land", next: "the_battle" },
+        { text: "Offer to come ashore with him - he gently refuses", next: "the_battle" },
+      ],
+    },
+
+    the_battle: {
+      title: "April 27, 1521",
+      chapter: "Seven - The Battle",
+      art: "covers/scenes/pigafetta-the_battle.jpg",
+      artAlt:
+        "A skirmish in shallow surf at low tide, armored men with crossbows and swords vs Visayan warriors with spears and kampilan, boats in the background, smoke",
+      paragraphs: [
+        "The boats carry the landing party toward Mactan at dawn, and Pigafetta watches from the water as the world tips over. The tide is wrong. It is a thing he has known since the night before, and now he watches it happen in front of him, in real time, in a way no one who has never seen it will ever fully believe.",
+        "The cannon cannot reach the shore. The shot falls short into the surf. The armored men go over the side into chest-high water and wade, and the shallows are not deep enough for the boats to follow, and the armor that made them invincible on a deck is now the thing anchoring them in the sand.",
+        "He sees Magellan go down - a poisoned arrow in the leg, then a kampilan - and he sees Humabon's boats do nothing, and he sees the warriors of the island, who were supposed to be barbarians, fight with a precision the armored men cannot match. He has a journal in his hand and the whole sea in front of him.",
+        "He is not a soldier. He is the man who writes it down. And the pen is waiting.",
+      ],
+      choices: [
+        { text: "Keep writing. This is why you are here", next: "aftermath" },
+        { text: "Shout a warning across the water", next: "aftermath" },
+        { text: "Try to wade ashore with the wounded", next: "ending_intervention" },
+        { text: "Look away. You cannot bear it", next: "ending_survivor" },
+        { text: "I have walked every road to this beach. I see all of it", next: "ending_saw", requires: "saga_complete" },
+      ],
+    },
+
+    aftermath: {
+      title: "Aftermath",
+      chapter: "Eight - Aftermath",
+      paragraphs: [
+        "The Spanish retreat. Magellan's body is not recovered, and the beach that was to be a lesson is now a grave, and no one in the fleet can bring themselves to say the captain's name. Back in Cebu, Enrique is freed in Magellan's will, and the new captains - Barbosa, Serrano - refuse to honor it. They think Enrique is only a slave. They do not understand that he has watched more of the world than either of them.",
+        "Enrique, humiliated, goes to Humabon. Pigafetta sees the meeting from the shore and knows, with the cold certainty of a man who has spent a year reading the arch of events, what is coming. It will be a feast. There will be a toast, and then there will be knives.",
+        "Pigafetta has been wounded by a poisoned arrow in the days since the battle, and a fever is taking hold of him. He is the man who writes everything, and he is about to be given a choice about whether he will be allowed to keep writing.",
+        "The feast is being prepared. The boats are still at anchor. And he is burning up, and the world is about to turn again.",
+      ],
+      choices: [
+        { text: "Attend the feast, as the court expects", next: "fail_astrology" },
+        { text: "Stay aboard with the fever", next: "the_return" },
+        { text: "Warn Barbosa. He will not listen", next: "the_return" },
+        { text: "Try to warn Enrique before it is too late", next: "the_return" },
+      ],
+    },
+
+    the_return: {
+      title: "The Return",
+      chapter: "Nine - The Return",
+      paragraphs: [
+        "The surviving ships - now just the Victoria, under Sebastian Elcano - sail for home, and Pigafetta is alive, and he is the only one still writing. The fever broke. The months of water resumed. He finishes his journal on the last page of a voyage no one else will be able to describe.",
+        "He holds the whole world in his hands now: the mutiny, the strait, the crossing, the beach at Mactan, the weeping captain and the calculating rajah and the old woman in the dark robe who pressed a carved figure into his palm and told him, *Write it true.*",
+        "He is a Venetian, not a Spaniard, and he has no reason to show this to the Crown and every reason to decide for himself what becomes of it. The ink is still wet. The lantern is low. There is one decision left.",
+        "He is the chronicler. He has always known what he would do. He only needed to reach this moment to admit it.",
+      ],
+      choices: [
+        { text: "Present it as the Crown expects", next: "ending_chronicler" },
+        { text: "Publish the unvarnished truth", next: "ending_true_writing" },
+        { text: "Write a private letter to the King of Spain", next: "ending_letter" },
+        { text: "Draw the maps, and the balete, and the names you heard", next: "ending_cartographer", requires: "cartographer_eye" },
+      ],
+    },
+
+    /* ===================== SERIOUS ENDINGS ===================== */
+
+    ending_chronicler: {
+      title: "Ang Tigsulat",
+      chapter: "Ending",
+      art: "covers/endings/pigafetta-e1_chronicler.jpg",
+      artAlt:
+        "An old man alone in a wood-paneled Italian library, a printed book open in front of him, light through a high window",
+      paragraphs: [
+        "Pigafetta survives. He returns to Spain in 1522 with Elcano and seventeen other men, the handful of the two hundred and forty who set out. He is not a captain and not a hero. He is the man who wrote it down, and that, it turns out, is the thing that mattered.",
+        "He presents his Relazione to the Grand Master of Rhodes, and it is published, and it travels further than any ship of the armada did. The book outlives Magellan, outlives Humabon, outlives Lapu-Lapu, outlives every king and emperor who was alive on the day the boats went over the side at Mactan.",
+        "In the years that follow he becomes an old man in a library in Vicenza, and one day a messenger brings him the first printed copy. He holds it, and he knows that no one will ever read the names in it correctly - the names of the datus, the babaylan, the warriors, the woman who wept over a little dark image - and he wrote them down anyway.",
+        "That is the whole of the thing, and it is enough. He wrote them down. For a while, because he wrote them down, they were alive.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - The Chronicler",
+        art: "covers/endings/pigafetta-e1_chronicler.jpg",
+        recap: "Pigafetta returned and published the account. The book outlived every name on the beach.",
+        hint: "The Crown will read it if you give it to them. It is a safe ending, and it is the historical one.",
+      },
+    },
+
+    ending_true_writing: {
+      title: "Ang Tinuod Nga Gisulat",
+      chapter: "Ending",
+      art: "covers/endings/pigafetta-e2_true_writing.jpg",
+      artAlt:
+        "A handwritten manuscript with censored lines, a separate uncensored page beneath it",
+      paragraphs: [
+        "Pigafetta writes the unvarnished truth: Magellan's hubris, the poison-arrow wound, Humabon's calculations, Lapu-Lapu's courage, Sinag's warning. He writes the weeping captain and the crying queen and the man on the beach who would not bow. It is the truest thing anyone will write about the age, and the Spanish court censors parts of it, and the published version is tamer, and he lets them cut it.",
+        "But he keeps the original manuscript, hidden, and it survives him, and it is preserved in a Venetian archive, and it is found centuries later - the uncensored page, the unedited account.",
+        "A modern Filipino historian reads it in a library in 2024, and it is not the first time she has opened the book, but it is the first time she has read the sentence where the old woman tells the young scholar to write it true, and she says, aloud, in the empty reading room, *He saw us.*",
+        "The published account made his name. The hidden one made it true, and that is the rarer thing.",
+      ],
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - The True Writing",
+        art: "covers/endings/pigafetta-e2_true_writing.jpg",
+        recap: "He published the censored account and kept the truth hidden. Centuries later, someone read it and said, He saw us.",
+        hint: "The truth and the record are not the same thing. Keep the record, and keep the truth beneath it.",
+      },
+    },
+
+    ending_intervention: {
+      title: "Ang Interbensyon",
+      chapter: "Ending",
+      art: "covers/endings/pigafetta-e3_intervention.jpg",
+      artAlt:
+        "Two fallen men on a wet beach, one in armor and one in scholar's clothes, the tide coming in",
+      paragraphs: [
+        "Pigafetta wades ashore at Mactan, not to fight but to stop it, and the water is cold and the sand is wrong and he is the only man on the beach without a weapon and without a purpose that the tide will respect.",
+        "He is not a soldier. He is a scholar, and he is hit by a poisoned arrow meant for a man in armor, and he dies on the wet sand beside Magellan - two men who came to the end of the world for very different reasons, side by side in the shallows.",
+        "Enrique survives, and carries Pigafetta's journal back to the boats. It is published in Spain, but the Crown cuts the passages about Pigafetta's death, because a scholar dying on the beach does not fit the heroic narrative, and because it is easier to tell the story of a captain than the story of a man who tried to stop the captain.",
+        "He was not a hero. He was the one who tried, and he wrote it all down, and he is the reason the world remembers any of them. That is the only thing he asked to be, and it is the thing he became.",
+      ],
+      ending: {
+        tone: "tragic",
+        label: "Ending - The Intervention",
+        art: "covers/endings/pigafetta-e3_intervention.jpg",
+        recap: "He waded ashore to stop the fighting and died beside Magellan.",
+        hint: "A scholar on a beach with the wounded is not going to save the day. It is the bravest, and the most fatal.",
+      },
+    },
+
+    ending_survivor: {
+      title: "Ang Nakalahutay",
+      chapter: "Ending",
+      art: "covers/endings/pigafetta-e5_survivor.jpg",
+      artAlt:
+        "A man alone at a small desk in a cold room, a closed book in front of him",
+      paragraphs: [
+        "Pigafetta looks away at the crucial moment. That is the thing he will carry for the rest of his life, the thing no one will know: the exact second the pen left the page and the page lost the truth. He survives because he looked away.",
+        "He returns to Europe a broken man, convinced the expedition was a crime in which he was complicit, and he writes a flat, official, lifeless account - the version the Crown wants - and he dies in obscurity in 1534.",
+        "The last lines of his private journal, never published, read: *I was there. I wrote. It was not enough.* He writes it in his own hand, and it is the truest sentence he ever wrote, and it is the one that will never be read by anyone who needs it.",
+        "A scholar in 2024 reads the private journal in an archive and weeps, because the whole of a voyage, and the whole of a man, reduced to three lines that nobody was meant to see.",
+      ],
+      ending: {
+        tone: "bleak",
+        label: "Ending - The Survivor",
+        art: "covers/endings/pigafetta-e5_survivor.jpg",
+        recap: "He looked away at the crucial moment and died in obscurity, having written the safe version.",
+        hint: "Looking away is survivable and it is the end of you. Only the writing saves what you witnessed.",
+      },
+    },
+
+    ending_letter: {
+      title: "Ang Sulat Sa Hari",
+      chapter: "Ending",
+      art: "covers/endings/pigafetta-e4_letter.jpg",
+      artAlt:
+        "A sealed letter on a dark wood desk beside a crown, candlelight",
+      paragraphs: [
+        "Pigafetta survives, and he does a strange and careful thing: he writes two documents. The first is the official Relazione, the one the Crown will publish, the one that will make his name. The second is a private letter to King Charles, in plain language, describing exactly how and why Magellan died.",
+        "He writes the truth of the battle, and Humabon's role in the calculations that shaped it, and the warning that future expeditions should treat the datus as equals, not vassals. It is the kind of letter that could have changed how an empire swallowed a sea, and it disappears into the archives of Seville for three hundred years.",
+        "When it is finally found, it changes the scholarship about the voyage. Not the legend - the scholarship. It replaces the heroic narrative with the human one, the one where a man makes a rational bet and the tide takes it.",
+        "And somewhere in the last page of it, almost as an afterthought, is a string of phonetic syllables in a language no Spanish clerk recognizes. Pigafetta never translates them. He only writes them, and the ending suggests, without confirming, that they were the seed of the letter.",
+      ],
+      ending: {
+        tone: "mysterious",
+        label: "Ending - The Letter to the King",
+        art: "covers/endings/pigafetta-e4_letter.jpg",
+        recap: "He published the official account and hid the truth in a private letter that surfaced three centuries later.",
+        hint: "You can go home with two documents. The one that changes everything is the one no one reads for three hundred years.",
+      },
+    },
+
+    ending_cartographer: {
+      title: "Ang Kartograpo",
+      chapter: "Ending",
+      art: "covers/endings/pigafetta-e6_cartographer.jpg",
+      artAlt:
+        "An aged map of the Pacific on parchment, the Philippine islands drawn in ink, a small balete tree sketched beside Mactan",
+      paragraphs: [
+        "Pigafetta survives, and in the years after the voyage he does more than write the account. He draws. He produces some of the first accurate maps of the Pacific, with the Philippine islands drawn for the first time by a European hand - measured, named, placed in the world.",
+        "He never returns to the islands he cannot stop describing. He lays out the charts in a quiet room, and in the margin beside Cebu and Mactan, in small careful letters, he writes the names Humabon and Lapu-Lapu, spelled as he heard them.",
+        "And on Mactan he draws a tiny balete tree, and beside it a small figure in a robe, because the old woman asked him to remember, and because he is the only one who can. It is not for the readers. It is for the two of them, and for the record.",
+        "He signs it, and the map goes into the world, and for the first time the islands of the Visayas have a place in the European mind, and the man who put them there is the one who loved them enough to get them right.",
+      ],
+      ending: {
+        tone: "hopeful",
+        label: "Ending - The Cartographer",
+        art: "covers/endings/pigafetta-e6_cartographer.jpg",
+        recap: "He drew the islands into the world, and put the names and a balete tree where they belonged.",
+        hint: "The maps outlast the account. If you drew the coast, you can draw what you found there.",
+      },
+    },
+
+    ending_saw: {
+      title: "Ang Nakakita",
+      chapter: "Ending",
+      art: "covers/endings/pigafetta-e7_saw.jpg",
+      artAlt:
+        "Four small figures around a single beach - a datu with a kampilan, an old woman in a robe with an offering bowl, a rajah in gold, and a young man with a book - all connected by a single beam of light",
+      paragraphs: [
+        "Pigafetta, in a single sustained moment, sees through every point of view at once. Each of them is standing on the same beach, in the same shallows, at the same hinge of history, and he is the only one holding a pen.",
+        "He sees Lapu-Lapu on the shore, a man who would not bow, who has done the arithmetic and refused the answer. He sees Sinag in the water, the keeper of an older promise, the woman who told him to write it true. He sees Humabon in his boat, a rational man watching a rational bet go under the tide. And he sees his own hand writing, and understands that the battle is not victory or defeat but the moment a world turns, and that he is the one who gets to say what it was.",
+        "He writes all of it - every perspective, every contradiction. Not the safe version, not the heroic version, but the whole thing, the thing that can never be fully true because it is too many truths at once.",
+        "His journal is the only reason the world remembers any of their names. And an old man in a Venetian library closes a finished book, and on the shelf beside it, visible only for a moment, is a small carved anito. This is the saga's true ending. He saw them. He wrote it down. It was enough.",
+      ],
+      ending: {
+        tone: "triumphant",
+        label: "Ending - The One Who Saw",
+        art: "covers/endings/pigafetta-e7_saw.jpg",
+        recap: "He saw every road to the beach at once, and wrote the whole truth. The saga's true ending.",
+        hint: "Only a chronicler who has walked every road to this beach can see the whole hinge of history.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_phrasebook: {
+      title: "Ang Phrasebook",
+      chapter: "FAIL",
+      paragraphs: [
+        "At the first meeting, Pigafetta decides to prove his diligence by using the handwritten Visayan phrasebook he has been compiling since Samar. He has been very proud of it. He bends over the notebook, finds the line he thinks means *we come in friendship,* and says it aloud, with feeling, to the assembled court.",
+        "He has mis-remembered the phrase. It is not the phrase for friendship. It is the phrase for a marriage proposal, and he has just, with the full gravity of a young Venetian scholar in his finest clothes, asked Rajah Kulambo - Humabon's brother, a serious man with a serious face - to marry him.",
+        "The court is briefly, spectacularly delighted. Kulambo is a remarkably good sport about it, and even Humabon has to look away. Enrique declines entirely to translate his way out of it, because Enrique has been waiting a very long time for an opportunity to watch a European dig a hole in a language he does not speak.",
+        "The alliance is delayed a day while the confusion is sorted. And Pigafetta, for the rest of the voyage, is known to the entire fleet as *the Italian groom.* He writes it all down, because that is what he does. He does not write it fondly.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Phrasebook",
+        art: "covers/endings/pigafetta-f1_phrasebook.jpg",
+        recap: "Pigafetta used his phrasebook to propose to Rajah Kulambo instead of greeting him.",
+        hint: "Do not improvise a language you have only collected. The word for friendship is not the word for marriage.",
+        retry: "first_contact",
+      },
+    },
+
+    fail_sketch_banana: {
+      title: "Ang Sketch Sa Saging",
+      chapter: "FAIL",
+      paragraphs: [
+        "Pigafetta goes ashore to sketch a new species of banana, and it is, objectively, a magnificent banana. He has never seen one like it. It is the kind of banana a man measures and labels and draws from three angles, because that is what a serious scholar does with a banana that is trying.",
+        "He becomes so absorbed in botanical illustration that he does not notice the sun moving, and the landing party returns to the ship without him, and the boats leave him behind. He is found four hours later, still crouched by the banana, by a group of Visayan children.",
+        "They feed him grilled fish and laugh at his beard, which they appear to find deeply entertaining, and they are warm and generous and they do not let him go until he has eaten. It is a much better afternoon than he deserved, and a much worse one than he was prepared for.",
+        "He is rowed back at sunset, and Magellan does not speak to him for two days. The banana sketch is, he will prove later, entirely accurate. He is not sure it was worth it.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Sketch Sa Saging",
+        art: "covers/endings/pigafetta-f2_sketch.jpg",
+        recap: "Pigafetta got lost sketching a banana and was rescued by laughing children.",
+        hint: "There is a strict line between natural science and getting left behind on the shore.",
+        retry: "sketch",
+      },
+    },
+
+    fail_venetian: {
+      title: "Ang Venetian",
+      chapter: "FAIL",
+      paragraphs: [
+        "After being mocked by the Spanish captains for being Italian rather than Castilian, Pigafetta makes a decision that is defiant, dignified, and catastrophically impractical: he writes the rest of his journal in Venetian dialect.",
+        "It is a beautiful, musical, furious thing. It is also comprehensible to almost no one on the expedition. The captains cannot read it. The priests cannot read it. Even the few men who speak Italian can only understand about half of it, and pretend to understand less.",
+        "When he publishes it in Italy it is a sensation, because it is his own voice and his own tongue and it is gloriously unapologetic. In Spain it is ignored for fifty years, because no one in Spain is going to translate a Venetian dialect to find out what happened to Magellan.",
+        "He has the last laugh historically, to be fair. But in the moment, on the ship, he is very, very lonely, and the only person who reads his journal is him.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Venetian",
+        art: "covers/endings/pigafetta-f3_venetian.jpg",
+        recap: "Pigafetta wrote the journal in Venetian dialect. It was a sensation in Italy and ignored in Spain.",
+        hint: "Your audience is the people who will read it. Writing in a dialect only you love makes the record private.",
+        retry: "journal_night",
+      },
+    },
+
+    fail_astrology: {
+      title: "Ang Astrolohiya",
+      chapter: "FAIL",
+      paragraphs: [
+        "At the feast - the one where Humabon is weighing everything and the knives are being sharpened - Pigafetta decides to win the court's confidence with knowledge. He will predict an eclipse using European astronomical tables. It will awe them. It will secure the alliance.",
+        "The math is right. The date is wrong. The tables are for a different longitude, and the eclipse does not happen that night, and Pigafetta stands in front of the assembled court of Cebu pointing at an empty sky with total and complete conviction. Nothing happens. Nothing continues not to happen.",
+        "Humabon, politely, suggests the Italian scholar get some sleep. He is kind about it, which is the worst part, because Humabon is kind the way a man is kind to a child who has explained the sea to a fisherman.",
+        "And across the fire, the babaylan Sinag catches Pigafetta's eye, and she smiles. He is not sure whether it is warm or terrible. He is not sure he wants to find out. He writes in his journal that next time he will check the longitude.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - Ang Astrolohiya",
+        art: "covers/endings/pigafetta-f4_astrology.jpg",
+        recap: "Pigafetta tried to predict an eclipse with the wrong date. Sinag smiled across the fire.",
+        hint: "Do not promise the celestial bodies to a court that has been reading the sky longer than your country has had a calendar.",
+        retry: "aftermath",
+      },
+    },
+  },
+};
+
+/* ==========================================================================
    Registry
    ========================================================================== */
 
-const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL, WHITELADY, ISLA, HUMABON];
+const STORIES = [ELDERMIST, MANGROVES, DATU, BABAYLAN, MANANANGGAL, WHITELADY, ISLA, HUMABON, PIGAFETTA];
 
 // Expose for app.js
 window.STORIES = STORIES;
