@@ -39,7 +39,13 @@
           <span aria-hidden="true">&#8592;</span> Library
         </button>
         <span id="gameBrand" class="game__brand">StoryRealm</span>
-        <button id="restartBtnTop" class="btn btn--ghost btn--sm" title="Restart this story">Restart</button>
+        <div class="game__tools">
+          <button id="trophyBtn" class="iconbtn" title="Endings journal" aria-label="Endings journal">
+            <span class="iconbtn__glyph" aria-hidden="true">&#127942;</span>
+            <span id="trophyDot" class="iconbtn__dot" aria-hidden="true"></span>
+          </button>
+          <button id="restartBtnTop" class="btn btn--ghost btn--sm" title="Restart this story">Restart</button>
+        </div>
       </header>
 
       <div class="game__progressbar" aria-hidden="true">
@@ -54,6 +60,19 @@
 
       <p id="saveToast" class="save-toast" role="status" aria-live="polite"></p>
     </section>
+
+    <!-- ============ Endings journal ============ -->
+    <div id="journal" class="journal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Endings journal">
+      <div class="journal__book">
+        <button id="journalClose" class="journal__close" aria-label="Close journal">&#215;</button>
+        <div id="journalBody" class="journal__page">
+          <!-- Journal content injected by app.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- New-ending toast, deliberately non-blocking -->
+    <div id="unlockToast" class="unlock-toast" role="status" aria-live="polite"></div>
   </div>
 
   <script src="story.js"></script>

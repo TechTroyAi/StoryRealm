@@ -51,6 +51,8 @@ const ELDERMIST = {
     fog: {
       title: "The Whispering Fog",
       chapter: "One - The Fog",
+      art: "covers/scenes/eldermist-fog.jpg",
+      artAlt: "An open cottage door at night looking out on a fog-drowned village and a distant lit lighthouse",
       paragraphs: [
         "The fog comes to Eldermist on quiet feet, rolling up from the black water of the bay like something alive. Tonight it carries a sound you have not heard in three years: the toll of the old lighthouse bell.",
         "The lighthouse has been dark since Keeper Aldric vanished the night the lantern went out. But in your hand, the brass key he left you is warm - warmer than a thing of dead metal has any right to be.",
@@ -60,6 +62,10 @@ const ELDERMIST = {
         { text: "Walk the lantern road toward the lighthouse", next: "road" },
         { text: "Seek the old witch-woman, Mora, in her bog hut", next: "mora" },
         { text: "Go down to the harbor and question the fishermen", next: "harbor" },
+        {
+          text: "Close the door. Pull the blankets up. This is above your pay grade.",
+          next: "fail_sleep",
+        },
       ],
     },
 
@@ -79,6 +85,8 @@ const ELDERMIST = {
     mora: {
       title: "The Hut in the Bog",
       chapter: "Two - The Climb",
+      art: "covers/scenes/eldermist-mora.jpg",
+      artAlt: "The interior of a bog hut, herbs hanging from the rafters and a cold ember on a cloth",
       paragraphs: [
         "Mora's hut leans like a tired old horse, its roof grown over with moss and bone-white mushrooms. She is already at the door, as though she has been waiting. 'You've come about the light,' she says, not a question.",
         "Inside, herbs hang in dark bundles. She studies the brass key in your palm and her smile fades. 'Aldric didn't vanish, child. He held something back. That key doesn't open a door. It opens a debt.'",
@@ -146,6 +154,8 @@ const ELDERMIST = {
     ship: {
       title: "The Ash Ship",
       chapter: "Two - The Climb",
+      art: "covers/scenes/eldermist-ship.jpg",
+      artAlt: "A ghostly ash-sailed ship crowded with the silhouettes of the drowned",
       paragraphs: [
         "Your little boat cuts through black water. The ash-sailed ship looms closer, and you see now why it has no crew: its deck is crowded with the shapes of the drowned, standing silent, their faces turned toward the shore.",
         "At the helm stands a figure in a keeper's coat. It turns, and your stomach turns with it - it is Aldric, or what the bay has made of him. He is not dead. He is being *kept*, preserved like a fly in amber, a wick that will not finish burning.",
@@ -173,6 +183,8 @@ const ELDERMIST = {
     lighthouse_door: {
       title: "The Door at the Top",
       chapter: "Three - The Light",
+      art: "covers/scenes/eldermist-lighthouse_door.jpg",
+      artAlt: "A dark spiral stair inside a lighthouse with golden light pulsing at the top",
       paragraphs: [
         "The lighthouse door is ajar. Inside, the spiral stair climbs into darkness, but a warm gold pulse beats at the very top, like a slow heartbeat. The brass key in your hand throbs in time with it.",
         "Wind moves through the stairwell, and with it voices - the voices of everyone the bay has ever taken, whispering your name. The climb is long. At the top, the lamp room waits. The great lens is dark and cold. In its center is a keyhole shaped exactly like your key.",
@@ -185,6 +197,10 @@ const ELDERMIST = {
           next: "climax_destroy",
           requires: "ember",
         },
+        {
+          text: "Write the bay a strongly-worded letter instead.",
+          next: "fail_letter",
+        },
       ],
     },
 
@@ -196,7 +212,13 @@ const ELDERMIST = {
         "The light settles into your bones. The ash-sailed ship groans and sinks beneath the waves, its crew finally at rest. Below, the village of Eldermist sleeps on, safe, unknowing.",
         "You will not go home again. Not ever. But on foggy nights, if fishermen look up, they say they can see a figure in the high window, tending the flame, watching over them with eyes that glow like warm brass.",
       ],
-      ending: { tone: "bittersweet", label: "Ending - The Keeper's Light" },
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - The Keeper's Light",
+        art: "covers/endings/eldermist-climax_burn.jpg",
+        recap: "You turned the key yourself and became the light Eldermist needed.",
+        hint: "The key was made for a lock. Someone has to be the one who turns it.",
+      },
     },
 
     climax_bargain: {
@@ -208,7 +230,13 @@ const ELDERMIST = {
         "The fog considers. Bells toll beneath the water. At last the bay answers: *Done.* The ash ship dissolves. The lantern above you catches fire on its own, ordinary and warm, and will burn now for anyone who climbs the stair to tend it.",
         "You walk down the cliff as the sun comes up, tired and alive. No one in Eldermist will ever know what you traded for their morning.",
       ],
-      ending: { tone: "hopeful", label: "Ending - The Ordinary Flame" },
+      ending: {
+        tone: "hopeful",
+        label: "Ending - The Ordinary Flame",
+        art: "covers/endings/eldermist-climax_bargain.jpg",
+        recap: "You talked the bay down and left behind a flame that needs no soul inside it.",
+        hint: "The hungry thing has never once been asked to negotiate. Try using words at the top of the stair.",
+      },
     },
 
     climax_destroy: {
@@ -220,7 +248,47 @@ const ELDERMIST = {
         "The bay recedes. The ash ship crumbles to light. The drowned voices go quiet at last. In the village below, curtains glow as families wake to a dawn they were never meant to see.",
         "You descend with empty hands and no key. Somewhere above, the tower burns on, patient as a star, and will burn long after every name in Eldermist is forgotten.",
       ],
-      ending: { tone: "triumphant", label: "Ending - The Tower That Watches" },
+      ending: {
+        tone: "triumphant",
+        label: "Ending - The Tower That Watches",
+        art: "covers/endings/eldermist-climax_destroy.jpg",
+        recap: "Mora's ember bound the light to the stone itself. The tower keeps its own watch now.",
+        hint: "The witch in the bog offers more than advice, but only if you ask her for a way out.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_sleep: {
+      title: "The Deep Sleeper",
+      chapter: "One - The Fog",
+      paragraphs: [
+        "You pull the blankets up. The bell stops. The fog stops. For one beautiful moment you think it worked. In the morning the village is gone, the bay is two hundred meters closer to your house, and the brass key is the only thing left on your nightstand, gently humming.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Deep Sleeper",
+        art: "covers/endings/eldermist-fail_sleep.jpg",
+        recap: "You went back to bed. The bay did not.",
+        hint: "Some doors are best left shut. Briefly. Very briefly.",
+        retry: "fog",
+      },
+    },
+
+    fail_letter: {
+      title: "The Bureaucrat",
+      chapter: "Three - The Light",
+      paragraphs: [
+        "You spend forty-five minutes drafting a formal complaint, carefully weighing \"Respectfully yours\" against \"Regards.\" The bay, unimpressed by correct punctuation, simply claims the village at high tide while you are deciding whether to sign in blue or black ink.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Bureaucrat",
+        art: "covers/endings/eldermist-fail_letter.jpg",
+        recap: "You filed a complaint with an ocean. The ocean did not read it.",
+        hint: "At the top of the stair, there is a strictly correct and entirely useless way to handle this.",
+        retry: "lighthouse_door",
+      },
     },
   },
 };
@@ -249,6 +317,8 @@ const MANGROVES = {
     lowtide: {
       title: "The Tide That Did Not Return",
       chapter: "One - Low Tide",
+      art: "covers/scenes/mangroves-lowtide.jpg",
+      artAlt: "Bancas tilted on cracked mud where the tide should be, bare fish pens beyond",
       paragraphs: [
         "Nine days now, and the sea has not come back up the channel. The bancas lie tilted in cracked mud. The fish pens stand in air like the ribs of something picked clean, and the whole of Barangay Talikod smells of hot salt and drying things.",
         "Your Lola Ising says it plainly, the way she says everything: *the bakawan is holding the water.* The mangroves. She says they are waiting to be paid, and that the debt has your family name on it.",
@@ -279,6 +349,8 @@ const MANGROVES = {
     lola: {
       title: "Lola Ising's Kitchen",
       chapter: "Two - Bakawan",
+      art: "covers/scenes/mangroves-lola.jpg",
+      artAlt: "A provincial kitchen by lamplight with coffee, crabs, and salt and ginger on a cloth",
       paragraphs: [
         "The kitchen smells of coffee and wood smoke. Lola Ising does not stop shelling the small crabs while she talks, and she does not soften it.",
         "'Your great-grandfather borrowed this land,' she says. 'Not from the government. From the one who lives in the bakawan. He asked for one good harvest and promised the family would keep the trees. Then your uncles cut the bakawan for the fish pens, and for charcoal, and for the resort that never got built.'",
@@ -288,6 +360,10 @@ const MANGROVES = {
       choices: [
         { text: "Take the salt and go into the mangroves", next: "santelmo", item: "asin" },
         { text: "Ask what her own father saw out there", next: "lola_story", item: "asin" },
+        {
+          text: "Tell her this is a land dispute. Drive to the municipio and pull the title.",
+          next: "fail_paperwork",
+        },
       ],
     },
 
@@ -308,6 +384,8 @@ const MANGROVES = {
     pens: {
       title: "The Dead Fish Pens",
       chapter: "Two - Bakawan",
+      art: "covers/scenes/mangroves-pens.jpg",
+      artAlt: "Empty bamboo fish pens standing in a dry cracked tidal flat at dusk",
       paragraphs: [
         "Mang Doring is sitting on the edge of pen number four with his feet hanging over dry mud, drinking kape barako gone cold. He does not seem surprised to see you.",
         "'Nine days,' he says. 'You know what is strange? The fish did not die.' He points down with his chin. 'No floaters. Fifteen thousand bangus in these pens and not one body. They went somewhere.'",
@@ -339,6 +417,8 @@ const MANGROVES = {
     balete: {
       title: "The Tree in the Middle Water",
       chapter: "Three - The Ledger",
+      art: "covers/scenes/mangroves-balete.jpg",
+      artAlt: "An enormous balete tree standing in a still black pool, green lights drifting among its roots",
       paragraphs: [
         "The channel opens into a still black pool, and in the middle of it stands a tree that does not belong to the bakawan at all - an old balete, enormous, its aerial roots hanging into the water like a curtain of ropes.",
         "Nobody in Talikod has ever mentioned a balete out here. You have fished this channel since you were seven.",
@@ -348,6 +428,10 @@ const MANGROVES = {
       choices: [
         { text: "Refuse the food politely and stay standing", next: "engkanto_talk" },
         { text: "Ask him outright what your family owes", next: "engkanto_ledger" },
+        {
+          text: "Say yes po, actually you are starving, and sit down to eat.",
+          next: "fail_dinner",
+        },
       ],
     },
 
@@ -368,6 +452,8 @@ const MANGROVES = {
     engkanto_ledger: {
       title: "Two Hundred and Eleven",
       chapter: "Three - The Ledger",
+      art: "covers/scenes/mangroves-engkanto_ledger.jpg",
+      artAlt: "A tall figure in a white barong standing knee-deep in dark water, holding an open notebook",
       paragraphs: [
         "He holds the notebook open. You cannot read the script, but you understand it perfectly, the way you understand things in dreams.",
         "One good harvest, taken. Two hundred and eleven trees, taken. Nine hectares of root, taken. A channel dredged straight where it used to bend. And at the bottom, in a different hand, one line that is not a taking at all: *one girl, seven years old, pulled out of the drowning channel in 1998 and returned.*",
@@ -460,7 +546,13 @@ const MANGROVES = {
         "The nursery goes in at the point that same month - bamboo frames, propagules bundled by the schoolchildren, a fence against the goats. It is unglamorous, muddy, endless work. Nobody gets paid.",
         "Twelve years later the stand at the point is a proper forest, and when a typhoon comes up the gulf in October it breaks on those trees instead of on the houses. The old people say the bakawan is holding. They are right, though not in the way the tourists think.",
       ],
-      ending: { tone: "hopeful", label: "Ending - The Debt Made Green" },
+      ending: {
+        tone: "hopeful",
+        label: "Ending - The Debt Made Green",
+        art: "covers/endings/mangroves-end_replant.jpg",
+        recap: "You paid two hundred and eleven trees back with four hundred, and the whole barangay planted them.",
+        hint: "He is a landlord, not a monster. Landlords can be offered terms.",
+      },
     },
 
     end_bind: {
@@ -472,7 +564,13 @@ const MANGROVES = {
         "The pool turns over once, heavily, like something rolling in its sleep. Behind you, the tide comes up the channel in the dark, unhurried, businesslike, filling the fish pens and the bancas and the cracked flats until Talikod is a coastal village again instead of a dry socket.",
         "You walk home at dawn with salt drying on your forearms. On the porch, Lola Ising is already awake with two cups of coffee poured. She does not ask what happened. She looks at your empty hands, and at the water, and she nods once, and that is the whole conversation.",
       ],
-      ending: { tone: "triumphant", label: "Ending - Bound Both Ways" },
+      ending: {
+        tone: "triumphant",
+        label: "Ending - Bound Both Ways",
+        art: "covers/endings/mangroves-end_bind.jpg",
+        recap: "Salt and ginger sealed the bargain so that both sides are bound, not only the smaller one.",
+        hint: "Your grandmother put something in your hand before you left. It was never only a charm.",
+      },
     },
 
     end_bend: {
@@ -484,7 +582,13 @@ const MANGROVES = {
         "The tide returns quietly that night, no rush, no drama - it simply comes back the way a person comes back into a room they left something in. By morning the channel is full and the santelmo lights are gone from the roots, all of them.",
         "The bend takes nine years. It is put back by hand, by the barangay, with rock and root and stubbornness, against three engineers who say it cannot be done. When the water finally turns slow there again, the small green lights come back to that one stretch and nowhere else, and the fishermen leave that stretch alone, and everybody understands why without anybody having to say it.",
       ],
-      ending: { tone: "bittersweet", label: "Ending - Where the Water Goes Slow" },
+      ending: {
+        tone: "bittersweet",
+        label: "Ending - Where the Water Goes Slow",
+        art: "covers/endings/mangroves-end_bend.jpg",
+        recap: "You returned what was found in the net, and learned who the ledger was really counting.",
+        hint: "Something came up in a fisherman's net the morning the tide stopped. It belongs to somebody.",
+      },
     },
 
     end_taken: {
@@ -496,7 +600,13 @@ const MANGROVES = {
         "The tide comes back before dawn. Talikod wakes to a full channel and a fleet of floating bancas and pens boiling with bangus, and there is a fiesta that goes for two days, and in the middle of it Lola Ising sits on her porch with two cups of coffee poured and one of them going cold.",
         "They never find you. In time the story settles into the shape all these stories take: the one who went into the bakawan and paid. Children are warned with it. Nobody cuts the trees at the point anymore, and the water has never once gone away again, and on some nights there is one green light out there that drifts differently from the others - lower, slower, close to the path, as if it is walking somebody home.",
       ],
-      ending: { tone: "sorrowful", label: "Ending - The One Who Paid" },
+      ending: {
+        tone: "sorrowful",
+        label: "Ending - The One Who Paid",
+        art: "covers/endings/mangroves-end_taken.jpg",
+        recap: "You insisted on the old payment. Talikod got its water. Nobody ever found you.",
+        hint: "There is an older way to settle this, and he will tell you plainly that it is a waste.",
+      },
     },
 
     end_refuse: {
@@ -508,7 +618,53 @@ const MANGROVES = {
         "The tide does not come back that night. Or that month. The fish pens are dismantled for their bamboo. Mang Doring goes to work as a security guard in Toril. By the end of the year, eleven families have left Talikod for the city, and the channel is a dry road that motorcycles use as a shortcut.",
         "You were probably right. There is a certificate in a filing cabinet in the municipio with your family's name on it, and it is legally sound, and nobody has ever contested it. You are the owner of nine hectares of cracked mud and two hundred and eleven stumps, and on quiet nights, lying in the house you grew up in, you can hear absolutely nothing out there at all.",
       ],
-      ending: { tone: "bleak", label: "Ending - Legally Sound" },
+      ending: {
+        tone: "bleak",
+        label: "Ending - Legally Sound",
+        art: "covers/endings/mangroves-end_refuse.jpg",
+        recap: "You were right about the certificate. The tide never came back.",
+        hint: "You could simply refuse. Ask him to explain the tide, then turn around and walk out.",
+      },
+    },
+
+    /* ===================== FAIL ENDINGS ===================== */
+
+    fail_dinner: {
+      title: "The Dinner Guest",
+      chapter: "Three - The Ledger",
+      paragraphs: [
+        "Your grandmother gave you exactly two instructions and you are about to go two for two on ignoring them. The engkanto is delighted. A banana leaf appears across a tree root, weighted at the corners, and on it is every single thing you have missed since you left for the city.",
+        "It is the best meal of your life. You tell him so. He writes that down.",
+        "'Apo,' he says gently, tapping the notebook, 'a guest who has eaten is no longer a guest. He is *household*.' He turns the page to a fresh one and, for the first time all evening, looks genuinely pleased. 'Do not worry about the tide. Household eats first.'",
+        "In Talikod they will say you moved back to the city. Your plate, out here, is always set.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Dinner Guest",
+        art: "covers/endings/mangroves-fail_dinner.jpg",
+        recap: "Lola Ising told you not to eat. You ate. You are staff now.",
+        hint: "He will offer you something the moment you arrive. Your grandmother was very clear about this.",
+        retry: "balete",
+      },
+    },
+
+    fail_paperwork: {
+      title: "The Paper Trail",
+      chapter: "Two - Bakawan",
+      paragraphs: [
+        "You explain to your grandmother, in the patient voice of someone who has lived in a city, that this is a documentation problem. She keeps shelling crabs.",
+        "The municipio is helpful in the way of all municipios. You are sent to the assessor, who sends you to the registry, who sends you to a man named Boyet who has the only working photocopier and is at lunch. You spend eleven days and one thousand four hundred pesos assembling a certified true copy of a title that says, in beautiful clear print, that the land is yours.",
+        "You bring it home in a plastic envelope. It is genuinely, unarguably valid. Every stamp is correct.",
+        "The channel is still dry. Nobody out there has a filing cabinet.",
+      ],
+      ending: {
+        tone: "fail",
+        label: "FAIL - The Paper Trail",
+        art: "covers/endings/mangroves-fail_paperwork.jpg",
+        recap: "Eleven days, one certified true copy, zero water.",
+        hint: "There is a certificate in a filing cabinet in the municipio. You could go and get it. You could.",
+        retry: "lola",
+      },
     },
   },
 };
